@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { Check, X, Clock, Palette, Loader2 } from "lucide-react";
+import { Check, X, Clock, Palette, Loader2, Briefcase } from "lucide-react";
 import { useCommissions, useUpdateCommissionStatus } from "@/hooks/use-commissions";
 import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
