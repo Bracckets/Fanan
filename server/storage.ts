@@ -1,38 +1,112 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { 
+  users, posts, commissions, comments, likes,
+  type User, type InsertUser,
+  type Post, type InsertPost,
+  type Commission, type InsertCommission,
+  type Comment, type InsertComment,
+  type Like, type InsertLike,
+  type PostWithUser, type CommissionWithUsers, type CommentWithUser
+} from "@shared/schema";
+import { eq, desc, and, sql } from "drizzle-orm";
 
 export interface IStorage {
+  // users
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
+  getArtists(): Promise<User[]>;
+
+  // posts
+  getPosts(): Promise<PostWithUser[]>;
+  getPost(id: number): Promise<PostWithUser | undefined>;
+  createPost(userId: string, post: InsertPost): Promise<Post>;
+  toggleLike(userId: string, postId: number): Promise<{ likesCount: number; hasLiked: boolean }>;
+
+  // commissions
+  getCommissions(userId: string): Promise<CommissionWithUsers[]>;
+  createCommission(clientId: string, commission: InsertCommission): Promise<Commission>;
+  updateCommissionStatus(id: number, status: string): Promise<Commission | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
+    const [updated] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return updated;
+  }
+
+  async getArtists(): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.isArtist, true));
+  }
+
+  async getPosts(): Promise<PostWithUser[]> {
+    const allPosts = await db.select().from(posts).orderBy(desc(posts.createdAt));
+    const result = await Promise.all(allPosts.map(async (p) => {
+      const user = await this.getUser(p.userId);
+      return { ...p, user: user! };
+    }));
+    return result;
+  }
+
+  async getPost(id: number): Promise<PostWithUser | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    if (!post) return undefined;
+    const user = await this.getUser(post.userId);
+    return { ...post, user: user! };
+  }
+
+  async createPost(userId: string, post: InsertPost): Promise<Post> {
+    const [created] = await db.insert(posts).values({ ...post, userId }).returning();
+    return created;
+  }
+
+  async toggleLike(userId: string, postId: number): Promise<{ likesCount: number; hasLiked: boolean }> {
+    const [existingLike] = await db.select().from(likes).where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+    
+    let hasLiked = false;
+    if (existingLike) {
+      await db.delete(likes).where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+      const post = await this.getPost(postId);
+      const newCount = Math.max(0, (post?.likesCount || 1) - 1);
+      await db.update(posts).set({ likesCount: newCount }).where(eq(posts.id, postId));
+    } else {
+      await db.insert(likes).values({ userId, postId });
+      const post = await this.getPost(postId);
+      const newCount = (post?.likesCount || 0) + 1;
+      await db.update(posts).set({ likesCount: newCount }).where(eq(posts.id, postId));
+      hasLiked = true;
+    }
+    
+    const updatedPost = await this.getPost(postId);
+    return { likesCount: updatedPost?.likesCount || 0, hasLiked };
+  }
+
+  async getCommissions(userId: string): Promise<CommissionWithUsers[]> {
+    const allCommissions = await db.select()
+      .from(commissions)
+      .where(sql`${commissions.clientId} = ${userId} OR ${commissions.artistId} = ${userId}`)
+      .orderBy(desc(commissions.createdAt));
+
+    return await Promise.all(allCommissions.map(async (c) => {
+      const client = await this.getUser(c.clientId);
+      const artist = await this.getUser(c.artistId);
+      return { ...c, client: client!, artist: artist! };
+    }));
+  }
+
+  async createCommission(clientId: string, commission: InsertCommission): Promise<Commission> {
+    const [created] = await db.insert(commissions).values({ ...commission, clientId }).returning();
+    return created;
+  }
+
+  async updateCommissionStatus(id: number, status: string): Promise<Commission | undefined> {
+    const [updated] = await db.update(commissions).set({ status }).where(eq(commissions.id, id)).returning();
+    return updated;
+  }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
