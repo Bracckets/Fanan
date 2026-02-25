@@ -46,6 +46,23 @@ export const api = {
         401: errorSchemas.unauthorized,
         404: errorSchemas.notFound,
       },
+    },
+    comments: {
+      method: 'GET' as const,
+      path: '/api/posts/:id/comments' as const,
+      responses: {
+        200: z.array(z.any()), // returns PostCommentWithUser[]
+      }
+    },
+    addComment: {
+      method: 'POST' as const,
+      path: '/api/posts/:id/comments' as const,
+      input: z.object({ content: z.string().min(1) }),
+      responses: {
+        201: z.any(), // returns PostComment
+        400: errorSchemas.validation,
+        401: errorSchemas.unauthorized,
+      }
     }
   },
   commissions: {

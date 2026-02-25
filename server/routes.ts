@@ -79,6 +79,24 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.posts.comments.path, async (req, res) => {
+    const comments = await storage.getComments(Number(req.params.id));
+    res.json(comments);
+  });
+
+  app.post(api.posts.addComment.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const input = api.posts.addComment.input.parse(req.body);
+      const comment = await storage.createComment(Number(req.params.id), req.user.claims.sub, input.content);
+      res.status(201).json(comment);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
   // Commissions
   app.get(api.commissions.list.path, isAuthenticated, async (req: any, res) => {
     const commissions = await storage.getCommissions(req.user.claims.sub);

@@ -21,6 +21,8 @@ export interface IStorage {
   getPost(id: number): Promise<PostWithUser | undefined>;
   createPost(userId: string, post: InsertPost): Promise<Post>;
   toggleLike(userId: string, postId: number): Promise<{ likesCount: number; hasLiked: boolean }>;
+  getComments(postId: number): Promise<PostCommentWithUser[]>;
+  createComment(postId: number, userId: string, content: string): Promise<PostComment>;
 
   // commissions
   getCommissions(userId: string): Promise<CommissionWithUsers[]>;
@@ -127,6 +129,23 @@ export class DatabaseStorage implements IStorage {
 
   async createMessage(message: InsertMessage): Promise<Message> {
     const [created] = await db.insert(messages).values(message).returning();
+    return created;
+  }
+
+  async getComments(postId: number): Promise<PostCommentWithUser[]> {
+    const allComments = await db.select().from(postComments).where(eq(postComments.postId, postId)).orderBy(desc(postComments.createdAt));
+    return await Promise.all(allComments.map(async (c) => {
+      const user = await this.getUser(c.userId);
+      return { ...c, user: user! };
+    }));
+  }
+
+  async createComment(postId: number, userId: string, content: string): Promise<PostComment> {
+    const [created] = await db.insert(postComments).values({ postId, userId, content }).returning();
+    // Update comment count
+    const post = await this.getPost(postId);
+    const newCount = (post?.commentsCount || 0) + 1;
+    await db.update(posts).set({ commentsCount: newCount }).where(eq(posts.id, postId));
     return created;
   }
 }

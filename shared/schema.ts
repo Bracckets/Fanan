@@ -44,7 +44,7 @@ export const commissions = pgTable("commissions", {
   description: text("description").notNull(),
   budget: integer("budget").notNull(),
   moodboardUrls: text("moodboard_urls").array(),
-  status: text("status").notNull().default("pending"), // pending, accepted, rejected, completed
+  status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -57,7 +57,7 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const comments = pgTable("comments", {
+export const postComments = pgTable("post_comments_v2", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").notNull(),
   userId: varchar("user_id").notNull(),
@@ -73,28 +73,21 @@ export const likes = pgTable("likes", {
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, likesCount: true, commentsCount: true });
 export const insertCommissionSchema = createInsertSchema(commissions).omit({ id: true, createdAt: true, status: true });
-export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true });
+export const insertPostCommentSchema = createInsertSchema(postComments).omit({ id: true, createdAt: true });
 export const insertLikeSchema = createInsertSchema(likes);
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
-
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
-
 export type Commission = typeof commissions.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
-
-export type Comment = typeof comments.$inferSelect;
-export type InsertComment = z.infer<typeof insertCommentSchema>;
-
+export type PostComment = typeof postComments.$inferSelect;
+export type InsertPostComment = z.infer<typeof insertPostCommentSchema>;
 export type Like = typeof likes.$inferSelect;
-export type InsertLike = z.infer<typeof insertLikeSchema>;
-
 export type Message = typeof messages.$inferSelect;
-export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
 export type PostWithUser = Post & { user: User; hasLiked?: boolean };
 export type CommissionWithUsers = Commission & { client: User; artist: User };
-export type CommentWithUser = Comment & { user: User };
+export type PostCommentWithUser = PostComment & { user: User };
