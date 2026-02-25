@@ -24,8 +24,13 @@ export interface IStorage {
 
   // commissions
   getCommissions(userId: string): Promise<CommissionWithUsers[]>;
+  getCommission(id: number): Promise<CommissionWithUsers | undefined>;
   createCommission(clientId: string, commission: InsertCommission): Promise<Commission>;
   updateCommissionStatus(id: number, status: string): Promise<Commission | undefined>;
+
+  // messages
+  getMessages(commissionId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -35,7 +40,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
-    const [updated] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    const [updated] = await db.update(users).set({ ...updates, updatedAt: new Date() }).where(eq(users.id, id)).returning();
     return updated;
   }
 
@@ -98,6 +103,14 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
+  async getCommission(id: number): Promise<CommissionWithUsers | undefined> {
+    const [commission] = await db.select().from(commissions).where(eq(commissions.id, id));
+    if (!commission) return undefined;
+    const client = await this.getUser(commission.clientId);
+    const artist = await this.getUser(commission.artistId);
+    return { ...commission, client: client!, artist: artist! };
+  }
+
   async createCommission(clientId: string, commission: InsertCommission): Promise<Commission> {
     const [created] = await db.insert(commissions).values({ ...commission, clientId }).returning();
     return created;
@@ -106,6 +119,15 @@ export class DatabaseStorage implements IStorage {
   async updateCommissionStatus(id: number, status: string): Promise<Commission | undefined> {
     const [updated] = await db.update(commissions).set({ status }).where(eq(commissions.id, id)).returning();
     return updated;
+  }
+
+  async getMessages(commissionId: number): Promise<Message[]> {
+    return await db.select().from(messages).where(eq(messages.commissionId, commissionId)).orderBy(messages.createdAt);
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [created] = await db.insert(messages).values(message).returning();
+    return created;
   }
 }
 

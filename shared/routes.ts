@@ -57,6 +57,15 @@ export const api = {
         401: errorSchemas.unauthorized,
       },
     },
+    get: {
+      method: 'GET' as const,
+      path: '/api/commissions/:id' as const,
+      responses: {
+        200: z.any(),
+        401: errorSchemas.unauthorized,
+        404: errorSchemas.notFound,
+      }
+    },
     create: {
       method: 'POST' as const,
       path: '/api/commissions' as const,
@@ -77,6 +86,24 @@ export const api = {
         401: errorSchemas.unauthorized,
         404: errorSchemas.notFound,
       },
+    },
+    messages: {
+      method: 'GET' as const,
+      path: '/api/commissions/:id/messages' as const,
+      responses: {
+        200: z.array(z.any()),
+        401: errorSchemas.unauthorized,
+      }
+    },
+    sendMessage: {
+      method: 'POST' as const,
+      path: '/api/commissions/:id/messages' as const,
+      input: z.object({ content: z.string().optional(), attachmentUrl: z.string().optional() }),
+      responses: {
+        201: z.any(),
+        400: errorSchemas.validation,
+        401: errorSchemas.unauthorized,
+      }
     }
   },
   users: {

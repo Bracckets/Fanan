@@ -1,24 +1,51 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon } from "lucide-react";
+import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
-import { useArtists } from "@/hooks/use-users";
+import { useArtists, useUpdateProfile } from "@/hooks/use-users";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PostCard } from "@/components/PostCard";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useForm } from "react-hook-form";
+import { useToast } from "@/hooks/use-toast";
 
 export function Profile() {
   const { user, logout } = useAuth();
   const { data: allPosts } = usePosts();
   const { data: artists } = useArtists();
-  const [isEditing, setIsEditing] = useState(false);
+  const updateProfile = useUpdateProfile();
+  const { toast } = useToast();
+  const [editOpen, setEditOpen] = useState(false);
+
+  const form = useForm({
+    defaultValues: {
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
+      bio: user?.bio || "",
+      isArtist: user?.isArtist || false,
+      minCommissionPrice: user?.minCommissionPrice || 0,
+      profileImageUrl: user?.profileImageUrl || "",
+    }
+  });
 
   if (!user) return null;
 
-  // In a real app, we'd fetch posts for this specific user. 
-  // Filtering here for MVP simplicity.
   const myPosts = allPosts?.filter(p => p.userId === user.id) || [];
+
+  const onUpdateProfile = (data: any) => {
+    updateProfile.mutate(data, {
+      onSuccess: () => {
+        setEditOpen(false);
+        toast({ title: "Profile updated!" });
+      }
+    });
+  };
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -40,14 +67,62 @@ export function Profile() {
             </h1>
             <p className="text-muted-foreground font-medium mt-1">
               {user.isArtist ? 'Visual Artist' : 'Art Collector'}
+              {user.isArtist && user.minCommissionPrice ? ` • Starts at $${user.minCommissionPrice}` : ''}
             </p>
             {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
           </div>
 
           <div className="flex gap-3 mt-4 sm:mt-0">
-            <Button variant="outline" className="rounded-xl">
-              <Settings className="w-4 h-4 mr-2" /> Edit Profile
-            </Button>
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="rounded-xl">
+                  <Settings className="w-4 h-4 mr-2" /> Edit Profile
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-display">Edit Profile</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>First Name</Label>
+                      <Input {...form.register("firstName")} className="rounded-xl" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Last Name</Label>
+                      <Input {...form.register("lastName")} className="rounded-xl" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Profile Image URL</Label>
+                    <Input {...form.register("profileImageUrl")} className="rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Bio</Label>
+                    <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" />
+                  </div>
+                  <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
+                    <Checkbox 
+                      id="isArtist" 
+                      checked={form.watch("isArtist")}
+                      onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
+                    />
+                    <Label htmlFor="isArtist" className="font-medium cursor-pointer">I am an Artist (allow commissions)</Label>
+                  </div>
+                  {form.watch("isArtist") && (
+                    <div className="space-y-2">
+                      <Label>Minimum Commission Budget ($)</Label>
+                      <Input type="number" {...form.register("minCommissionPrice")} className="rounded-xl" />
+                    </div>
+                  )}
+                  <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending}>
+                    {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                    Save Changes
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
             <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()}>
               <LogOut className="w-4 h-4 mr-2" /> Logout
             </Button>

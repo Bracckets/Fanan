@@ -24,6 +24,7 @@ const formSchema = z.object({
   title: z.string().min(3, "Title is required"),
   description: z.string().min(10, "Please provide more details"),
   budget: z.coerce.number().min(5, "Budget must be at least $5"),
+  moodboardUrls: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -39,16 +40,20 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     defaultValues: {
       title: "",
       description: "",
-      budget: 50,
+      budget: artist.minCommissionPrice || 50,
+      moodboardUrls: "",
     },
   });
 
   const onSubmit = async (data: FormValues) => {
     if (!user?.id) return;
     
+    const urls = data.moodboardUrls ? data.moodboardUrls.split(',').map(s => s.trim()) : [];
+    
     createCommission.mutate(
       { 
         ...data, 
+        moodboardUrls: urls,
         clientId: user.id,
         artistId: artist.id
       },
@@ -76,7 +81,10 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
       <DialogContent className="sm:max-w-[425px] rounded-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-display">Commission {artist.firstName || 'Artist'}</DialogTitle>
-          <DialogDescription>Describe what you'd like them to create.</DialogDescription>
+          <DialogDescription>
+            {artist.minCommissionPrice ? `Artist minimum: $${artist.minCommissionPrice}. ` : ''}
+            Describe what you'd like them to create.
+          </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-2">
@@ -104,6 +112,16 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             {form.formState.errors.budget && (
               <p className="text-sm text-destructive">{form.formState.errors.budget.message}</p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="moodboard">Moodboard Images (comma-separated URLs)</Label>
+            <Input 
+              id="moodboard" 
+              placeholder="https://image1.jpg, https://image2.jpg"
+              className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
+              {...form.register("moodboardUrls")} 
+            />
           </div>
 
           <div className="space-y-2">

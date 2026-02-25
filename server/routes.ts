@@ -85,9 +85,19 @@ export async function registerRoutes(
     res.json(commissions);
   });
 
+  app.get(api.commissions.get.path, isAuthenticated, async (req: any, res) => {
+    const commission = await storage.getCommission(Number(req.params.id));
+    if (!commission) return res.status(404).json({ message: "Not found" });
+    res.json(commission);
+  });
+
   app.post(api.commissions.create.path, isAuthenticated, async (req: any, res) => {
     try {
       const input = api.commissions.create.input.parse(req.body);
+      const artist = await storage.getUser(input.artistId);
+      if (artist && artist.minCommissionPrice && input.budget < artist.minCommissionPrice) {
+        return res.status(400).json({ message: `Minimum budget for this artist is $${artist.minCommissionPrice}` });
+      }
       const commission = await storage.createCommission(req.user.claims.sub, input);
       res.status(201).json(commission);
     } catch (err) {
@@ -104,6 +114,28 @@ export async function registerRoutes(
       const commission = await storage.updateCommissionStatus(Number(req.params.id), input.status);
       if (!commission) return res.status(404).json({ message: "Not found" });
       res.json(commission);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.get(api.commissions.messages.path, isAuthenticated, async (req: any, res) => {
+    const messages = await storage.getMessages(Number(req.params.id));
+    res.json(messages);
+  });
+
+  app.post(api.commissions.sendMessage.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const input = api.commissions.sendMessage.input.parse(req.body);
+      const message = await storage.createMessage({
+        ...input,
+        commissionId: Number(req.params.id),
+        senderId: req.user.claims.sub
+      });
+      res.status(201).json(message);
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0].message });
