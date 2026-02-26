@@ -18,10 +18,11 @@ export interface IStorage {
   getArtists(): Promise<User[]>;
 
   // posts
-  getPosts(): Promise<PostWithUser[]>;
+  getPosts(currentUserId?: string): Promise<PostWithUser[]>;
   getPost(id: number): Promise<PostWithUser | undefined>;
   createPost(userId: string, post: InsertPost): Promise<Post>;
   toggleLike(userId: string, postId: number): Promise<{ likesCount: number; hasLiked: boolean }>;
+  getUserLikedPostIds(userId: string): Promise<Set<number>>;
   getComments(postId: number): Promise<PostCommentWithUser[]>;
   createComment(postId: number, userId: string, content: string): Promise<PostComment>;
 
@@ -51,13 +52,19 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).where(eq(users.isArtist, true));
   }
 
-  async getPosts(): Promise<PostWithUser[]> {
+  async getPosts(currentUserId?: string): Promise<PostWithUser[]> {
     const allPosts = await db.select().from(posts).orderBy(desc(posts.createdAt));
+    const likedPostIds = currentUserId ? await this.getUserLikedPostIds(currentUserId) : new Set<number>();
     const result = await Promise.all(allPosts.map(async (p) => {
       const user = await this.getUser(p.userId);
-      return { ...p, user: user! };
+      return { ...p, user: user!, hasLiked: likedPostIds.has(p.id) };
     }));
     return result;
+  }
+
+  async getUserLikedPostIds(userId: string): Promise<Set<number>> {
+    const userLikes = await db.select({ postId: likes.postId }).from(likes).where(eq(likes.userId, userId));
+    return new Set(userLikes.map(l => l.postId));
   }
 
   async getPost(id: number): Promise<PostWithUser | undefined> {

@@ -137,7 +137,7 @@ export function Profile() {
                       {form.watch("isArtist") && (
                         <div className="space-y-2">
                           <Label>Minimum Commission Budget ($)</Label>
-                          <Input type="number" {...form.register("minCommissionPrice")} className="rounded-xl" />
+                          <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" />
                         </div>
                       )}
                       <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending}>

@@ -44,15 +44,9 @@ export async function registerRoutes(
 
   // Posts
   app.get(api.posts.list.path, async (req, res) => {
-    const posts = await storage.getPosts();
-    // Add hasLiked flag if user is authenticated
     const userId = (req as any).user?.claims?.sub;
-    
-    if (userId) {
-       res.json(posts); // We could enhance this with per-user likes, but basic is fine for now
-    } else {
-       res.json(posts);
-    }
+    const posts = await storage.getPosts(userId);
+    res.json(posts);
   });
 
   app.get(api.posts.get.path, async (req, res) => {

@@ -67,6 +67,7 @@ Preferred communication style: Simple, everyday language.
 - Route definitions (paths, HTTP methods, Zod schemas for input/output) are centralized in `shared/routes.ts` — consumed by both frontend hooks and backend route handlers
 - REST conventions: GET for reads, POST for creates, PATCH for updates
 - Optimistic updates used for like toggling on the frontend
+- Per-user like state: `GET /api/posts` returns `hasLiked` per post for the authenticated user (via `getUserLikedPostIds`); passport session populates `req.user` on all routes globally
 
 ---
 
