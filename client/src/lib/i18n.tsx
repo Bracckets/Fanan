@@ -281,7 +281,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     html.lang = lang;
     html.dir = isRtl ? "rtl" : "ltr";
     if (isRtl) {
-      document.body.style.fontFamily = "'Noto Sans Arabic', sans-serif";
+      document.body.style.fontFamily = "'Noto Sans Arabic', 'TheYearOfHandicrafts', 'DM Sans', sans-serif";
     } else {
       document.body.style.fontFamily = "";
     }

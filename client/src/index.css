@@ -1,4 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+@font-face {
+  font-family: 'TheYearOfHandicrafts';
+  src: url('/fonts/THEYEAROFHANDICRAFTS-REGULAR.OTF') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TheYearOfHandicrafts';
+  src: url('/fonts/THEYEAROFHANDICRAFTS-MEDIUM.OTF') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TheYearOfHandicrafts';
+  src: url('/fonts/THEYEAROFHANDICRAFTS-SEMIBOLD.OTF') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TheYearOfHandicrafts';
+  src: url('/fonts/THEYEAROFHANDICRAFTS-BOLD.OTF') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TheYearOfHandicrafts';
+  src: url('/fonts/THEYEAROFHANDICRAFTS-BLACK.OTF') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,8 +46,8 @@
 
 @layer base {
   :root {
-    --font-sans: 'DM Sans', sans-serif;
-    --font-display: 'Outfit', sans-serif;
+    --font-sans: 'TheYearOfHandicrafts', 'DM Sans', sans-serif;
+    --font-display: 'TheYearOfHandicrafts', 'DM Sans', sans-serif;
 
     /* Creamy, warm light mode */
     --background: 40 33% 98%; /* #FBF9F6 */
