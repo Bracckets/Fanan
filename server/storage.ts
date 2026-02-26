@@ -1,12 +1,13 @@
 import { db } from "./db";
 import { 
-  users, posts, commissions, comments, likes,
+  users, posts, commissions, messages, postComments, likes,
   type User, type InsertUser,
   type Post, type InsertPost,
   type Commission, type InsertCommission,
-  type Comment, type InsertComment,
+  type PostComment, type InsertPostComment,
   type Like, type InsertLike,
-  type PostWithUser, type CommissionWithUsers, type CommentWithUser
+  type Message, type InsertMessage,
+  type PostWithUser, type CommissionWithUsers, type PostCommentWithUser
 } from "@shared/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 

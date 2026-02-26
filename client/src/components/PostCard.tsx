@@ -106,24 +106,16 @@ export function PostCard({ post }: { post: PostWithUser }) {
         <DialogTitle className="sr-only">Artwork by {post.user?.firstName}</DialogTitle>
         <div className="flex flex-col md:flex-row h-full">
           {/* Image Part */}
-          <div className="flex-1 bg-neutral-900 flex items-center justify-center p-4 min-h-[40vh] md:min-h-0">
+          <div className="flex-1 bg-neutral-900 flex items-center justify-center p-4 min-h-[40vh] md:min-h-0 overflow-auto">
             <img 
               src={post.imageUrl} 
-              className="max-w-full max-h-full object-contain rounded-xl" 
+              className="max-w-full h-auto object-contain rounded-xl" 
               alt="Full view"
             />
           </div>
 
           {/* Sidebar Part */}
           <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50 relative">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => setIsExpanded(false)} 
-              className="absolute top-4 right-4 rounded-full h-8 w-8 z-10 md:hidden"
-            >
-              <X className="w-4 h-4" />
-            </Button>
             <div className="p-6 border-b border-border/50">
               <div className="flex items-center justify-between mb-4">
                 <Link href={`/profile?userId=${post.user?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -138,6 +130,9 @@ export function PostCard({ post }: { post: PostWithUser }) {
                 </Link>
                 <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 hidden md:flex">
                   <X className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 md:hidden absolute top-4 right-4 z-10">
+                   <X className="w-4 h-4" />
                 </Button>
               </div>
               <p className="text-sm text-foreground/80 leading-relaxed">{post.content}</p>
@@ -167,7 +162,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                             <p className="text-xs font-bold mb-1">{c.user?.firstName || 'User'}</p>
                             <p className="text-xs leading-normal">{c.content}</p>
                           </div>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{format(new Date(c.createdAt), 'MMM d')}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{c.createdAt ? format(new Date(c.createdAt), 'MMM d') : ''}</p>
                         </div>
                       </div>
                     ))}

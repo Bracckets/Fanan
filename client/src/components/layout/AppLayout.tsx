@@ -23,7 +23,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 bg-card border-r border-border/50 px-6 py-8 z-50">
         <Link href="/" className="flex items-center gap-3 mb-12 group">
           <img src={logoPath} alt="Fanan Logo" className="w-10 h-10 object-contain rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
-          <span className="text-2xl font-display font-bold tracking-tight text-foreground">Fanan</span>
         </Link>
 
         <nav className="flex-1 space-y-2">
@@ -68,7 +67,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <header className="md:hidden flex items-center justify-between p-4 bg-background/80 backdrop-blur-md sticky top-0 z-40 border-b border-border/50">
           <div className="flex items-center gap-2">
             <img src={logoPath} alt="Fanan Logo" className="w-8 h-8 object-contain rounded-lg" />
-            <span className="text-xl font-display font-bold">Fanan</span>
           </div>
         </header>
 

@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
 
+import { useQuery } from "@tanstack/react-query";
 import { useSearch } from "wouter/use-browser-location";
 
 export function Profile() {
