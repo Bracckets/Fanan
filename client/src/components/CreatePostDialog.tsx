@@ -197,6 +197,22 @@ export function CreatePostDialog() {
             {createPost.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
             {createPost.isPending ? t('publishing') : t('publish')}
           </Button>
+
+          <div className="pt-2 border-t border-border/50">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              {t('communityGuidelines')}
+            </p>
+            <ul className="space-y-1.5">
+              <li className="text-xs text-muted-foreground flex items-start gap-2">
+                <span className="block w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                {t('noAiGenerated')}
+              </li>
+              <li className="text-xs text-muted-foreground flex items-start gap-2">
+                <span className="block w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                {t('noNsfw')}
+              </li>
+            </ul>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
