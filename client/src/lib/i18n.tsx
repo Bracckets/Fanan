@@ -236,7 +236,7 @@ const translations = {
     publish: "نشر",
     communityGuidelines: "إرشادات المجتمع",
     noAiGenerated: "لا يُسمح بالصور المولدة بالذكاء الاصطناعي. نحن نقف بحزم في ذلك.",
-    noNsfw: "يُحظر الفن الإباحي (NSFW). نحن نحاول خلق مساحة آمنة للجميع.",
+    noNsfw: "يُحظر الفن غير اللائق (NSFW). نحن نحاول خلق مساحة آمنة للجميع.",
     artworkPublished: "تم نشر العمل الفني!",
     postIsNowLive: "منشورك الآن مرئي للجميع.",
     failedToPublish: "فشل النشر",
