@@ -15,25 +15,46 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
 
+import { useSearch } from "wouter/use-browser-location";
+
 export function Profile() {
-  const { user, logout } = useAuth();
+  const { user: currentUser, logout } = useAuth();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const userId = params.get("userId");
+
   const { data: allPosts } = usePosts();
   const { data: artists } = useArtists();
+  const { data: viewedUser, isLoading: isLoadingUser } = useQuery({
+    queryKey: ["/api/users", userId],
+    queryFn: async () => {
+      if (!userId) return null;
+      const res = await fetch(`/api/users/${userId}`);
+      if (!res.ok) throw new Error("User not found");
+      return res.json();
+    },
+    enabled: !!userId,
+  });
+
+  const user = userId ? viewedUser : currentUser;
+  const isOwnProfile = !userId || userId === currentUser?.id;
+
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   const [editOpen, setEditOpen] = useState(false);
 
   const form = useForm({
     defaultValues: {
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
-      bio: user?.bio || "",
-      isArtist: user?.isArtist || false,
-      minCommissionPrice: user?.minCommissionPrice || 0,
-      profileImageUrl: user?.profileImageUrl || "",
+      firstName: currentUser?.firstName || "",
+      lastName: currentUser?.lastName || "",
+      bio: currentUser?.bio || "",
+      isArtist: currentUser?.isArtist || false,
+      minCommissionPrice: currentUser?.minCommissionPrice || 0,
+      profileImageUrl: currentUser?.profileImageUrl || "",
     }
   });
 
+  if (isLoadingUser) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   if (!user) return null;
 
   const myPosts = allPosts?.filter(p => p.userId === user.id) || [];
@@ -73,59 +94,65 @@ export function Profile() {
           </div>
 
           <div className="flex gap-3 mt-4 sm:mt-0">
-            <Dialog open={editOpen} onOpenChange={setEditOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="rounded-xl">
-                  <Settings className="w-4 h-4 mr-2" /> Edit Profile
+            {isOwnProfile ? (
+              <>
+                <Dialog open={editOpen} onOpenChange={setEditOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="rounded-xl">
+                      <Settings className="w-4 h-4 mr-2" /> Edit Profile
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] rounded-3xl">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-display">Edit Profile</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>First Name</Label>
+                          <Input {...form.register("firstName")} className="rounded-xl" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Last Name</Label>
+                          <Input {...form.register("lastName")} className="rounded-xl" />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Profile Image URL</Label>
+                        <Input {...form.register("profileImageUrl")} className="rounded-xl" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Bio</Label>
+                        <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" />
+                      </div>
+                      <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
+                        <Checkbox 
+                          id="isArtist" 
+                          checked={form.watch("isArtist")}
+                          onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
+                        />
+                        <Label htmlFor="isArtist" className="font-medium cursor-pointer">I am an Artist (allow commissions)</Label>
+                      </div>
+                      {form.watch("isArtist") && (
+                        <div className="space-y-2">
+                          <Label>Minimum Commission Budget ($)</Label>
+                          <Input type="number" {...form.register("minCommissionPrice")} className="rounded-xl" />
+                        </div>
+                      )}
+                      <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending}>
+                        {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                        Save Changes
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+                <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()}>
+                  <LogOut className="w-4 h-4 mr-2" /> Logout
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px] rounded-3xl">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-display">Edit Profile</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>First Name</Label>
-                      <Input {...form.register("firstName")} className="rounded-xl" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Last Name</Label>
-                      <Input {...form.register("lastName")} className="rounded-xl" />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Profile Image URL</Label>
-                    <Input {...form.register("profileImageUrl")} className="rounded-xl" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Bio</Label>
-                    <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" />
-                  </div>
-                  <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
-                    <Checkbox 
-                      id="isArtist" 
-                      checked={form.watch("isArtist")}
-                      onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
-                    />
-                    <Label htmlFor="isArtist" className="font-medium cursor-pointer">I am an Artist (allow commissions)</Label>
-                  </div>
-                  {form.watch("isArtist") && (
-                    <div className="space-y-2">
-                      <Label>Minimum Commission Budget ($)</Label>
-                      <Input type="number" {...form.register("minCommissionPrice")} className="rounded-xl" />
-                    </div>
-                  )}
-                  <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending}>
-                    {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                    Save Changes
-                  </Button>
-                </form>
-              </DialogContent>
-            </Dialog>
-            <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()}>
-              <LogOut className="w-4 h-4 mr-2" /> Logout
-            </Button>
+              </>
+            ) : (
+              user.isArtist && <RequestCommissionDialog artist={user as any} />
+            )}
           </div>
         </div>
       </div>

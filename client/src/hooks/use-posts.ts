@@ -65,6 +65,20 @@ export function useLikePost() {
       }
       return { previousPosts };
     },
+    onSuccess: (data, postId) => {
+      // Update with actual data from server to ensure sync
+      queryClient.setQueryData<PostWithUser[]>(["/api/posts"], (old) => 
+        old?.map(post => 
+          post.id === postId 
+            ? { 
+                ...post, 
+                likesCount: data.likesCount,
+                hasLiked: data.hasLiked
+              } 
+            : post
+        )
+      );
+    },
     onError: (err, newTodo, context) => {
       if (context?.previousPosts) {
         queryClient.setQueryData(["/api/posts"], context.previousPosts);

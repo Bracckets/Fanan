@@ -18,6 +18,12 @@ export async function registerRoutes(
     res.json(user);
   });
 
+  app.get('/api/users/:id', async (req, res) => {
+    const user = await storage.getUser(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  });
+
   app.patch(api.users.updateProfile.path, isAuthenticated, async (req: any, res) => {
     try {
       const input = api.users.updateProfile.input.parse(req.body);

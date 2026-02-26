@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import { format } from "date-fns";
+import { Link } from "wouter";
 
 export function PostCard({ post }: { post: PostWithUser }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -48,6 +49,13 @@ export function PostCard({ post }: { post: PostWithUser }) {
     },
   });
 
+  const handlePostComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (commentText.trim() && !addCommentMutation.isPending) {
+      addCommentMutation.mutate(commentText);
+    }
+  };
+
   const CardContent = (
     <div className="group break-inside-avoid mb-6 bg-card rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-border/50 hover:border-border cursor-pointer flex flex-col">
       <div className="relative w-full overflow-hidden bg-muted aspect-auto">
@@ -76,9 +84,9 @@ export function PostCard({ post }: { post: PostWithUser }) {
         </div>
 
         <div className="flex items-center gap-1">
-          <button onClick={handleLike} className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1">
-            <Heart className={cn("w-4 h-4", post.hasLiked ? "fill-destructive text-destructive" : "text-muted-foreground")} />
-            <span className="text-[10px] font-bold">{post.likesCount}</span>
+          <button onClick={handleLike} className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 group">
+            <Heart className={cn("w-4 h-4 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+            <span className={cn("text-[10px] font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
           </button>
           <button className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 text-muted-foreground">
             <MessageCircle className="w-4 h-4" />
@@ -107,10 +115,18 @@ export function PostCard({ post }: { post: PostWithUser }) {
           </div>
 
           {/* Sidebar Part */}
-          <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50">
+          <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50 relative">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setIsExpanded(false)} 
+              className="absolute top-4 right-4 rounded-full h-8 w-8 z-10 md:hidden"
+            >
+              <X className="w-4 h-4" />
+            </Button>
             <div className="p-6 border-b border-border/50">
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
+                <Link href={`/profile?userId=${post.user?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                   <Avatar className="w-10 h-10 ring-2 ring-primary/10">
                     <AvatarImage src={post.user?.profileImageUrl || ""} />
                     <AvatarFallback>{initials}</AvatarFallback>
@@ -119,8 +135,8 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     <h3 className="font-bold text-sm">{post.user?.firstName || 'Artist'}</h3>
                     <p className="text-[10px] text-muted-foreground">Professional Artist</p>
                   </div>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8">
+                </Link>
+                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 hidden md:flex">
                   <X className="w-4 h-4" />
                 </Button>
               </div>
@@ -163,8 +179,8 @@ export function PostCard({ post }: { post: PostWithUser }) {
             <div className="p-6 border-t border-border/50 bg-muted/5">
               <div className="flex items-center gap-6 mb-4">
                 <button onClick={() => handleLike()} className="flex items-center gap-1.5 group">
-                  <Heart className={cn("w-5 h-5 transition-transform group-active:scale-125", post.hasLiked ? "fill-destructive text-destructive" : "text-muted-foreground")} />
-                  <span className="text-xs font-bold">{post.likesCount}</span>
+                  <Heart className={cn("w-5 h-5 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+                  <span className={cn("text-xs font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
                 </button>
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                   <MessageCircle className="w-5 h-5" />
@@ -174,10 +190,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
               
               <form 
                 className="flex gap-2" 
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (commentText.trim()) addCommentMutation.mutate(commentText);
-                }}
+                onSubmit={handlePostComment}
               >
                 <Input 
                   placeholder="Share your thoughts..." 
@@ -186,11 +199,12 @@ export function PostCard({ post }: { post: PostWithUser }) {
                   onChange={(e) => setCommentText(e.target.value)}
                 />
                 <Button 
+                  type="submit"
                   size="icon" 
                   className="rounded-full shrink-0 bg-primary h-10 w-10 shadow-lg shadow-primary/10"
                   disabled={addCommentMutation.isPending || !commentText.trim()}
                 >
-                  <Send className="w-4 h-4" />
+                  {addCommentMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 </Button>
               </form>
             </div>

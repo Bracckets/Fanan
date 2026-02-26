@@ -18,7 +18,7 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+  profileImageUrl: text("profile_image_url"), // URL or Base64
   bio: text("bio"),
   isArtist: boolean("is_artist").default(false),
   minCommissionPrice: integer("min_commission_price").default(0),
@@ -30,7 +30,7 @@ export const posts = pgTable("posts", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
   content: text("content").notNull(),
-  imageUrl: text("image_url").notNull(),
+  imageUrl: text("image_url").notNull(), // URL or Base64
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
