@@ -91,7 +91,7 @@ const translations = {
     // CreatePostDialog
     postArtwork: "Post Artwork",
     shareYourWork: "Share your work",
-    uploadMasterpiece: "Upload your latest masterpiece to the gallery.",
+    uploadMasterpiece: "Upload your latest masterpiece to the gallery. Art can be found in everything. It's a cool logo, digital piece, or a photo of a plant...",
     imageUrl: "Image URL",
     descriptionLabel: "Description",
     tellUsAbout: "Tell us about this piece...",
@@ -225,7 +225,7 @@ const translations = {
     // CreatePostDialog
     postArtwork: "نشر عمل فني",
     shareYourWork: "شارك عملك",
-    uploadMasterpiece: "ارفع تحفتك الفنية الأخيرة إلى المعرض.",
+    uploadMasterpiece: "ارفع تحفتك الفنية الأخيرة إلى المعرض. الفن موجود في كل شيء. سواء كان شعاراً رائعاً، أو عملاً رقمياً، أو صورة لنبتة...",
     imageUrl: "رابط الصورة",
     descriptionLabel: "الوصف",
     tellUsAbout: "أخبرنا عن هذا العمل...",
