@@ -115,8 +115,8 @@ export function PostCard({ post }: { post: PostWithUser }) {
           </div>
 
           {/* Sidebar Part */}
-          <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50 relative">
-            <div className="p-6 border-b border-border/50">
+          <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50 relative h-full overflow-hidden">
+            <div className="p-6 border-b border-border/50 shrink-0">
               <div className="flex items-center justify-between mb-4">
                 <Link href={`/profile?userId=${post.user?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                   <Avatar className="w-10 h-10 ring-2 ring-primary/10">
@@ -132,10 +132,21 @@ export function PostCard({ post }: { post: PostWithUser }) {
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-sm text-foreground/80 leading-relaxed">{post.content}</p>
+              <p className="text-sm text-foreground/80 leading-relaxed mb-4">{post.content}</p>
+              
+              <div className="flex items-center gap-6">
+                <button onClick={() => handleLike()} className="flex items-center gap-1.5 group">
+                  <Heart className={cn("w-5 h-5 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+                  <span className={cn("text-xs font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
+                </button>
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <MessageCircle className="w-5 h-5" />
+                  <span className="text-xs font-bold">{post.commentsCount}</span>
+                </div>
+              </div>
             </div>
 
-            <ScrollArea className="flex-1">
+            <ScrollArea className="flex-1 min-h-0">
               <div className="p-6 space-y-6">
                 <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Comments ({post.commentsCount})</h4>
                 
@@ -168,18 +179,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
               </div>
             </ScrollArea>
 
-            <div className="p-6 border-t border-border/50 bg-muted/5">
-              <div className="flex items-center gap-6 mb-4">
-                <button onClick={() => handleLike()} className="flex items-center gap-1.5 group">
-                  <Heart className={cn("w-5 h-5 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
-                  <span className={cn("text-xs font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
-                </button>
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <MessageCircle className="w-5 h-5" />
-                  <span className="text-xs font-bold">{post.commentsCount}</span>
-                </div>
-              </div>
-              
+            <div className="p-6 border-t border-border/50 bg-muted/5 shrink-0">
               <form 
                 className="flex gap-2" 
                 onSubmit={handlePostComment}
