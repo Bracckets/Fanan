@@ -10,8 +10,10 @@ export function Search() {
   const { data: artists } = useArtists();
 
   const filteredArtists = artists?.filter(a => 
-    a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
-    a.email?.toLowerCase().includes(query.toLowerCase())
+    (a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
+     a.lastName?.toLowerCase().includes(query.toLowerCase()) ||
+     a.email?.toLowerCase().includes(query.toLowerCase())) &&
+     a.isArtist
   ) || [];
 
   return (

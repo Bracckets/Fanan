@@ -21,8 +21,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background pb-20 md:pb-0 md:pl-64">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 bg-card border-r border-border/50 px-6 py-8 z-50">
-        <Link href="/" className="flex items-center gap-3 mb-12 group">
-          <img src={logoPath} alt="Fanan Logo" className="w-10 h-10 object-contain rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
+        <Link href="/" className="mb-12 group block">
+          <img src={logoPath} alt="Fanan Logo" className="h-10 w-auto object-contain group-hover:scale-105 transition-transform" />
         </Link>
 
         <nav className="flex-1 space-y-2">
@@ -65,9 +65,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <main className="max-w-7xl mx-auto w-full min-h-screen">
         {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between p-4 bg-background/80 backdrop-blur-md sticky top-0 z-40 border-b border-border/50">
-          <div className="flex items-center gap-2">
-            <img src={logoPath} alt="Fanan Logo" className="w-8 h-8 object-contain rounded-lg" />
-          </div>
+          <Link href="/" className="block">
+            <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto object-contain" />
+          </Link>
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8">
