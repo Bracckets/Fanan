@@ -104,73 +104,82 @@ export function PostCard({ post }: { post: PostWithUser }) {
       </DialogTrigger>
       <DialogContent hideClose className="max-w-6xl w-[95vw] h-[90vh] md:h-[80vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl">
         <DialogTitle className="sr-only">Artwork by {post.user?.firstName}</DialogTitle>
-        <div className="flex flex-col md:flex-row h-full">
-          {/* Image Part */}
-          <div className="flex-1 bg-neutral-900 flex items-center justify-center p-4 min-h-[40vh] md:min-h-0 overflow-auto">
+        <div className="flex flex-col md:flex-row h-full overflow-hidden">
+
+          {/* Image — fixed 36% height on mobile, fills remaining width on desktop */}
+          <div className="h-[36%] shrink-0 md:h-auto md:flex-1 bg-neutral-900 flex items-center justify-center overflow-hidden">
             <img 
               src={post.imageUrl} 
-              className="max-w-full h-auto object-contain rounded-xl" 
+              className="max-w-full max-h-full object-contain" 
               alt="Full view"
             />
           </div>
 
-          {/* Sidebar Part */}
-          <div className="w-full md:w-[400px] flex flex-col bg-card border-l border-border/50 relative h-full overflow-hidden">
-            <div className="p-6 border-b border-border/50 shrink-0">
-              <div className="flex items-center justify-between mb-4">
-                <Link href={`/profile?userId=${post.user?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                  <Avatar className="w-10 h-10 ring-2 ring-primary/10">
+          {/* Sidebar — flex-1 on mobile so it takes the remaining 64%, fixed width on desktop */}
+          <div className="flex-1 md:flex-none md:w-[400px] flex flex-col min-h-0 bg-card border-t md:border-t-0 md:border-l border-border/50 overflow-hidden">
+
+            {/* Fixed header: artist info + caption + like/comment counts */}
+            <div className="shrink-0 px-5 pt-5 pb-4 border-b border-border/50">
+              <div className="flex items-center justify-between mb-3">
+                <Link href={`/profile?userId=${post.user?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity" onClick={() => setIsExpanded(false)}>
+                  <Avatar className="w-9 h-9 ring-2 ring-primary/10">
                     <AvatarImage src={post.user?.profileImageUrl || ""} />
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-bold text-sm">{post.user?.firstName || 'Artist'}</h3>
-                    <p className="text-[10px] text-muted-foreground">Professional Artist</p>
+                    <h3 className="font-bold text-sm leading-none">{post.user?.firstName || 'Artist'}</h3>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">Professional Artist</p>
                   </div>
                 </Link>
-                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8" data-testid="button-close-dialog">
+                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 shrink-0" data-testid="button-close-dialog">
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-sm text-foreground/80 leading-relaxed mb-4">{post.content}</p>
-              
-              <div className="flex items-center gap-6">
+
+              {post.content && (
+                <p className="text-xs text-foreground/75 leading-relaxed mb-3 line-clamp-2">{post.content}</p>
+              )}
+
+              <div className="flex items-center gap-5">
                 <button onClick={() => handleLike()} className="flex items-center gap-1.5 group">
-                  <Heart className={cn("w-5 h-5 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
-                  <span className={cn("text-xs font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
+                  <Heart className={cn("w-4 h-4 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+                  <span className={cn("text-xs font-bold tabular-nums", post.hasLiked ? "text-red-500" : "text-muted-foreground")}>{post.likesCount}</span>
                 </button>
                 <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <MessageCircle className="w-5 h-5" />
-                  <span className="text-xs font-bold">{post.commentsCount}</span>
+                  <MessageCircle className="w-4 h-4" />
+                  <span className="text-xs font-bold tabular-nums">{post.commentsCount}</span>
                 </div>
               </div>
             </div>
 
+            {/* Scrollable comments — takes all remaining height */}
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-6 space-y-6">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Comments ({post.commentsCount})</h4>
-                
+              <div className="px-5 py-4 space-y-4">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Comments{post.commentsCount > 0 ? ` (${post.commentsCount})` : ''}
+                </p>
+
                 {isLoadingComments ? (
-                  <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin opacity-20" /></div>
+                  <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin opacity-20" /></div>
                 ) : !comments || comments.length === 0 ? (
-                  <div className="text-center py-10 opacity-30">
-                    <MessageCircle className="w-8 h-8 mx-auto mb-2" />
+                  <div className="text-center py-8 opacity-30">
+                    <MessageCircle className="w-7 h-7 mx-auto mb-2" />
                     <p className="text-xs italic">No thoughts yet. Be the first!</p>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {comments.map((c: any) => (
-                      <div key={c.id} className="flex gap-3 animate-in slide-in-from-bottom-2">
-                        <Avatar className="w-7 h-7">
+                      <div key={c.id} className="flex gap-2.5 animate-in slide-in-from-bottom-2">
+                        <Avatar className="w-7 h-7 shrink-0">
                           <AvatarImage src={c.user?.profileImageUrl || ""} />
                           <AvatarFallback>U</AvatarFallback>
                         </Avatar>
-                        <div className="flex-1">
-                          <div className="bg-muted/40 p-3 rounded-2xl rounded-tl-none">
-                            <p className="text-xs font-bold mb-1">{c.user?.firstName || 'User'}</p>
-                            <p className="text-xs leading-normal">{c.content}</p>
+                        <div className="flex-1 min-w-0">
+                          <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
+                            <p className="text-[11px] font-bold mb-0.5">{c.user?.firstName || 'User'}</p>
+                            <p className="text-xs leading-normal break-words">{c.content}</p>
                           </div>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{c.createdAt ? format(new Date(c.createdAt), 'MMM d') : ''}</p>
+                          <p className="text-[9px] text-muted-foreground mt-1 ml-1">{c.createdAt ? format(new Date(c.createdAt), 'MMM d') : ''}</p>
                         </div>
                       </div>
                     ))}
@@ -179,28 +188,27 @@ export function PostCard({ post }: { post: PostWithUser }) {
               </div>
             </ScrollArea>
 
-            <div className="p-6 border-t border-border/50 bg-muted/5 shrink-0">
-              <form 
-                className="flex gap-2" 
-                onSubmit={handlePostComment}
-              >
+            {/* Fixed comment input at bottom */}
+            <div className="shrink-0 px-5 py-4 border-t border-border/50 bg-muted/5">
+              <form className="flex gap-2" onSubmit={handlePostComment}>
                 <Input 
                   placeholder="Share your thoughts..." 
-                  className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-10 text-xs"
+                  className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-9 text-xs"
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                 />
                 <Button 
                   type="submit"
                   size="icon" 
-                  className="rounded-full shrink-0 bg-primary h-10 w-10 shadow-lg shadow-primary/10"
+                  className="rounded-full shrink-0 bg-primary h-9 w-9 shadow-lg shadow-primary/10"
                   disabled={addCommentMutation.isPending || !commentText.trim()}
                 >
-                  {addCommentMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  {addCommentMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 </Button>
               </form>
             </div>
           </div>
+
         </div>
       </DialogContent>
     </Dialog>
