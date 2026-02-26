@@ -62,7 +62,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
         )}
       </aside>
-
       {/* Main Content */}
       <main className="max-w-7xl mx-auto w-full min-h-screen">
         {/* Mobile Header */}
@@ -76,7 +75,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
-
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 glass border-t-0 border-white/20 pb-safe z-50">
         <div className="flex items-center justify-around p-2">
@@ -95,7 +93,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 )}>
                   <item.icon className={cn("w-5 h-5", isActive ? "stroke-primary/20" : "")} />
                 </div>
-                <span className="text-[10px] font-medium mt-1">{item.label}</span>
+                <span className="font-medium mt-1 text-[9px]">{item.label}</span>
               </Link>
             );
           })}
