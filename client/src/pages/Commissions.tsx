@@ -241,7 +241,9 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
 
 function CommissionChat({ commissionId, currentUserId }: { commissionId: number, currentUserId: string }) {
   const [input, setInput] = useState("");
+  const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
 
   const { data: messages, isLoading } = useQuery({
@@ -250,17 +252,18 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
   });
 
   const sendMessage = useMutation({
-    mutationFn: async (content: string) => {
+    mutationFn: async ({ content, attachmentUrl }: { content?: string; attachmentUrl?: string }) => {
       const res = await fetch(buildUrl(api.commissions.sendMessage.path, { id: commissionId }), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({ content, attachmentUrl })
       });
       if (!res.ok) throw new Error("Failed to send message");
       return res.json();
     },
     onSuccess: () => {
       setInput("");
+      setAttachmentPreview(null);
       queryClient.invalidateQueries({ queryKey: [buildUrl(api.commissions.messages.path, { id: commissionId })] });
     }
   });
@@ -271,11 +274,24 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
     }
   }, [messages]);
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachmentPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input.trim() && !sendMessage.isPending) {
-      sendMessage.mutate(input);
-    }
+    if ((!input.trim() && !attachmentPreview) || sendMessage.isPending) return;
+    sendMessage.mutate({ 
+      content: input.trim() || undefined, 
+      attachmentUrl: attachmentPreview || undefined 
+    });
   };
 
   return (
@@ -294,7 +310,15 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
                   ? 'bg-primary text-primary-foreground rounded-tr-none shadow-sm' 
                   : 'bg-muted rounded-tl-none'
               )}>
-                <p className="leading-normal">{msg.content}</p>
+                {msg.attachmentUrl && (
+                  <img 
+                    src={msg.attachmentUrl} 
+                    alt="Attachment" 
+                    className="rounded-xl mb-2 max-w-[200px] max-h-[200px] object-cover cursor-pointer"
+                    onClick={() => window.open(msg.attachmentUrl, '_blank')}
+                  />
+                )}
+                {msg.content && <p className="leading-normal">{msg.content}</p>}
                 <p className="text-[8px] opacity-50 mt-1 text-right">{format(new Date(msg.createdAt), 'HH:mm')}</p>
               </div>
             </div>
@@ -303,11 +327,33 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
       </ScrollArea>
       
       <div className="p-3 bg-muted/10 border-t border-border/50 shrink-0">
-        <form 
-          className="flex gap-2" 
-          onSubmit={handleSendMessage}
-        >
-          <Button type="button" size="icon" variant="ghost" className="rounded-full shrink-0 h-9 w-9">
+        {attachmentPreview && (
+          <div className="mb-2 relative inline-block">
+            <img src={attachmentPreview} alt="Preview" className="h-16 w-16 object-cover rounded-xl border border-border" />
+            <button 
+              type="button"
+              onClick={() => setAttachmentPreview(null)}
+              className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full w-4 h-4 flex items-center justify-center text-[10px]"
+            >✕</button>
+          </div>
+        )}
+        <form className="flex gap-2" onSubmit={handleSendMessage}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileChange}
+            data-testid="input-file-attachment"
+          />
+          <Button 
+            type="button" 
+            size="icon" 
+            variant="ghost" 
+            className="rounded-full shrink-0 h-9 w-9"
+            onClick={() => fileInputRef.current?.click()}
+            data-testid="button-attach-file"
+          >
             <Paperclip className="w-4 h-4 text-muted-foreground" />
           </Button>
           <Input 
@@ -315,12 +361,14 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message..." 
             className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-9 text-xs"
+            data-testid="input-message"
           />
           <Button 
             type="submit" 
             size="icon" 
             className="rounded-full shrink-0 bg-primary shadow-lg shadow-primary/20 h-9 w-9" 
-            disabled={sendMessage.isPending || !input.trim()}
+            disabled={sendMessage.isPending || (!input.trim() && !attachmentPreview)}
+            data-testid="button-send-message"
           >
             {sendMessage.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </Button>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check } from "lucide-react";
+import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check, UserPlus, UserCheck } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
 import { useArtists, useUpdateProfile } from "@/hooks/use-users";
@@ -14,8 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
-
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "wouter/use-browser-location";
 
 export function Profile() {
@@ -23,6 +22,7 @@ export function Profile() {
   const search = useSearch();
   const params = new URLSearchParams(search);
   const userId = params.get("userId");
+  const queryClient = useQueryClient();
 
   const { data: allPosts } = usePosts();
   const { data: artists } = useArtists();
@@ -35,6 +35,40 @@ export function Profile() {
       return res.json();
     },
     enabled: !!userId,
+  });
+
+  const { data: followStatus } = useQuery({
+    queryKey: ["/api/users", userId, "follow-status"],
+    queryFn: async () => {
+      const res = await fetch(`/api/users/${userId}/follow-status`, { credentials: "include" });
+      if (!res.ok) return { isFollowing: false, followersCount: 0, followingCount: 0 };
+      return res.json();
+    },
+    enabled: !!userId && userId !== currentUser?.id,
+  });
+
+  const myFollowStatus = useQuery({
+    queryKey: ["/api/users", currentUser?.id, "follow-status"],
+    queryFn: async () => {
+      const res = await fetch(`/api/users/${currentUser?.id}/follow-status`, { credentials: "include" });
+      if (!res.ok) return { isFollowing: false, followersCount: 0, followingCount: 0 };
+      return res.json();
+    },
+    enabled: !userId && !!currentUser?.id,
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/users/${userId}/follow`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "follow-status"] });
+    },
   });
 
   const user = userId ? viewedUser : currentUser;
@@ -59,6 +93,7 @@ export function Profile() {
   if (!user) return null;
 
   const myPosts = allPosts?.filter(p => p.userId === user.id) || [];
+  const currentFollowStatus = isOwnProfile ? myFollowStatus.data : followStatus;
 
   const onUpdateProfile = (data: any) => {
     updateProfile.mutate(data, {
@@ -71,7 +106,6 @@ export function Profile() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      {/* Profile Header */}
       <div className="bg-card rounded-3xl p-6 sm:p-10 border border-border/50 shadow-sm relative overflow-hidden mb-10">
         <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-r from-primary/20 to-orange-400/20" />
         
@@ -92,14 +126,28 @@ export function Profile() {
               {user.isArtist && user.minCommissionPrice ? ` • Starts at $${user.minCommissionPrice}` : ''}
             </p>
             {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
+            <div className="flex items-center gap-6 mt-3 justify-center sm:justify-start">
+              <div className="text-center">
+                <p className="font-bold text-lg">{currentFollowStatus?.followersCount ?? 0}</p>
+                <p className="text-xs text-muted-foreground">Followers</p>
+              </div>
+              <div className="text-center">
+                <p className="font-bold text-lg">{currentFollowStatus?.followingCount ?? 0}</p>
+                <p className="text-xs text-muted-foreground">Following</p>
+              </div>
+              <div className="text-center">
+                <p className="font-bold text-lg">{myPosts.length}</p>
+                <p className="text-xs text-muted-foreground">Works</p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex gap-3 mt-4 sm:mt-0">
+          <div className="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-0">
             {isOwnProfile ? (
               <>
                 <Dialog open={editOpen} onOpenChange={setEditOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" className="rounded-xl">
+                    <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
                       <Settings className="w-4 h-4 mr-2" /> Edit Profile
                     </Button>
                   </DialogTrigger>
@@ -111,54 +159,72 @@ export function Profile() {
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label>First Name</Label>
-                          <Input {...form.register("firstName")} className="rounded-xl" />
+                          <Input {...form.register("firstName")} className="rounded-xl" data-testid="input-first-name" />
                         </div>
                         <div className="space-y-2">
                           <Label>Last Name</Label>
-                          <Input {...form.register("lastName")} className="rounded-xl" />
+                          <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <Label>Profile Image URL</Label>
-                        <Input {...form.register("profileImageUrl")} className="rounded-xl" />
+                        <Input {...form.register("profileImageUrl")} className="rounded-xl" data-testid="input-profile-image" />
                       </div>
                       <div className="space-y-2">
                         <Label>Bio</Label>
-                        <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" />
+                        <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
                       </div>
                       <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
                         <Checkbox 
                           id="isArtist" 
                           checked={form.watch("isArtist")}
                           onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
+                          data-testid="checkbox-is-artist"
                         />
                         <Label htmlFor="isArtist" className="font-medium cursor-pointer">I am an Artist (allow commissions)</Label>
                       </div>
                       {form.watch("isArtist") && (
                         <div className="space-y-2">
                           <Label>Minimum Commission Budget ($)</Label>
-                          <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" />
+                          <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
                         </div>
                       )}
-                      <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending}>
+                      <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
                         {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
                         Save Changes
                       </Button>
                     </form>
                   </DialogContent>
                 </Dialog>
-                <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()}>
+                <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()} data-testid="button-logout">
                   <LogOut className="w-4 h-4 mr-2" /> Logout
                 </Button>
               </>
             ) : (
-              user.isArtist && <RequestCommissionDialog artist={user as any} />
+              <div className="flex gap-3">
+                <Button
+                  variant={followStatus?.isFollowing ? "outline" : "default"}
+                  className="rounded-xl"
+                  onClick={() => followMutation.mutate()}
+                  disabled={followMutation.isPending}
+                  data-testid="button-follow"
+                >
+                  {followMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : followStatus?.isFollowing ? (
+                    <UserCheck className="w-4 h-4 mr-2" />
+                  ) : (
+                    <UserPlus className="w-4 h-4 mr-2" />
+                  )}
+                  {followStatus?.isFollowing ? "Following" : "Follow"}
+                </Button>
+                {user.isArtist && <RequestCommissionDialog artist={user as any} />}
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Portfolio / Collection */}
       <div className="space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
           <ImageIcon className="w-6 h-6 text-primary" />
@@ -179,7 +245,6 @@ export function Profile() {
         )}
       </div>
 
-      {/* Discover Artists (If Collector) - just a quick addition to show RequestCommissionDialog usage */}
       {!user.isArtist && artists && artists.length > 0 && (
         <div className="mt-16 space-y-6">
           <h2 className="text-2xl font-display font-bold">Featured Artists</h2>

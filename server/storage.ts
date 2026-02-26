@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { 
-  users, posts, commissions, messages, postComments, likes,
+  users, posts, commissions, messages, postComments, likes, follows,
   type User, type InsertUser,
   type Post, type InsertPost,
   type Commission, type InsertCommission,
@@ -16,6 +16,12 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
   getArtists(): Promise<User[]>;
+
+  // follows
+  toggleFollow(followerId: string, followeeId: string): Promise<{ isFollowing: boolean; followersCount: number }>;
+  isFollowing(followerId: string, followeeId: string): Promise<boolean>;
+  getFollowersCount(userId: string): Promise<number>;
+  getFollowingCount(userId: string): Promise<number>;
 
   // posts
   getPosts(currentUserId?: string): Promise<PostWithUser[]>;
@@ -50,6 +56,38 @@ export class DatabaseStorage implements IStorage {
 
   async getArtists(): Promise<User[]> {
     return await db.select().from(users).where(eq(users.isArtist, true));
+  }
+
+  async toggleFollow(followerId: string, followeeId: string): Promise<{ isFollowing: boolean; followersCount: number }> {
+    const [existing] = await db.select().from(follows).where(
+      and(eq(follows.followerId, followerId), eq(follows.followeeId, followeeId))
+    );
+    let isFollowing = false;
+    if (existing) {
+      await db.delete(follows).where(and(eq(follows.followerId, followerId), eq(follows.followeeId, followeeId)));
+    } else {
+      await db.insert(follows).values({ followerId, followeeId });
+      isFollowing = true;
+    }
+    const followersCount = await this.getFollowersCount(followeeId);
+    return { isFollowing, followersCount };
+  }
+
+  async isFollowing(followerId: string, followeeId: string): Promise<boolean> {
+    const [existing] = await db.select().from(follows).where(
+      and(eq(follows.followerId, followerId), eq(follows.followeeId, followeeId))
+    );
+    return !!existing;
+  }
+
+  async getFollowersCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(follows).where(eq(follows.followeeId, userId));
+    return result[0]?.count || 0;
+  }
+
+  async getFollowingCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(follows).where(eq(follows.followerId, userId));
+    return result[0]?.count || 0;
   }
 
   async getPosts(currentUserId?: string): Promise<PostWithUser[]> {
@@ -150,7 +188,6 @@ export class DatabaseStorage implements IStorage {
 
   async createComment(postId: number, userId: string, content: string): Promise<PostComment> {
     const [created] = await db.insert(postComments).values({ postId, userId, content }).returning();
-    // Update comment count
     const post = await this.getPost(postId);
     const newCount = (post?.commentsCount || 0) + 1;
     await db.update(posts).set({ commentsCount: newCount }).where(eq(posts.id, postId));

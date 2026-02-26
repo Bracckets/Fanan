@@ -12,15 +12,9 @@ export async function registerRoutes(
   await setupAuth(app);
   registerAuthRoutes(app);
 
-  // Users
+  // Users — specific routes MUST come before /:id
   app.get(api.users.me.path, isAuthenticated, async (req: any, res) => {
     const user = await storage.getUser(req.user.claims.sub);
-    res.json(user);
-  });
-
-  app.get('/api/users/:id', async (req, res) => {
-    const user = await storage.getUser(req.params.id);
-    if (!user) return res.status(404).json({ message: "User not found" });
     res.json(user);
   });
 
@@ -40,6 +34,30 @@ export async function registerRoutes(
   app.get(api.users.listArtists.path, async (req, res) => {
     const artists = await storage.getArtists();
     res.json(artists);
+  });
+
+  // Follow routes — before /:id
+  app.post('/api/users/:id/follow', isAuthenticated, async (req: any, res) => {
+    try {
+      const result = await storage.toggleFollow(req.user.claims.sub, req.params.id);
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to toggle follow" });
+    }
+  });
+
+  app.get('/api/users/:id/follow-status', isAuthenticated, async (req: any, res) => {
+    const isFollowing = await storage.isFollowing(req.user.claims.sub, req.params.id);
+    const followersCount = await storage.getFollowersCount(req.params.id);
+    const followingCount = await storage.getFollowingCount(req.params.id);
+    res.json({ isFollowing, followersCount, followingCount });
+  });
+
+  // Generic /:id route LAST among user routes
+  app.get('/api/users/:id', async (req, res) => {
+    const user = await storage.getUser(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
   });
 
   // Posts
@@ -170,9 +188,6 @@ export async function registerRoutes(
 async function seedDatabase() {
   const posts = await storage.getPosts();
   if (posts.length === 0) {
-    // We need a dummy user to be the artist
-    // But Replit Auth handles creation... 
-    // We'll create a dummy artist manually for the seed.
     const { db } = await import("./db");
     const { users } = await import("@shared/schema");
     const [artist] = await db.insert(users).values({

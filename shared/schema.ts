@@ -70,12 +70,18 @@ export const likes = pgTable("likes", {
   postId: integer("post_id").notNull(),
 });
 
+export const follows = pgTable("follows", {
+  followerId: varchar("follower_id").notNull(),
+  followeeId: varchar("followee_id").notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, likesCount: true, commentsCount: true });
 export const insertCommissionSchema = createInsertSchema(commissions).omit({ id: true, createdAt: true, status: true });
 export const insertPostCommentSchema = createInsertSchema(postComments).omit({ id: true, createdAt: true });
 export const insertLikeSchema = createInsertSchema(likes);
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });
+export const insertFollowSchema = createInsertSchema(follows);
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
