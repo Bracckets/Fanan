@@ -123,6 +123,16 @@ const translations = {
     provideMoreDetails: "Please provide more details",
     budgetMinimum: "Budget must be at least $5",
 
+    // File upload
+    uploadImage: "Upload Image",
+    clickToUpload: "Click to upload or drag & drop",
+    imageFormats: "PNG, JPG, WEBP up to 10MB",
+    changeImage: "Change image",
+    uploadMoodboard: "Upload Moodboard Images",
+    addMoreImages: "Add more images",
+    imageRequired: "Please select an image",
+    moodboardOptional: "Moodboard (optional)",
+
     // Not found
     pageNotFound: "404 Page Not Found",
     pageNotFoundHint: "Did you forget to add the page to the router?",
@@ -246,6 +256,16 @@ const translations = {
     titleRequired: "العنوان مطلوب",
     provideMoreDetails: "يرجى تقديم مزيد من التفاصيل",
     budgetMinimum: "يجب أن تكون الميزانية على الأقل $5",
+
+    // File upload
+    uploadImage: "رفع صورة",
+    clickToUpload: "انقر للرفع أو اسحب وأفلت",
+    imageFormats: "PNG، JPG، WEBP حتى 10MB",
+    changeImage: "تغيير الصورة",
+    uploadMoodboard: "رفع صور لوحة الإلهام",
+    addMoreImages: "إضافة المزيد من الصور",
+    imageRequired: "يرجى اختيار صورة",
+    moodboardOptional: "لوحة الإلهام (اختياري)",
 
     // Not found
     pageNotFound: "404 الصفحة غير موجودة",
