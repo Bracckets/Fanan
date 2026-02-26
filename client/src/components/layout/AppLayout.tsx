@@ -4,7 +4,7 @@ import { Home, Briefcase, User as UserIcon, Search, Palette } from "lucide-react
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
-import logoPath from "@assets/image_1772071403734.png";
+import logoPath from "@assets/Fanan Logo Extended.svg";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -22,7 +22,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 bg-card border-r border-border/50 px-6 py-8 z-50">
         <Link href="/" className="mb-12 group block">
-          <img src={logoPath} alt="Fanan Logo" className="h-10 w-auto object-contain group-hover:scale-105 transition-transform mix-blend-multiply dark:mix-blend-screen" />
+          <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto group-hover:scale-105 transition-transform" />
         </Link>
 
         <nav className="flex-1 space-y-2">
@@ -66,7 +66,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between p-4 bg-background/80 backdrop-blur-md sticky top-0 z-40 border-b border-border/50">
           <Link href="/" className="block">
-            <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto object-contain mix-blend-multiply dark:mix-blend-screen" />
+            <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
         </header>
 
