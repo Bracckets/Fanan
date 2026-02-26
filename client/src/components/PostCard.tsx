@@ -102,7 +102,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
       <DialogTrigger asChild>
         {CardContent}
       </DialogTrigger>
-      <DialogContent className="max-w-6xl w-[95vw] h-[90vh] md:h-[80vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl">
+      <DialogContent hideClose className="max-w-6xl w-[95vw] h-[90vh] md:h-[80vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl">
         <DialogTitle className="sr-only">Artwork by {post.user?.firstName}</DialogTitle>
         <div className="flex flex-col md:flex-row h-full">
           {/* Image Part */}
@@ -128,11 +128,8 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     <p className="text-[10px] text-muted-foreground">Professional Artist</p>
                   </div>
                 </Link>
-                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 hidden md:flex">
+                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8" data-testid="button-close-dialog">
                   <X className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => setIsExpanded(false)} className="rounded-full h-8 w-8 md:hidden absolute top-4 right-4 z-10">
-                   <X className="w-4 h-4" />
                 </Button>
               </div>
               <p className="text-sm text-foreground/80 leading-relaxed">{post.content}</p>
