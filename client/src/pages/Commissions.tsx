@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 export function Commissions() {
   const { user } = useAuth();
@@ -23,6 +24,7 @@ export function Commissions() {
   const updateStatus = useUpdateCommissionStatus();
   const [activeTab, setActiveTab] = useState<"received" | "sent">("received");
   const [selectedCommissionId, setSelectedCommissionId] = useState<number | null>(null);
+  const { t } = useLanguage();
 
   if (!user) return null;
 
@@ -42,9 +44,16 @@ export function Commissions() {
       rejected: "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-300",
     }[status] || "bg-muted text-muted-foreground";
 
+    const labelMap: Record<string, string> = {
+      pending: t('statusPending'),
+      accepted: t('statusAccepted'),
+      completed: t('statusCompleted'),
+      rejected: t('statusRejected'),
+    };
+
     return (
-      <Badge variant="outline" className={`capitalize px-3 py-1 text-[10px] font-medium ${styles}`}>
-        {status}
+      <Badge variant="outline" className={`px-3 py-1 text-[10px] font-medium ${styles}`}>
+        {labelMap[status] || status}
       </Badge>
     );
   };
@@ -53,8 +62,8 @@ export function Commissions() {
     <div className="animate-in fade-in duration-500 max-w-6xl mx-auto flex flex-col h-[calc(100vh-12rem)] md:h-[calc(100vh-10rem)]">
       <div className="flex justify-between items-center mb-6 shrink-0">
         <div>
-          <h1 className="text-3xl font-display font-bold">Commissions</h1>
-          <p className="text-sm text-muted-foreground">Manage your requests and chat.</p>
+          <h1 className="text-3xl font-display font-bold">{t('commissions')}</h1>
+          <p className="text-sm text-muted-foreground">{t('commissionsSubtitle')}</p>
         </div>
       </div>
 
@@ -66,8 +75,8 @@ export function Commissions() {
         )}>
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-muted/50 p-1 rounded-2xl h-12">
-              <TabsTrigger value="received" className="rounded-xl">Received</TabsTrigger>
-              <TabsTrigger value="sent" className="rounded-xl">Sent</TabsTrigger>
+              <TabsTrigger value="received" className="rounded-xl">{t('received')}</TabsTrigger>
+              <TabsTrigger value="sent" className="rounded-xl">{t('sent')}</TabsTrigger>
             </TabsList>
           </Tabs>
 
@@ -78,7 +87,7 @@ export function Commissions() {
               ) : (activeTab === "received" ? received : sent).length === 0 ? (
                 <Card className="p-8 text-center border-dashed">
                   <Briefcase className="w-8 h-8 mx-auto mb-2 opacity-20" />
-                  <p className="text-sm text-muted-foreground">No commissions found</p>
+                  <p className="text-sm text-muted-foreground">{t('noCommissionsFound')}</p>
                 </Card>
               ) : (
                 (activeTab === "received" ? received : sent).map(comm => (
@@ -100,7 +109,7 @@ export function Commissions() {
                         <AvatarFallback>U</AvatarFallback>
                       </Avatar>
                       <span className="text-[10px] text-muted-foreground truncate">
-                        {activeTab === 'received' ? (comm.client?.firstName || 'Client') : (comm.artist?.firstName || 'Artist')}
+                        {activeTab === 'received' ? (comm.client?.firstName || t('client')) : (comm.artist?.firstName || t('artist'))}
                       </span>
                     </div>
                     <StatusBadge status={comm.status} />
@@ -124,7 +133,7 @@ export function Commissions() {
                   size="sm" 
                   onClick={() => setSelectedCommissionId(null)}
                 >
-                  <X className="w-4 h-4 mr-2" /> Back to list
+                  <X className="w-4 h-4 mr-2" /> {t('backToList')}
                 </Button>
               </div>
               <CommissionDetail 
@@ -137,8 +146,8 @@ export function Commissions() {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-10 opacity-40">
               <MessageSquare className="w-16 h-16 mb-4" />
-              <h3 className="text-xl font-bold">Select a commission</h3>
-              <p>View details and chat.</p>
+              <h3 className="text-xl font-bold">{t('selectACommission')}</h3>
+              <p>{t('viewDetailsAndChat')}</p>
             </div>
           )}
         </div>
@@ -155,10 +164,17 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
 }) {
   const isArtist = currentUser.id === commission.artistId;
   const otherUser = isArtist ? commission.client : commission.artist;
+  const { t } = useLanguage();
+
+  const statusLabelMap: Record<string, string> = {
+    pending: t('statusPending'),
+    accepted: t('statusAccepted'),
+    completed: t('statusCompleted'),
+    rejected: t('statusRejected'),
+  };
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      {/* Detail Header */}
       <div className="p-4 border-b border-border/50 bg-muted/5 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3">
           <Avatar className="w-10 h-10">
@@ -167,31 +183,31 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
           </Avatar>
           <div>
             <h2 className="text-sm font-bold font-display line-clamp-1">{commission.title}</h2>
-            <p className="text-[10px] text-muted-foreground">with {otherUser?.firstName || 'User'}</p>
+            <p className="text-[10px] text-muted-foreground">{t('with')} {otherUser?.firstName || 'User'}</p>
           </div>
         </div>
         <div className="text-right">
           <p className="text-lg font-bold text-primary">${commission.budget}</p>
-          <Badge variant="outline" className="capitalize text-[10px] py-0">{commission.status}</Badge>
+          <Badge variant="outline" className="capitalize text-[10px] py-0">
+            {statusLabelMap[commission.status] || commission.status}
+          </Badge>
         </div>
       </div>
 
       <div className="flex-1 flex overflow-hidden min-h-0">
-        {/* Chat Area */}
         <div className="flex-1 flex flex-col min-w-0">
           <CommissionChat commissionId={commission.id} currentUserId={currentUser.id} />
         </div>
 
-        {/* Side Panel (Desktop only) */}
         <div className="w-64 p-4 overflow-y-auto space-y-4 hidden md:block border-l border-border/50 shrink-0">
           <section>
-            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Description</h4>
+            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">{t('description')}</h4>
             <p className="text-xs leading-relaxed">{commission.description}</p>
           </section>
 
           {commission.moodboardUrls && commission.moodboardUrls.length > 0 && (
             <section>
-              <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Moodboard</h4>
+              <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">{t('moodboard')}</h4>
               <div className="grid grid-cols-2 gap-2">
                 {commission.moodboardUrls.map((url: string, i: number) => (
                   <img key={i} src={url} className="rounded-lg aspect-square object-cover border border-border/50" alt="Moodboard" />
@@ -201,7 +217,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
           )}
 
           <section className="pt-4 border-t border-border/50">
-            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">Actions</h4>
+            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">{t('actions')}</h4>
             <div className="space-y-2">
               {isArtist && commission.status === 'pending' && (
                 <>
@@ -210,7 +226,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                     onClick={() => onUpdateStatus(commission.id, 'accepted')}
                     disabled={isUpdating}
                   >
-                    <Check className="w-4 h-4 mr-2" /> Accept
+                    <Check className="w-4 h-4 mr-2" /> {t('accept')}
                   </Button>
                   <Button 
                     variant="outline" 
@@ -218,7 +234,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                     onClick={() => onUpdateStatus(commission.id, 'rejected')}
                     disabled={isUpdating}
                   >
-                    <X className="w-4 h-4 mr-2" /> Decline
+                    <X className="w-4 h-4 mr-2" /> {t('decline')}
                   </Button>
                 </>
               )}
@@ -228,7 +244,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                   onClick={() => onUpdateStatus(commission.id, 'completed')}
                   disabled={isUpdating}
                 >
-                  Mark Completed
+                  {t('markCompleted')}
                 </Button>
               )}
             </div>
@@ -245,6 +261,7 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   const { data: messages, isLoading } = useQuery({
     queryKey: [buildUrl(api.commissions.messages.path, { id: commissionId })],
@@ -301,7 +318,7 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
           {isLoading ? (
             <div className="flex justify-center"><Loader2 className="w-5 h-5 animate-spin opacity-20" /></div>
           ) : messages?.length === 0 ? (
-            <div className="text-center py-10 opacity-30 text-xs italic">Start the conversation...</div>
+            <div className="text-center py-10 opacity-30 text-xs italic">{t('startConversation')}</div>
           ) : messages?.map((msg: any) => (
             <div key={msg.id} className={cn("flex", msg.senderId === currentUserId ? 'justify-end' : 'justify-start')}>
               <div className={cn(
@@ -359,7 +376,7 @@ function CommissionChat({ commissionId, currentUserId }: { commissionId: number,
           <Input 
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type a message..." 
+            placeholder={t('typeAMessage')}
             className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-9 text-xs"
             data-testid="input-message"
           />

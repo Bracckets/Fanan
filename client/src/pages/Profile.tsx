@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check, UserPlus, UserCheck } from "lucide-react";
+import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check, UserPlus, UserCheck, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
 import { useArtists, useUpdateProfile } from "@/hooks/use-users";
@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "wouter/use-browser-location";
+import { useLanguage } from "@/lib/i18n";
 
 export function Profile() {
   const { user: currentUser, logout } = useAuth();
@@ -23,6 +24,7 @@ export function Profile() {
   const params = new URLSearchParams(search);
   const userId = params.get("userId");
   const queryClient = useQueryClient();
+  const { t, lang, setLang } = useLanguage();
 
   const { data: allPosts } = usePosts();
   const { data: artists } = useArtists();
@@ -99,7 +101,7 @@ export function Profile() {
     updateProfile.mutate(data, {
       onSuccess: () => {
         setEditOpen(false);
-        toast({ title: "Profile updated!" });
+        toast({ title: t('profileUpdated') });
       }
     });
   };
@@ -122,22 +124,22 @@ export function Profile() {
               {user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.email?.split('@')[0]}
             </h1>
             <p className="text-muted-foreground font-medium mt-1">
-              {user.isArtist ? 'Visual Artist' : 'Art Collector'}
-              {user.isArtist && user.minCommissionPrice ? ` • Starts at $${user.minCommissionPrice}` : ''}
+              {user.isArtist ? t('visualArtist') : t('artCollector')}
+              {user.isArtist && user.minCommissionPrice ? ` • ${t('startsAt')} $${user.minCommissionPrice}` : ''}
             </p>
             {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
             <div className="flex items-center gap-6 mt-3 justify-center sm:justify-start">
               <div className="text-center">
                 <p className="font-bold text-lg">{currentFollowStatus?.followersCount ?? 0}</p>
-                <p className="text-xs text-muted-foreground">Followers</p>
+                <p className="text-xs text-muted-foreground">{t('followers')}</p>
               </div>
               <div className="text-center">
                 <p className="font-bold text-lg">{currentFollowStatus?.followingCount ?? 0}</p>
-                <p className="text-xs text-muted-foreground">Following</p>
+                <p className="text-xs text-muted-foreground">{t('following')}</p>
               </div>
               <div className="text-center">
                 <p className="font-bold text-lg">{myPosts.length}</p>
-                <p className="text-xs text-muted-foreground">Works</p>
+                <p className="text-xs text-muted-foreground">{t('works')}</p>
               </div>
             </div>
           </div>
@@ -145,33 +147,52 @@ export function Profile() {
           <div className="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-0">
             {isOwnProfile ? (
               <>
+                {/* Language Toggle */}
+                <div className="flex items-center gap-2 p-1 bg-muted/50 rounded-xl border border-border/50" data-testid="language-toggle">
+                  <Globe className="w-4 h-4 text-muted-foreground ms-2" />
+                  <button
+                    onClick={() => setLang("en")}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                    data-testid="button-lang-en"
+                  >
+                    EN
+                  </button>
+                  <button
+                    onClick={() => setLang("ar")}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                    data-testid="button-lang-ar"
+                  >
+                    عر
+                  </button>
+                </div>
+
                 <Dialog open={editOpen} onOpenChange={setEditOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
-                      <Settings className="w-4 h-4 mr-2" /> Edit Profile
+                      <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[500px] rounded-3xl">
                     <DialogHeader>
-                      <DialogTitle className="text-2xl font-display">Edit Profile</DialogTitle>
+                      <DialogTitle className="text-2xl font-display">{t('editProfileTitle')}</DialogTitle>
                     </DialogHeader>
                     <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>First Name</Label>
+                          <Label>{t('firstName')}</Label>
                           <Input {...form.register("firstName")} className="rounded-xl" data-testid="input-first-name" />
                         </div>
                         <div className="space-y-2">
-                          <Label>Last Name</Label>
+                          <Label>{t('lastName')}</Label>
                           <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label>Profile Image URL</Label>
+                        <Label>{t('profileImageUrl')}</Label>
                         <Input {...form.register("profileImageUrl")} className="rounded-xl" data-testid="input-profile-image" />
                       </div>
                       <div className="space-y-2">
-                        <Label>Bio</Label>
+                        <Label>{t('bio')}</Label>
                         <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
                       </div>
                       <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
@@ -181,23 +202,23 @@ export function Profile() {
                           onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
                           data-testid="checkbox-is-artist"
                         />
-                        <Label htmlFor="isArtist" className="font-medium cursor-pointer">I am an Artist (allow commissions)</Label>
+                        <Label htmlFor="isArtist" className="font-medium cursor-pointer">{t('iAmAnArtist')}</Label>
                       </div>
                       {form.watch("isArtist") && (
                         <div className="space-y-2">
-                          <Label>Minimum Commission Budget ($)</Label>
+                          <Label>{t('minCommissionBudget')}</Label>
                           <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
                         </div>
                       )}
                       <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
                         {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                        Save Changes
+                        {t('saveChanges')}
                       </Button>
                     </form>
                   </DialogContent>
                 </Dialog>
                 <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()} data-testid="button-logout">
-                  <LogOut className="w-4 h-4 mr-2" /> Logout
+                  <LogOut className="w-4 h-4 mr-2" /> {t('logout')}
                 </Button>
               </>
             ) : (
@@ -216,7 +237,7 @@ export function Profile() {
                   ) : (
                     <UserPlus className="w-4 h-4 mr-2" />
                   )}
-                  {followStatus?.isFollowing ? "Following" : "Follow"}
+                  {followStatus?.isFollowing ? t('following') : t('follow')}
                 </Button>
                 {user.isArtist && <RequestCommissionDialog artist={user as any} />}
               </div>
@@ -228,13 +249,13 @@ export function Profile() {
       <div className="space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
           <ImageIcon className="w-6 h-6 text-primary" />
-          {user.isArtist ? 'Portfolio' : 'Collection'}
+          {user.isArtist ? t('portfolio') : t('collection')}
         </h2>
 
         {myPosts.length === 0 ? (
           <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
-            <h3 className="text-xl font-semibold mb-2">Nothing to show yet</h3>
-            <p className="text-muted-foreground">Upload artworks to build your portfolio.</p>
+            <h3 className="text-xl font-semibold mb-2">{t('nothingToShowYet')}</h3>
+            <p className="text-muted-foreground">{t('uploadArtworks')}</p>
           </div>
         ) : (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
@@ -247,7 +268,7 @@ export function Profile() {
 
       {!user.isArtist && artists && artists.length > 0 && (
         <div className="mt-16 space-y-6">
-          <h2 className="text-2xl font-display font-bold">Featured Artists</h2>
+          <h2 className="text-2xl font-display font-bold">{t('featuredArtists')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {artists.filter(a => a.id !== user.id).slice(0,3).map(artist => (
               <div key={artist.id} className="bg-card p-6 rounded-3xl border border-border/50 text-center flex flex-col items-center gap-4">
@@ -256,8 +277,8 @@ export function Profile() {
                   <AvatarFallback>{artist.firstName?.[0] || 'A'}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-bold">{artist.firstName || 'Artist'}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{artist.bio || 'Digital creator available for work.'}</p>
+                  <h3 className="font-bold">{artist.firstName || t('artist')}</h3>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{artist.bio || t('digitalCreator')}</p>
                 </div>
                 <div className="w-full mt-auto pt-4">
                   <RequestCommissionDialog artist={artist} />

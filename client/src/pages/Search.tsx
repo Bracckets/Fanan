@@ -4,10 +4,12 @@ import { Input } from "@/components/ui/input";
 import { useArtists } from "@/hooks/use-users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
+import { useLanguage } from "@/lib/i18n";
 
 export function Search() {
   const [query, setQuery] = useState("");
   const { data: artists } = useArtists();
+  const { t } = useLanguage();
 
   const filteredArtists = artists?.filter(a => 
     (a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
@@ -18,7 +20,7 @@ export function Search() {
 
   return (
     <div className="animate-in fade-in duration-500 max-w-3xl mx-auto">
-      <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-8">Find Artists</h1>
+      <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-8">{t('findArtists')}</h1>
       
       <div className="relative mb-12">
         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -26,7 +28,7 @@ export function Search() {
         </div>
         <Input
           type="text"
-          placeholder="Search by name..."
+          placeholder={t('searchByName')}
           className="pl-11 h-14 rounded-2xl text-lg bg-card border-border/50 shadow-sm focus:bg-background transition-colors"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -35,7 +37,7 @@ export function Search() {
 
       <div className="space-y-4">
         {filteredArtists.length === 0 && query ? (
-          <p className="text-center text-muted-foreground py-10">No artists found matching "{query}"</p>
+          <p className="text-center text-muted-foreground py-10">{t('noArtistsFound')} "{query}"</p>
         ) : (
           filteredArtists.map(artist => (
             <div key={artist.id} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4 hover:shadow-md transition-shadow">
@@ -48,7 +50,7 @@ export function Search() {
               
               <div className="flex-1 text-center sm:text-left">
                 <h3 className="font-bold text-lg font-display">{artist.firstName || artist.email?.split('@')[0]}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || 'Digital Artist'}</p>
+                <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || t('digitalArtist')}</p>
               </div>
               
               <div className="w-full sm:w-auto mt-2 sm:mt-0 min-w-[200px]">

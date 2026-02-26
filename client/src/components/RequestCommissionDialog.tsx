@@ -19,21 +19,23 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-const formSchema = z.object({
-  title: z.string().min(3, "Title is required"),
-  description: z.string().min(10, "Please provide more details"),
-  budget: z.coerce.number().min(5, "Budget must be at least $5"),
-  moodboardUrls: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+import { useLanguage } from "@/lib/i18n";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
   const createCommission = useCreateCommission();
   const { toast } = useToast();
+  const { t } = useLanguage();
+
+  const formSchema = z.object({
+    title: z.string().min(3, t('titleRequired')),
+    description: z.string().min(10, t('provideMoreDetails')),
+    budget: z.coerce.number().min(5, t('budgetMinimum')),
+    moodboardUrls: z.string().optional(),
+  });
+
+  type FormValues = z.infer<typeof formSchema>;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -61,10 +63,10 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
         onSuccess: () => {
           setOpen(false);
           form.reset();
-          toast({ title: "Request sent!", description: `Commission request sent to ${artist.firstName || 'the artist'}.` });
+          toast({ title: t('requestSent'), description: `${t('commissionRequestSentTo')} ${artist.firstName || t('artist')}.` });
         },
         onError: (err) => {
-          toast({ title: "Failed to send", description: err.message, variant: "destructive" });
+          toast({ title: t('failedToSend'), description: err.message, variant: "destructive" });
         }
       }
     );
@@ -75,24 +77,24 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
       <DialogTrigger asChild>
         <Button className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
           <Brush className="w-4 h-4 mr-2" />
-          Request Commission
+          {t('requestCommission')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] rounded-3xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-display">Commission {artist.firstName || 'Artist'}</DialogTitle>
+          <DialogTitle className="text-2xl font-display">{t('commissionArtist')} {artist.firstName || t('artist')}</DialogTitle>
           <DialogDescription>
-            {artist.minCommissionPrice ? `Artist minimum: $${artist.minCommissionPrice}. ` : ''}
-            Describe what you'd like them to create.
+            {artist.minCommissionPrice ? `${t('artistMinimum')} $${artist.minCommissionPrice}. ` : ''}
+            {t('describeWhatYouLike')}
           </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-2">
           <div className="space-y-2">
-            <Label htmlFor="title">Project Title</Label>
+            <Label htmlFor="title">{t('projectTitle')}</Label>
             <Input 
               id="title" 
-              placeholder="e.g. Fantasy Character Portrait" 
+              placeholder={t('projectTitlePlaceholder')}
               className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
               {...form.register("title")} 
             />
@@ -102,7 +104,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="budget">Budget ($)</Label>
+            <Label htmlFor="budget">{t('budget')}</Label>
             <Input 
               id="budget" 
               type="number"
@@ -115,7 +117,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="moodboard">Moodboard Images (comma-separated URLs)</Label>
+            <Label htmlFor="moodboard">{t('moodboardImages')}</Label>
             <Input 
               id="moodboard" 
               placeholder="https://image1.jpg, https://image2.jpg"
@@ -125,10 +127,10 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Details</Label>
+            <Label htmlFor="description">{t('details')}</Label>
             <Textarea 
               id="description" 
-              placeholder="Describe the style, colors, reference material..." 
+              placeholder={t('describeStyle')}
               className="rounded-xl min-h-[120px] bg-muted/50 border-transparent focus:bg-background resize-none"
               {...form.register("description")} 
             />
@@ -143,7 +145,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             disabled={createCommission.isPending}
           >
             {createCommission.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-            {createCommission.isPending ? "Sending..." : "Send Request"}
+            {createCommission.isPending ? t('sending') : t('sendRequest')}
           </Button>
         </form>
       </DialogContent>

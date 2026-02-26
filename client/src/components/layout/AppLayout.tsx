@@ -3,18 +3,20 @@ import { Link, useLocation } from "wouter";
 import { Home, Briefcase, User as UserIcon, Search, Palette } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 import logoPath from "@assets/Fanan Logo Extended.svg";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const navItems = [
-    { href: "/", icon: Home, label: "Explore" },
-    { href: "/search", icon: Search, label: "Search" },
-    { href: "/commissions", icon: Briefcase, label: "Commissions" },
-    { href: "/profile", icon: UserIcon, label: "Profile" },
+    { href: "/", icon: Home, label: t('explore') },
+    { href: "/search", icon: Search, label: t('search') },
+    { href: "/commissions", icon: Briefcase, label: t('commissions') },
+    { href: "/profile", icon: UserIcon, label: t('profile') },
   ];
 
   return (
@@ -55,7 +57,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold truncate">{user.firstName || user.email?.split('@')[0]}</p>
-              <p className="text-xs text-muted-foreground truncate">{user.isArtist ? 'Artist' : 'Collector'}</p>
+              <p className="text-xs text-muted-foreground truncate">{user.isArtist ? t('artist') : t('collector')}</p>
             </div>
           </div>
         )}

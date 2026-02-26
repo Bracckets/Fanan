@@ -13,8 +13,8 @@ import { Commissions } from "@/pages/Commissions";
 import { Profile } from "@/pages/Profile";
 import { Search } from "@/pages/Search";
 import NotFound from "@/pages/not-found";
+import { LanguageProvider } from "@/lib/i18n";
 
-// Protected Route Component
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -70,7 +70,6 @@ function Router() {
         <ProtectedRoute component={Search} />
       </Route>
 
-      {/* Fallback */}
       <Route>
         {isAuthenticated ? (
           <AppLayout><NotFound /></AppLayout>
@@ -84,12 +83,14 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <LanguageProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </LanguageProvider>
   );
 }
 
