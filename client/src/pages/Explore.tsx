@@ -30,7 +30,8 @@ export function Explore() {
           <p className="text-muted-foreground">Be the first to share your creativity!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+        /* CSS columns approach for Masonry layout */
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
           {posts?.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
