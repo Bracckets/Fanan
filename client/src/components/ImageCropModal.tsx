@@ -64,8 +64,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     const drawW = img.naturalWidth * scale;
     const drawH = img.naturalHeight * scale;
 
-    const maxOffX = Math.max(0, (drawW - w) / 2);
-    const maxOffY = Math.max(0, (drawH - h) / 2);
+    const maxOffX = Math.abs(drawW - w) / 2;
+    const maxOffY = Math.abs(drawH - h) / 2;
     const clampedX = Math.min(maxOffX, Math.max(-maxOffX, offset.x));
     const clampedY = Math.min(maxOffY, Math.max(-maxOffY, offset.y));
 
@@ -81,8 +81,14 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
 
     ctx.drawImage(img, x, y, drawW, drawH);
 
+    // Draw canvas borders
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, w, h);
+
     // Draw guides (Rule of Thirds)
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
     ctx.lineWidth = 1;
     
     // Vertical lines
@@ -104,6 +110,7 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     ctx.moveTo(0, (2 * h) / 3);
     ctx.lineTo(w, (2 * h) / 3);
     ctx.stroke();
+    ctx.setLineDash([]);
 
     if (circular) {
       ctx.restore();
@@ -174,8 +181,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
     const drawW = img.naturalWidth * scale;
     const drawH = img.naturalHeight * scale;
-    const maxOffX = Math.max(0, (drawW - w) / 2);
-    const maxOffY = Math.max(0, (drawH - h) / 2);
+    const maxOffX = Math.abs(drawW - w) / 2;
+    const maxOffY = Math.abs(drawH - h) / 2;
     const clampedX = Math.min(maxOffX, Math.max(-maxOffX, offset.x));
     const clampedY = Math.min(maxOffY, Math.max(-maxOffY, offset.y));
     const x = (w - drawW) / 2 + clampedX;
@@ -204,7 +211,7 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
 
         <div
           ref={containerRef}
-          className="w-full bg-black select-none"
+          className="w-full bg-zinc-950 select-none py-6 flex items-center justify-center"
           style={{ cursor: isDragging ? "grabbing" : "grab" }}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
@@ -219,7 +226,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
             ref={canvasRef}
             width={canvasSize.w}
             height={canvasSize.h}
-            className="w-full block"
+            className="block shadow-2xl border-2 border-white/10"
+            style={{ width: canvasSize.w, height: canvasSize.h }}
           />
         </div>
 
