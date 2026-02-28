@@ -23,6 +23,7 @@ export const users = pgTable("users", {
   bio: text("bio"),
   isArtist: boolean("is_artist").default(false),
   minCommissionPrice: integer("min_commission_price").default(0),
+  paymentInfo: text("payment_info"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

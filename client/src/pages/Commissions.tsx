@@ -216,15 +216,15 @@ export function Commissions() {
 function PaymentStatusPill({ paymentStatus }: { paymentStatus: string }) {
   if (paymentStatus === 'in_escrow') {
     return (
-      <span className="text-[9px] bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-        <Lock className="w-2.5 h-2.5" /> Escrow
+      <span className="text-[9px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-0.5 rounded-full flex items-center gap-1">
+        <CheckCircle2 className="w-2.5 h-2.5" /> Confirmed
       </span>
     );
   }
   if (paymentStatus === 'released') {
     return (
       <span className="text-[9px] bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-        <CheckCircle2 className="w-2.5 h-2.5" /> Paid
+        <CheckCircle2 className="w-2.5 h-2.5" /> Complete
       </span>
     );
   }
@@ -301,6 +301,25 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
   const hasDelivery = !!commission.deliveryUrl;
 
   const [mobileView, setMobileView] = useState<"chat" | "details">("chat");
+  const [copiedPaymentInfo, setCopiedPaymentInfo] = useState(false);
+  const [payConfirmOpen, setPayConfirmOpen] = useState(false);
+
+  const handleCopyPaymentInfo = () => {
+    const artist = commission.artist;
+    if (artist?.paymentInfo) {
+      navigator.clipboard.writeText(artist.paymentInfo).then(() => {
+        setCopiedPaymentInfo(true);
+        setTimeout(() => setCopiedPaymentInfo(false), 2000);
+      });
+    }
+  };
+
+  const PLATFORM_PAYPAL = import.meta.env.VITE_PLATFORM_PAYPAL_EMAIL || "";
+  const price = commission.quotedPrice ?? commission.budget;
+  const feeAmount = price ? (price * 0.1).toFixed(0) : "0";
+  const paypalUrl = PLATFORM_PAYPAL
+    ? `https://paypal.me/${PLATFORM_PAYPAL}/${feeAmount}`
+    : "#";
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -462,43 +481,146 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
             {/* Payment Panel */}
             <section>
               <h4 className="section-label">Payment</h4>
-              {commission.paymentStatus === 'unpaid' && (
-                <>
-                  {!isArtist && commission.status === 'accepted' ? (
-                    <div className="space-y-2">
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{t('paySubtitle')}</p>
+
+              {/* CLIENT — unpaid: show artist payment details + confirm button */}
+              {commission.paymentStatus === 'unpaid' && !isArtist && commission.status === 'accepted' && (
+                <div className="space-y-2.5">
+                  <p className="text-[10px] text-muted-foreground leading-relaxed">{t('paySubtitle')}</p>
+
+                  {/* Price prominently */}
+                  <div className="bg-muted/40 rounded-xl px-3 py-2 flex items-center justify-between">
+                    <span className="text-[10px] text-muted-foreground font-medium">Amount due</span>
+                    <span className="text-sm font-bold text-foreground">{price} SAR</span>
+                  </div>
+
+                  {/* Artist payment info */}
+                  <div className="rounded-xl border border-border/60 bg-card overflow-hidden">
+                    <div className="px-3 py-2 bg-muted/30 flex items-center justify-between border-b border-border/40">
+                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('artistPaymentDetails')}</span>
+                      {commission.artist?.paymentInfo && (
+                        <button
+                          onClick={handleCopyPaymentInfo}
+                          className="text-[10px] text-primary hover:text-primary/80 font-medium flex items-center gap-1 transition-colors"
+                          data-testid="button-copy-payment-info"
+                        >
+                          <Check className={cn("w-3 h-3 transition-opacity", copiedPaymentInfo ? "opacity-100" : "opacity-0")} />
+                          {copiedPaymentInfo ? t('copied') : t('copyToClipboard')}
+                        </button>
+                      )}
+                    </div>
+                    <div className="px-3 py-2.5">
+                      {commission.artist?.paymentInfo ? (
+                        <p className="text-[11px] text-foreground leading-relaxed whitespace-pre-wrap font-mono">{commission.artist.paymentInfo}</p>
+                      ) : (
+                        <p className="text-[10px] text-muted-foreground italic">{t('noPaymentInfoYet')}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Confirm button */}
+                  {commission.artist?.paymentInfo && (
+                    <>
+                      <p className="text-[9px] text-muted-foreground leading-relaxed">{t('paymentConfirmDisclaimer')}</p>
                       <Button
                         size="sm"
-                        className="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs h-9"
+                        className="w-full rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs h-9"
                         onClick={handlePay}
                         disabled={payCommission.isPending}
-                        data-testid="button-pay-escrow"
+                        data-testid="button-pay-confirm"
                       >
-                        {payCommission.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <CreditCard className="w-3.5 h-3.5 mr-1.5" />}
-                        {t('payNow')}
+                        {payCommission.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />}
+                        {t('iSentPayment')}
                       </Button>
-                    </div>
-                  ) : (
-                    <p className="text-[10px] text-muted-foreground">{isArtist ? t('waitingForPayment') : "Accept required first."}</p>
+                    </>
                   )}
-                </>
+                </div>
               )}
-              {commission.paymentStatus === 'in_escrow' && (
-                <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-900/30 px-3 py-2 rounded-xl">
-                  <Lock className="w-3.5 h-3.5 shrink-0" />
+
+              {/* ARTIST — unpaid: prompt to add payment info */}
+              {commission.paymentStatus === 'unpaid' && isArtist && (
+                <p className="text-[10px] text-muted-foreground leading-relaxed">{t('waitingForPayment')}</p>
+              )}
+
+              {/* Not yet accepted — client waiting */}
+              {commission.paymentStatus === 'unpaid' && !isArtist && commission.status !== 'accepted' && (
+                <p className="text-[10px] text-muted-foreground">Accept required first.</p>
+              )}
+
+              {/* CLIENT — payment confirmed */}
+              {commission.paymentStatus === 'in_escrow' && !isArtist && (
+                <div className="flex items-start gap-2 text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 px-3 py-2.5 rounded-xl border border-green-200 dark:border-green-800/40">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-semibold">{t('paymentInEscrow')}</p>
-                    <p className="text-[10px] opacity-70">${commission.quotedPrice ?? commission.budget} held</p>
+                    <p className="text-[10px] opacity-80 mt-0.5">{t('paymentConfirmedClient')}</p>
                   </div>
                 </div>
               )}
-              {commission.paymentStatus === 'released' && (
-                <div className="flex items-center gap-2 text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/30 px-3 py-2 rounded-xl">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+
+              {/* ARTIST — payment confirmed: verify + fee reminder */}
+              {commission.paymentStatus === 'in_escrow' && isArtist && (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 px-3 py-2.5 rounded-xl border border-blue-200 dark:border-blue-800/40">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-semibold">{t('paymentInEscrow')}</p>
+                      <p className="text-[10px] opacity-80 mt-0.5">{t('paymentVerifyReceived')}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
+                    <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
+                      <p className="text-[9px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
+                      {PLATFORM_PAYPAL && (
+                        <a
+                          href={paypalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline mt-0.5"
+                          data-testid="link-platform-fee"
+                        >
+                          {t('platformFeeLink')}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Released */}
+              {commission.paymentStatus === 'released' && !isArtist && (
+                <div className="flex items-start gap-2 text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 px-3 py-2.5 rounded-xl border border-green-200 dark:border-green-800/40">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-semibold">{t('paymentReleased')}</p>
-                    <p className="text-[10px] opacity-70">${commission.quotedPrice ?? commission.budget} sent</p>
+                    <p className="text-[10px] opacity-80 mt-0.5">{t('deliveryApprovedDesc')}</p>
                   </div>
+                </div>
+              )}
+              {commission.paymentStatus === 'released' && isArtist && (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2 text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 px-3 py-2.5 rounded-xl border border-green-200 dark:border-green-800/40">
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <p className="text-xs font-semibold">{t('paymentReleased')}</p>
+                  </div>
+                  {PLATFORM_PAYPAL && (
+                    <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
+                      <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="text-[10px] leading-relaxed">{t('commissionCompleteArtist')}</p>
+                        <a
+                          href={paypalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline"
+                          data-testid="link-platform-fee-complete"
+                        >
+                          {t('platformFeeLink')}
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </section>

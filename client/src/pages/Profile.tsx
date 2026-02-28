@@ -118,6 +118,7 @@ export function Profile() {
       minCommissionPrice: currentUser?.minCommissionPrice || 0,
       profileImageUrl: currentUser?.profileImageUrl || "",
       headerImageUrl: currentUser?.headerImageUrl || "",
+      paymentInfo: currentUser?.paymentInfo || "",
     },
   });
 
@@ -198,6 +199,7 @@ export function Profile() {
                               profileImageUrl:
                                 currentUser?.profileImageUrl || "",
                               headerImageUrl: currentUser?.headerImageUrl || "",
+                              paymentInfo: currentUser?.paymentInfo || "",
                             });
                           }
                         }}
@@ -287,17 +289,29 @@ export function Profile() {
                               </Label>
                             </div>
                             {form.watch("isArtist") && (
-                              <div className="space-y-2">
-                                <Label>{t("minCommissionBudget")}</Label>
-                                <Input
-                                  type="number"
-                                  {...form.register("minCommissionPrice", {
-                                    valueAsNumber: true,
-                                  })}
-                                  className="rounded-xl"
-                                  data-testid="input-min-price"
-                                />
-                              </div>
+                              <>
+                                <div className="space-y-2">
+                                  <Label>{t("minCommissionBudget")}</Label>
+                                  <Input
+                                    type="number"
+                                    {...form.register("minCommissionPrice", {
+                                      valueAsNumber: true,
+                                    })}
+                                    className="rounded-xl"
+                                    data-testid="input-min-price"
+                                  />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>{t("paymentInfoLabel")}</Label>
+                                  <Textarea
+                                    {...form.register("paymentInfo")}
+                                    placeholder={t("paymentInfoPlaceholder")}
+                                    className="rounded-xl min-h-[80px]"
+                                    data-testid="input-payment-info"
+                                  />
+                                  <p className="text-[11px] text-muted-foreground">{t("paymentInfoHint")}</p>
+                                </div>
+                              </>
                             )}
 
                             {/* Language selector */}
