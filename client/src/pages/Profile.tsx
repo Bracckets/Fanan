@@ -252,7 +252,7 @@ export function Profile() {
                       </Button>
                     </>
                   ) : (
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
                       <Button
                         variant={followStatus?.isFollowing ? "outline" : "default"}
                         className="rounded-xl"
