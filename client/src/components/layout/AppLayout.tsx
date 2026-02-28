@@ -57,7 +57,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold truncate">{user.firstName || user.email?.split('@')[0]}</p>
-              <p className="text-xs text-muted-foreground truncate">{user.email}</p>
             </div>
           </div>
         )}
