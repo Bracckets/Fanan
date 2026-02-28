@@ -245,24 +245,30 @@ export function Profile() {
                             </div>
 
                             <div className="grid grid-cols-1 gap-4">
-                              <ImageUploadField
-                                label={t("profileImageUrl")}
-                                value={form.watch("profileImageUrl")}
-                                onChange={(val) =>
-                                  form.setValue("profileImageUrl", val)
-                                }
-                                aspect={1}
-                                testId="input-profile-image"
-                              />
-                              <ImageUploadField
-                                label={t("headerImageUrl")}
-                                value={form.watch("headerImageUrl")}
-                                onChange={(val) =>
-                                  form.setValue("headerImageUrl", val)
-                                }
-                                aspect={3 / 1}
-                                testId="input-header-image"
-                              />
+                              <div>
+                                <ImageUploadField
+                                  label={t("profileImageUrl")}
+                                  value={form.watch("profileImageUrl")}
+                                  onChange={(val) =>
+                                    form.setValue("profileImageUrl", val)
+                                  }
+                                  aspect={1}
+                                  testId="input-profile-image"
+                                />
+                                <p className="text-[11px] text-muted-foreground mt-1">{t("profileImageHint")}</p>
+                              </div>
+                              <div>
+                                <ImageUploadField
+                                  label={t("headerImageUrl")}
+                                  value={form.watch("headerImageUrl")}
+                                  onChange={(val) =>
+                                    form.setValue("headerImageUrl", val)
+                                  }
+                                  aspect={3 / 1}
+                                  testId="input-header-image"
+                                />
+                                <p className="text-[11px] text-muted-foreground mt-1">{t("headerImageHint")}</p>
+                              </div>
                             </div>
 
                             <div className="space-y-2">
