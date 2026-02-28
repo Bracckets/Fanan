@@ -18,7 +18,7 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
-  profileImageUrl: text("profile_image_url"), // URL or Base64
+  profileImageUrl: text("profile_image_url"),
   bio: text("bio"),
   isArtist: boolean("is_artist").default(false),
   minCommissionPrice: integer("min_commission_price").default(0),
@@ -30,7 +30,7 @@ export const posts = pgTable("posts", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
   content: text("content").notNull(),
-  imageUrl: text("image_url").notNull(), // URL or Base64
+  imageUrl: text("image_url").notNull(),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -45,6 +45,26 @@ export const commissions = pgTable("commissions", {
   budget: integer("budget").notNull(),
   moodboardUrls: text("moodboard_urls").array(),
   status: text("status").notNull().default("pending"),
+
+  // New workflow fields
+  commissionType: text("commission_type").default("illustration"),
+  deadline: timestamp("deadline"),
+  usageRights: text("usage_rights").default("personal"),
+  revisions: integer("revisions").default(3),
+  revisionsUsed: integer("revisions_used").default(0),
+
+  // Progress tracking
+  stage: text("stage"),
+
+  // Payment
+  paymentStatus: text("payment_status").notNull().default("unpaid"),
+  quotedPrice: integer("quoted_price"),
+
+  // Delivery
+  deliveryUrl: text("delivery_url"),
+  deliveredAt: timestamp("delivered_at"),
+  approvedAt: timestamp("approved_at"),
+
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -77,7 +97,13 @@ export const follows = pgTable("follows", {
 
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, likesCount: true, commentsCount: true });
-export const insertCommissionSchema = createInsertSchema(commissions).omit({ id: true, createdAt: true, status: true });
+export const insertCommissionSchema = createInsertSchema(commissions).omit({ 
+  id: true, createdAt: true, status: true,
+  stage: true, paymentStatus: true, revisionsUsed: true,
+  deliveryUrl: true, deliveredAt: true, approvedAt: true, quotedPrice: true
+}).extend({
+  deadline: z.union([z.date(), z.string().transform(s => s ? new Date(s) : null), z.null()]).optional(),
+});
 export const insertPostCommentSchema = createInsertSchema(postComments).omit({ id: true, createdAt: true });
 export const insertLikeSchema = createInsertSchema(likes);
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });

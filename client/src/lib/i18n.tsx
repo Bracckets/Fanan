@@ -57,7 +57,7 @@ const translations = {
     digitalCreator: "Digital creator available for work.",
     language: "Language",
 
-    // Commissions
+    // Commissions list
     commissionsSubtitle: "Manage your requests and chat.",
     received: "Received",
     sent: "Sent",
@@ -78,9 +78,9 @@ const translations = {
 
     // Status badges
     statusPending: "Pending",
-    statusAccepted: "Accepted",
-    statusCompleted: "Completed",
-    statusRejected: "Rejected",
+    statusAccepted: "In Progress",
+    statusCompleted: "Delivered",
+    statusRejected: "Declined",
 
     // PostCard
     professionalArtist: "Professional Artist",
@@ -110,12 +110,12 @@ const translations = {
     requestCommission: "Request Commission",
     commissionArtist: "Commission",
     artistMinimum: "Artist minimum:",
-    describeWhatYouLike: "Describe what you'd like them to create.",
+    describeWhatYouLike: "Fill in the details and the artist will review your request.",
     projectTitle: "Project Title",
     projectTitlePlaceholder: "e.g. Fantasy Character Portrait",
     budget: "Budget ($)",
-    moodboardImages: "Moodboard Images (comma-separated URLs)",
-    details: "Details",
+    moodboardImages: "Moodboard Images",
+    details: "Additional Notes",
     describeStyle: "Describe the style, colors, reference material...",
     sending: "Sending...",
     sendRequest: "Send Request",
@@ -123,8 +123,21 @@ const translations = {
     commissionRequestSentTo: "Commission request sent to",
     failedToSend: "Failed to send",
     titleRequired: "Title is required",
-    provideMoreDetails: "Please provide more details",
+    provideMoreDetails: "Please provide more details (min 10 chars)",
     budgetMinimum: "Budget must be at least $5",
+
+    // Commission form — new fields
+    commissionType: "Art Type",
+    typeIllustration: "Illustration",
+    typePortrait: "Portrait",
+    typeLogo: "Logo / Branding",
+    typePattern: "Pattern / Textile",
+    typeOther: "Other",
+    deadline: "Deadline (optional)",
+    usageRights: "Usage Rights",
+    usagePersonal: "Personal",
+    usageCommercial: "Commercial",
+    revisionsLabel: "Number of Revisions",
 
     // File upload
     uploadImage: "Upload Image",
@@ -135,6 +148,37 @@ const translations = {
     addMoreImages: "Add more images",
     imageRequired: "Please select an image",
     moodboardOptional: "Moodboard (optional)",
+
+    // Commission workflow
+    contract: "Contract",
+    progressTracker: "Progress",
+    stageSketch: "Sketch",
+    stageLineart: "Lineart",
+    stageColor: "Color",
+    stageFinal: "Final",
+    payNow: "Pay to Escrow",
+    paySubtitle: "Funds are held securely until you approve the delivery.",
+    paymentReleased: "Payment Released",
+    paymentInEscrow: "Secured in Escrow",
+    paymentUnpaid: "Awaiting Payment",
+    deliverWork: "Upload Final Delivery",
+    deliveryUploaded: "Delivery Uploaded",
+    approveDelivery: "Approve & Release Payment",
+    requestRevision: "Request Revision",
+    revisionsLeft: "revision(s) left",
+    noRevisionsLeft: "No revisions remaining",
+    deliveryApproved: "Delivery Approved",
+    deliveryApprovedDesc: "Payment has been released to the artist.",
+    revisionRequested: "Revision requested",
+    revisionRequestedDesc: "The artist has been notified.",
+    quotedPrice: "Quoted Price",
+    usageLabel: "Usage",
+    deadlineLabel: "Due",
+    waitingForPayment: "Waiting for client payment before starting work.",
+    paymentSecured: "Payment secured. You can now start working on the piece.",
+    uploadDelivery: "Upload your final work to deliver it to the client.",
+    awaitingApproval: "Awaiting client approval. They have 72 hours to approve or request a revision.",
+    paymentReleasedArtist: "The client approved your work. Payment has been released!",
 
     // Not found
     pageNotFound: "404 Page Not Found",
@@ -194,7 +238,7 @@ const translations = {
     digitalCreator: "منشئ محتوى رقمي متاح للعمل.",
     language: "اللغة",
 
-    // Commissions
+    // Commissions list
     commissionsSubtitle: "إدارة طلباتك والمحادثات.",
     received: "المستلمة",
     sent: "المرسلة",
@@ -215,8 +259,8 @@ const translations = {
 
     // Status badges
     statusPending: "قيد الانتظار",
-    statusAccepted: "مقبول",
-    statusCompleted: "مكتمل",
+    statusAccepted: "جارٍ التنفيذ",
+    statusCompleted: "تم التسليم",
     statusRejected: "مرفوض",
 
     // PostCard
@@ -247,12 +291,12 @@ const translations = {
     requestCommission: "طلب تعاقد",
     commissionArtist: "تعاقد مع",
     artistMinimum: "الحد الأدنى للفنان:",
-    describeWhatYouLike: "صف ما تريد منهم إنشاءه.",
+    describeWhatYouLike: "أدخل التفاصيل وسيراجع الفنان طلبك.",
     projectTitle: "عنوان المشروع",
     projectTitlePlaceholder: "مثال: بورتريه شخصية خيالية",
     budget: "الميزانية ($)",
-    moodboardImages: "صور لوحة الإلهام (روابط مفصولة بفاصلة)",
-    details: "التفاصيل",
+    moodboardImages: "صور لوحة الإلهام",
+    details: "ملاحظات إضافية",
     describeStyle: "صف الأسلوب والألوان والمواد المرجعية...",
     sending: "جارٍ الإرسال...",
     sendRequest: "إرسال الطلب",
@@ -260,8 +304,21 @@ const translations = {
     commissionRequestSentTo: "تم إرسال طلب التعاقد إلى",
     failedToSend: "فشل الإرسال",
     titleRequired: "العنوان مطلوب",
-    provideMoreDetails: "يرجى تقديم مزيد من التفاصيل",
+    provideMoreDetails: "يرجى تقديم مزيد من التفاصيل (10 أحرف على الأقل)",
     budgetMinimum: "يجب أن تكون الميزانية على الأقل $5",
+
+    // Commission form — new fields
+    commissionType: "نوع العمل",
+    typeIllustration: "رسم توضيحي",
+    typePortrait: "بورتريه",
+    typeLogo: "شعار / هوية بصرية",
+    typePattern: "نقوش / نسيج",
+    typeOther: "أخرى",
+    deadline: "الموعد النهائي (اختياري)",
+    usageRights: "حقوق الاستخدام",
+    usagePersonal: "شخصي",
+    usageCommercial: "تجاري",
+    revisionsLabel: "عدد التعديلات",
 
     // File upload
     uploadImage: "رفع صورة",
@@ -272,6 +329,37 @@ const translations = {
     addMoreImages: "إضافة المزيد من الصور",
     imageRequired: "يرجى اختيار صورة",
     moodboardOptional: "لوحة الإلهام (اختياري)",
+
+    // Commission workflow
+    contract: "العقد",
+    progressTracker: "التقدم",
+    stageSketch: "رسم أولي",
+    stageLineart: "الخطوط",
+    stageColor: "التلوين",
+    stageFinal: "النهائي",
+    payNow: "الدفع للضمان",
+    paySubtitle: "تُحفظ الأموال بأمان حتى تقوم بالموافقة على التسليم.",
+    paymentReleased: "تم تحرير المبلغ",
+    paymentInEscrow: "محفوظ في الضمان",
+    paymentUnpaid: "في انتظار الدفع",
+    deliverWork: "رفع التسليم النهائي",
+    deliveryUploaded: "تم رفع التسليم",
+    approveDelivery: "موافقة وتحرير المبلغ",
+    requestRevision: "طلب تعديل",
+    revisionsLeft: "تعديل(ات) متبقية",
+    noRevisionsLeft: "لا توجد تعديلات متبقية",
+    deliveryApproved: "تمت الموافقة على التسليم",
+    deliveryApprovedDesc: "تم تحرير المبلغ للفنان.",
+    revisionRequested: "تم طلب التعديل",
+    revisionRequestedDesc: "تم إخطار الفنان.",
+    quotedPrice: "السعر المُعروض",
+    usageLabel: "الاستخدام",
+    deadlineLabel: "الموعد",
+    waitingForPayment: "في انتظار دفع العميل قبل بدء العمل.",
+    paymentSecured: "تم تأمين الدفع. يمكنك الآن البدء في العمل على القطعة.",
+    uploadDelivery: "ارفع عملك النهائي لتسليمه للعميل.",
+    awaitingApproval: "في انتظار موافقة العميل. لديه 72 ساعة للموافقة أو طلب تعديل.",
+    paymentReleasedArtist: "وافق العميل على عملك. تم تحرير المبلغ!",
 
     // Not found
     pageNotFound: "404 الصفحة غير موجودة",

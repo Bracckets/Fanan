@@ -37,6 +37,7 @@ export interface IStorage {
   getCommission(id: number): Promise<CommissionWithUsers | undefined>;
   createCommission(clientId: string, commission: InsertCommission): Promise<Commission>;
   updateCommissionStatus(id: number, status: string): Promise<Commission | undefined>;
+  updateCommissionFields(id: number, fields: Partial<Commission>): Promise<Commission | undefined>;
 
   // messages
   getMessages(commissionId: number): Promise<Message[]>;
@@ -166,6 +167,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateCommissionStatus(id: number, status: string): Promise<Commission | undefined> {
     const [updated] = await db.update(commissions).set({ status }).where(eq(commissions.id, id)).returning();
+    return updated;
+  }
+
+  async updateCommissionFields(id: number, fields: Partial<Commission>): Promise<Commission | undefined> {
+    const [updated] = await db.update(commissions).set(fields as any).where(eq(commissions.id, id)).returning();
     return updated;
   }
 

@@ -19,6 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useLanguage } from "@/lib/i18n";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
@@ -33,8 +40,12 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
 
   const formSchema = z.object({
     title: z.string().min(3, t('titleRequired')),
+    commissionType: z.string().default("illustration"),
     description: z.string().min(10, t('provideMoreDetails')),
     budget: z.coerce.number().min(5, t('budgetMinimum')),
+    usageRights: z.string().default("personal"),
+    revisions: z.coerce.number().min(1).max(10).default(3),
+    deadline: z.string().optional(),
   });
 
   type FormValues = z.infer<typeof formSchema>;
@@ -43,8 +54,12 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
+      commissionType: "illustration",
       description: "",
       budget: artist.minCommissionPrice || 50,
+      usageRights: "personal",
+      revisions: 3,
+      deadline: "",
     },
   });
 
@@ -80,9 +95,12 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
   const onSubmit = async (data: FormValues) => {
     if (!user?.id) return;
 
+    const deadlineDate = data.deadline ? new Date(data.deadline) : undefined;
+
     createCommission.mutate(
       {
         ...data,
+        deadline: deadlineDate,
         moodboardUrls: moodboardPreviews,
         clientId: user.id,
         artistId: artist.id,
@@ -92,7 +110,10 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           setOpen(false);
           form.reset();
           setMoodboardPreviews([]);
-          toast({ title: t('requestSent'), description: `${t('commissionRequestSentTo')} ${artist.firstName || t('artist')}.` });
+          toast({
+            title: t('requestSent'),
+            description: `${t('commissionRequestSentTo')} ${artist.firstName || t('artist')}.`,
+          });
         },
         onError: (err) => {
           toast({ title: t('failedToSend'), description: err.message, variant: "destructive" });
@@ -117,17 +138,20 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           {t('requestCommission')}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] rounded-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[460px] rounded-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-display">{t('commissionArtist')} {artist.firstName || t('artist')}</DialogTitle>
+          <DialogTitle className="text-2xl font-display">
+            {t('commissionArtist')} {artist.firstName || t('artist')}
+          </DialogTitle>
           <DialogDescription>
             {artist.minCommissionPrice ? `${t('artistMinimum')} $${artist.minCommissionPrice}. ` : ''}
             {t('describeWhatYouLike')}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-2">
-          <div className="space-y-2">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-2">
+          {/* Project Title */}
+          <div className="space-y-1.5">
             <Label htmlFor="title">{t('projectTitle')}</Label>
             <Input
               id="title"
@@ -136,24 +160,88 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
               {...form.register("title")}
             />
             {form.formState.errors.title && (
-              <p className="text-sm text-destructive">{form.formState.errors.title.message}</p>
+              <p className="text-xs text-destructive">{form.formState.errors.title.message}</p>
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="budget">{t('budget')}</Label>
-            <Input
-              id="budget"
-              type="number"
-              className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
-              {...form.register("budget")}
-            />
-            {form.formState.errors.budget && (
-              <p className="text-sm text-destructive">{form.formState.errors.budget.message}</p>
-            )}
+          {/* Art Type + Usage Rights */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>{t('commissionType')}</Label>
+              <Select
+                defaultValue="illustration"
+                onValueChange={(v) => form.setValue("commissionType", v)}
+              >
+                <SelectTrigger className="rounded-xl bg-muted/50 border-transparent h-10" data-testid="select-commission-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="illustration">{t('typeIllustration')}</SelectItem>
+                  <SelectItem value="portrait">{t('typePortrait')}</SelectItem>
+                  <SelectItem value="logo">{t('typeLogo')}</SelectItem>
+                  <SelectItem value="pattern">{t('typePattern')}</SelectItem>
+                  <SelectItem value="other">{t('typeOther')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t('usageRights')}</Label>
+              <Select
+                defaultValue="personal"
+                onValueChange={(v) => form.setValue("usageRights", v)}
+              >
+                <SelectTrigger className="rounded-xl bg-muted/50 border-transparent h-10" data-testid="select-usage-rights">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="personal">{t('usagePersonal')}</SelectItem>
+                  <SelectItem value="commercial">{t('usageCommercial')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="space-y-2">
+          {/* Budget + Revisions + Deadline */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="budget">{t('budget')}</Label>
+              <Input
+                id="budget"
+                type="number"
+                className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
+                {...form.register("budget")}
+              />
+              {form.formState.errors.budget && (
+                <p className="text-xs text-destructive">{form.formState.errors.budget.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="revisions">{t('revisionsLabel')}</Label>
+              <Input
+                id="revisions"
+                type="number"
+                min={1}
+                max={10}
+                className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
+                {...form.register("revisions")}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="deadline">{t('deadline')}</Label>
+              <Input
+                id="deadline"
+                type="date"
+                className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
+                {...form.register("deadline")}
+              />
+            </div>
+          </div>
+
+          {/* Moodboard Upload */}
+          <div className="space-y-1.5">
             <Label>{t('moodboardOptional')}</Label>
             <input
               ref={fileInputRef}
@@ -166,7 +254,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             />
 
             {moodboardPreviews.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 mb-2">
+              <div className="grid grid-cols-4 gap-2 mb-2">
                 {moodboardPreviews.map((src, i) => (
                   <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-border">
                     <img src={src} alt={`Moodboard ${i + 1}`} className="w-full h-full object-cover" />
@@ -189,7 +277,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
               onDrop={handleDrop}
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
-              className={`w-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1.5 py-4 transition-colors cursor-pointer ${
+              className={`w-full rounded-xl border-2 border-dashed flex items-center justify-center gap-2 py-3 transition-colors cursor-pointer text-sm ${
                 isDragging
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/50 hover:bg-muted/30 bg-muted/10"
@@ -198,36 +286,37 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             >
               {moodboardPreviews.length === 0 ? (
                 <>
-                  <Upload className="w-6 h-6 text-muted-foreground" />
-                  <p className="text-sm font-medium">{t('clickToUpload')}</p>
-                  <p className="text-xs text-muted-foreground">{t('imageFormats')}</p>
+                  <Upload className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">{t('clickToUpload')}</span>
                 </>
               ) : (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ImagePlus className="w-4 h-4" />
-                  {t('addMoreImages')}
-                </div>
+                <>
+                  <ImagePlus className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">{t('addMoreImages')}</span>
+                </>
               )}
             </button>
           </div>
 
-          <div className="space-y-2">
+          {/* Description */}
+          <div className="space-y-1.5">
             <Label htmlFor="description">{t('details')}</Label>
             <Textarea
               id="description"
               placeholder={t('describeStyle')}
-              className="rounded-xl min-h-[120px] bg-muted/50 border-transparent focus:bg-background resize-none"
+              className="rounded-xl min-h-[100px] bg-muted/50 border-transparent focus:bg-background resize-none"
               {...form.register("description")}
             />
             {form.formState.errors.description && (
-              <p className="text-sm text-destructive">{form.formState.errors.description.message}</p>
+              <p className="text-xs text-destructive">{form.formState.errors.description.message}</p>
             )}
           </div>
 
           <Button
             type="submit"
-            className="w-full rounded-xl h-12 text-lg font-semibold shadow-lg shadow-primary/20"
+            className="w-full rounded-xl h-12 text-base font-semibold shadow-lg shadow-primary/20"
             disabled={createCommission.isPending}
+            data-testid="button-send-commission"
           >
             {createCommission.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
             {createCommission.isPending ? t('sending') : t('sendRequest')}

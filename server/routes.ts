@@ -115,7 +115,7 @@ export async function registerRoutes(
     }
   });
 
-  // Commissions
+  // Commissions — core CRUD
   app.get(api.commissions.list.path, isAuthenticated, async (req: any, res) => {
     const commissions = await storage.getCommissions(req.user.claims.sub);
     res.json(commissions);
@@ -158,6 +158,109 @@ export async function registerRoutes(
     }
   });
 
+  // Commission workflow — payment
+  app.patch('/api/commissions/:id/pay', isAuthenticated, async (req: any, res) => {
+    try {
+      const commission = await storage.getCommission(Number(req.params.id));
+      if (!commission) return res.status(404).json({ message: "Not found" });
+      if (commission.clientId !== req.user.claims.sub) return res.status(403).json({ message: "Forbidden" });
+      if (commission.status !== 'accepted') return res.status(400).json({ message: "Commission must be accepted before payment" });
+      if (commission.paymentStatus !== 'unpaid') return res.status(400).json({ message: "Already paid" });
+
+      const updated = await storage.updateCommissionFields(Number(req.params.id), {
+        paymentStatus: 'in_escrow'
+      });
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to process payment" });
+    }
+  });
+
+  // Commission workflow — artist updates progress stage
+  app.patch('/api/commissions/:id/stage', isAuthenticated, async (req: any, res) => {
+    try {
+      const { stage } = z.object({ stage: z.enum(['sketch', 'lineart', 'color', 'final']) }).parse(req.body);
+      const commission = await storage.getCommission(Number(req.params.id));
+      if (!commission) return res.status(404).json({ message: "Not found" });
+      if (commission.artistId !== req.user.claims.sub) return res.status(403).json({ message: "Forbidden" });
+      if (commission.paymentStatus !== 'in_escrow') return res.status(400).json({ message: "Payment required before starting work" });
+
+      const updated = await storage.updateCommissionFields(Number(req.params.id), { stage });
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to update stage" });
+    }
+  });
+
+  // Commission workflow — artist delivers final work
+  app.patch('/api/commissions/:id/deliver', isAuthenticated, async (req: any, res) => {
+    try {
+      const { deliveryUrl } = z.object({ deliveryUrl: z.string().min(1) }).parse(req.body);
+      const commission = await storage.getCommission(Number(req.params.id));
+      if (!commission) return res.status(404).json({ message: "Not found" });
+      if (commission.artistId !== req.user.claims.sub) return res.status(403).json({ message: "Forbidden" });
+      if (commission.paymentStatus !== 'in_escrow') return res.status(400).json({ message: "Payment required" });
+
+      const updated = await storage.updateCommissionFields(Number(req.params.id), {
+        deliveryUrl,
+        deliveredAt: new Date(),
+        status: 'completed',
+        stage: 'final',
+      });
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to deliver" });
+    }
+  });
+
+  // Commission workflow — client approves delivery (releases payment)
+  app.patch('/api/commissions/:id/approve', isAuthenticated, async (req: any, res) => {
+    try {
+      const commission = await storage.getCommission(Number(req.params.id));
+      if (!commission) return res.status(404).json({ message: "Not found" });
+      if (commission.clientId !== req.user.claims.sub) return res.status(403).json({ message: "Forbidden" });
+      if (!commission.deliveryUrl) return res.status(400).json({ message: "No delivery to approve" });
+
+      const updated = await storage.updateCommissionFields(Number(req.params.id), {
+        paymentStatus: 'released',
+        approvedAt: new Date(),
+      });
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to approve" });
+    }
+  });
+
+  // Commission workflow — client requests revision
+  app.patch('/api/commissions/:id/revise', isAuthenticated, async (req: any, res) => {
+    try {
+      const commission = await storage.getCommission(Number(req.params.id));
+      if (!commission) return res.status(404).json({ message: "Not found" });
+      if (commission.clientId !== req.user.claims.sub) return res.status(403).json({ message: "Forbidden" });
+      if (!commission.deliveryUrl) return res.status(400).json({ message: "No delivery to revise" });
+
+      const revisionsAllowed = commission.revisions ?? 3;
+      const revisionsUsed = commission.revisionsUsed ?? 0;
+      if (revisionsUsed >= revisionsAllowed) {
+        return res.status(400).json({ message: "No revisions remaining" });
+      }
+
+      const updated = await storage.updateCommissionFields(Number(req.params.id), {
+        deliveryUrl: null,
+        deliveredAt: null,
+        status: 'accepted',
+        revisionsUsed: revisionsUsed + 1,
+        stage: 'sketch',
+      });
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to request revision" });
+    }
+  });
+
+  // Messages
   app.get(api.commissions.messages.path, isAuthenticated, async (req: any, res) => {
     const messages = await storage.getMessages(Number(req.params.id));
     res.json(messages);

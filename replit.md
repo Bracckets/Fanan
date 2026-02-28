@@ -48,8 +48,8 @@ Preferred communication style: Simple, everyday language.
   - `posts` — artwork posts with image URL, like/comment counts
   - `likes` — join table for user ↔ post likes
   - `postComments` — comments on posts
-  - `commissions` — commission requests (client → artist) with status lifecycle: `pending → accepted → rejected → completed`
-  - `messages` — per-commission chat messages
+  - `commissions` — commission requests with full workflow fields: type, deadline, usageRights, revisions, stage (sketch/lineart/color/final), paymentStatus (unpaid/in_escrow/released), deliveryUrl, quotedPrice. Status: `pending → accepted → completed/rejected`
+  - `messages` — per-commission chat messages with optional image attachments
 - **Migrations**: Drizzle Kit (`drizzle.config.ts`), schema pushed with `npm run db:push`
 - **Session store**: `connect-pg-simple` writes sessions to the `sessions` table
 

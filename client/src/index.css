@@ -139,4 +139,8 @@
   .hover-elevate {
     @apply transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10;
   }
+
+  .section-label {
+    @apply text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 block;
+  }
 }
