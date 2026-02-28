@@ -97,6 +97,7 @@ export function Explore() {
           <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">{t('explore')}</h1>
           <p className="text-muted-foreground mt-1 text-base">{t('exploreSubtitle')}</p>
         </div>
+        {user && <CreatePostDialog />}
       </div>
 
       {/* Tabs */}

@@ -19,20 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/lib/i18n";
 
-export function CreatePostDialog({ 
-  open: externalOpen, 
-  onOpenChange: externalOnOpenChange,
-  trigger = true
-}: { 
-  open?: boolean; 
-  onOpenChange?: (open: boolean) => void;
-  trigger?: React.ReactNode | null;
-}) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  
-  const open = externalOpen !== undefined ? externalOpen : internalOpen;
-  const setOpen = externalOnOpenChange !== undefined ? externalOnOpenChange : setInternalOpen;
-  
+export function CreatePostDialog() {
+  const [open, setOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -119,16 +107,12 @@ export function CreatePostDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger !== null && (
-        <DialogTrigger asChild>
-          {trigger || (
-            <Button className="rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-              <ImagePlus className="w-5 h-5 mr-2" />
-              {t('postArtwork')}
-            </Button>
-          )}
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button className="rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+          <ImagePlus className="w-5 h-5 mr-2" />
+          {t('postArtwork')}
+        </Button>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] rounded-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-display">{t('shareYourWork')}</DialogTitle>
