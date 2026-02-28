@@ -4,7 +4,8 @@ import {
   Check, X, Clock, Loader2, Briefcase,
   Send, Paperclip, MessageSquare, CreditCard,
   Upload, ShieldCheck, RotateCcw, ImageIcon,
-  CheckCircle2, Circle, ChevronRight, Lock, FileText
+  CheckCircle2, Circle, ChevronRight, Lock, FileText,
+  Copy
 } from "lucide-react";
 import {
   useCommissions,
@@ -271,7 +272,7 @@ function PlatformFeeBox({ feeAmount, number, copied, onCopy, t, testId }: {
           {copied ? (
             <><Check className="w-3.5 h-3.5" /> {t('platformFeeCopied')}</>
           ) : (
-            t('platformFeeCopy')
+            <Copy className="w-3.5 h-3.5" />
           )}
         </button>
       </div>
