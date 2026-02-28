@@ -231,6 +231,45 @@ function PaymentStatusPill({ paymentStatus }: { paymentStatus: string }) {
   return null;
 }
 
+function PlatformFeeBox({ feeAmount, number, copied, onCopy, t, testId }: {
+  feeAmount: string;
+  number: string;
+  copied: boolean;
+  onCopy: () => void;
+  t: (key: any) => string;
+  testId: string;
+}) {
+  if (!number) return null;
+  return (
+    <div className="bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 rounded-xl border border-amber-200 dark:border-amber-800/40 overflow-hidden">
+      <div className="px-3 pt-2.5 pb-1.5 space-y-1">
+        <div className="flex items-center gap-1.5">
+          <CreditCard className="w-3.5 h-3.5 shrink-0" />
+          <p className="text-[10px] font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
+        </div>
+        <p className="text-[9px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
+      </div>
+      <div className="mx-3 mb-2.5 flex items-center justify-between bg-amber-100 dark:bg-amber-900/40 rounded-lg px-2.5 py-2 border border-amber-200/60 dark:border-amber-700/40">
+        <div>
+          <p className="text-[9px] text-amber-700/70 dark:text-amber-400/70 font-medium mb-0.5">{t('platformFeeNumber')}</p>
+          <p className="text-sm font-bold tracking-wider text-amber-900 dark:text-amber-200 font-mono">{number}</p>
+        </div>
+        <button
+          onClick={onCopy}
+          className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors flex items-center gap-1 shrink-0 ml-2"
+          data-testid={testId}
+        >
+          {copied ? (
+            <><Check className="w-3 h-3" /> {t('platformFeeCopied')}</>
+          ) : (
+            t('platformFeeCopy')
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating }: {
   commission: any;
   currentUser: any;
@@ -314,12 +353,19 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
     }
   };
 
-  const PLATFORM_PAYPAL = import.meta.env.VITE_PLATFORM_PAYPAL_EMAIL || "";
+  const PLATFORM_PAYMENT_NUMBER = import.meta.env.VITE_PLATFORM_PAYMENT_INFO || "";
   const price = commission.quotedPrice ?? commission.budget;
   const feeAmount = price ? (price * 0.1).toFixed(0) : "0";
-  const paypalUrl = PLATFORM_PAYPAL
-    ? `https://paypal.me/${PLATFORM_PAYPAL}/${feeAmount}`
-    : "#";
+  const [copiedPlatformNumber, setCopiedPlatformNumber] = useState(false);
+
+  const handleCopyPlatformNumber = () => {
+    if (PLATFORM_PAYMENT_NUMBER) {
+      navigator.clipboard.writeText(PLATFORM_PAYMENT_NUMBER).then(() => {
+        setCopiedPlatformNumber(true);
+        setTimeout(() => setCopiedPlatformNumber(false), 2000);
+      });
+    }
+  };
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -567,24 +613,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                       <p className="text-[10px] opacity-80 mt-0.5">{t('paymentVerifyReceived')}</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
-                    <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
-                      <p className="text-[9px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
-                      {PLATFORM_PAYPAL && (
-                        <a
-                          href={paypalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline mt-0.5"
-                          data-testid="link-platform-fee"
-                        >
-                          {t('platformFeeLink')}
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <PlatformFeeBox feeAmount={feeAmount} number={PLATFORM_PAYMENT_NUMBER} copied={copiedPlatformNumber} onCopy={handleCopyPlatformNumber} t={t} testId="link-platform-fee" />
                 </div>
               )}
 
@@ -604,23 +633,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <p className="text-xs font-semibold">{t('paymentReleased')}</p>
                   </div>
-                  {PLATFORM_PAYPAL && (
-                    <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
-                      <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <p className="text-[10px] leading-relaxed">{t('commissionCompleteArtist')}</p>
-                        <a
-                          href={paypalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline"
-                          data-testid="link-platform-fee-complete"
-                        >
-                          {t('platformFeeLink')}
-                        </a>
-                      </div>
-                    </div>
-                  )}
+                  <PlatformFeeBox feeAmount={feeAmount} number={PLATFORM_PAYMENT_NUMBER} copied={copiedPlatformNumber} onCopy={handleCopyPlatformNumber} t={t} testId="link-platform-fee-complete" />
                 </div>
               )}
             </section>

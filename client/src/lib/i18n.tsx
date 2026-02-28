@@ -198,9 +198,11 @@ const translations = {
     paymentConfirmedClient: "Payment confirmed. The artist has been notified and will begin work shortly.",
     paymentVerifyReceived: "Client confirmed payment — verify you received the full amount before starting work.",
     platformFeeTitle: "Platform Fee Due",
-    platformFeeNotice: "Please send 10% of your earnings to Fanan to complete this commission.",
-    platformFeeLink: "Pay via PayPal →",
-    commissionCompleteArtist: "Commission complete! Send your platform fee to Fanan if you haven't already.",
+    platformFeeNotice: "Please send 10% of your earnings to Fanan via STC Bank, Alinma, or Alrajhi.",
+    platformFeeNumber: "Fanan's number",
+    platformFeeCopy: "Copy number",
+    platformFeeCopied: "Copied!",
+    commissionCompleteArtist: "Commission complete! Send your 10% platform fee to Fanan if you haven't already.",
 
     // Not found
     pageNotFound: "404 Page Not Found",
@@ -401,9 +403,11 @@ const translations = {
     paymentConfirmedClient: "تم تأكيد الدفع. تم إخطار الفنان وسيبدأ العمل قريباً.",
     paymentVerifyReceived: "أكد العميل الدفع — تحقق من استلامك للمبلغ كاملاً قبل البدء.",
     platformFeeTitle: "رسوم المنصة المستحقة",
-    platformFeeNotice: "يرجى إرسال 10% من أتعابك إلى فنان لإتمام هذا الطلب.",
-    platformFeeLink: "الدفع عبر PayPal ←",
-    commissionCompleteArtist: "اكتمل الطلب! أرسل رسوم المنصة إلى فنان إن لم تكن قد فعلت ذلك.",
+    platformFeeNotice: "يرجى إرسال 10% من أتعابك إلى فنان عبر STC Bank أو الإنماء أو الراجحي.",
+    platformFeeNumber: "رقم فنان",
+    platformFeeCopy: "نسخ الرقم",
+    platformFeeCopied: "تم النسخ!",
+    commissionCompleteArtist: "اكتمل الطلب! أرسل رسوم المنصة 10% إلى فنان إن لم تكن قد فعلت ذلك.",
 
     // Not found
     pageNotFound: "404 الصفحة غير موجودة",
