@@ -132,7 +132,7 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
 
   const onWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    setZoom(z => Math.min(4, Math.max(1, z - e.deltaY * 0.001)));
+    setZoom(z => Math.min(4, Math.max(0.1, z - e.deltaY * 0.001)));
   };
 
   const handleApply = () => {
@@ -204,7 +204,7 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
             <ZoomOut className="w-4 h-4 text-muted-foreground shrink-0" />
             <input
               type="range"
-              min={100}
+              min={10}
               max={400}
               step={1}
               value={Math.round(zoom * 100)}
