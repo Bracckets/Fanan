@@ -119,26 +119,27 @@ export function Profile() {
           )}
         </div>
         
-        <div className="px-6 sm:px-10 pb-8 relative z-10 flex flex-col sm:flex-row items-center sm:items-end gap-6 -mt-12">
-          <Avatar className="w-32 h-32 border-4 border-card shadow-xl shrink-0">
-            <AvatarImage src={user.profileImageUrl || ""} />
-            <AvatarFallback className="text-4xl bg-primary/10 text-primary font-display">
-              {user.firstName?.[0] || user.email?.[0].toUpperCase() || 'U'}
-            </AvatarFallback>
-          </Avatar>
-          
-          <div className="flex-1 text-center sm:text-left pb-2">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="flex-1">
-                <h1 className="text-3xl font-display font-bold">
-                  {user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.email?.split('@')[0]}
-                </h1>
-                {user.isArtist && user.minCommissionPrice ? (
-                  <p className="text-muted-foreground font-medium mt-1">{t('startsAt')} ${user.minCommissionPrice}</p>
-                ) : null}
-              </div>
+        <div className="px-6 sm:px-10 pb-8 relative z-10">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 -mt-16 sm:-mt-20">
+            <Avatar className="w-32 h-32 sm:w-40 sm:h-40 border-4 border-card shadow-xl shrink-0">
+              <AvatarImage src={user.profileImageUrl || ""} />
+              <AvatarFallback className="text-4xl bg-primary/10 text-primary font-display">
+                {user.firstName?.[0] || user.email?.[0].toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            
+            <div className="flex-1 text-center sm:text-left pt-2 sm:pt-24">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex-1">
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
+                    {user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.email?.split('@')[0]}
+                  </h1>
+                  {user.isArtist && user.minCommissionPrice ? (
+                    <p className="text-primary font-semibold mt-1 text-lg">{t('startsAt')} ${user.minCommissionPrice}</p>
+                  ) : null}
+                </div>
 
-              <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
+                <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
                 {isOwnProfile ? (
                   <>
                     <Dialog open={editOpen} onOpenChange={(open) => {
