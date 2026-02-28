@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon, Loader2, Check, UserPlus, UserCheck, Globe, Camera } from "lucide-react";
+import {
+  LogOut,
+  Settings,
+  Image as ImageIcon,
+  Loader2,
+  Check,
+  UserPlus,
+  UserCheck,
+  Globe,
+  Camera,
+} from "lucide-react";
 import { FollowListModal } from "@/components/FollowListModal";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,7 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PostCard } from "@/components/PostCard";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,8 +60,11 @@ export function Profile() {
   const { data: followStatus } = useQuery({
     queryKey: ["/api/users", userId, "follow-status"],
     queryFn: async () => {
-      const res = await fetch(`/api/users/${userId}/follow-status`, { credentials: "include" });
-      if (!res.ok) return { isFollowing: false, followersCount: 0, followingCount: 0 };
+      const res = await fetch(`/api/users/${userId}/follow-status`, {
+        credentials: "include",
+      });
+      if (!res.ok)
+        return { isFollowing: false, followersCount: 0, followingCount: 0 };
       return res.json();
     },
     enabled: !!userId && userId !== currentUser?.id,
@@ -54,8 +73,11 @@ export function Profile() {
   const myFollowStatus = useQuery({
     queryKey: ["/api/users", currentUser?.id, "follow-status"],
     queryFn: async () => {
-      const res = await fetch(`/api/users/${currentUser?.id}/follow-status`, { credentials: "include" });
-      if (!res.ok) return { isFollowing: false, followersCount: 0, followingCount: 0 };
+      const res = await fetch(`/api/users/${currentUser?.id}/follow-status`, {
+        credentials: "include",
+      });
+      if (!res.ok)
+        return { isFollowing: false, followersCount: 0, followingCount: 0 };
       return res.json();
     },
     enabled: !userId && !!currentUser?.id,
@@ -71,7 +93,9 @@ export function Profile() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/users", userId, "follow-status"] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/users", userId, "follow-status"],
+      });
     },
   });
 
@@ -81,7 +105,9 @@ export function Profile() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   const [editOpen, setEditOpen] = useState(false);
-  const [followListMode, setFollowListMode] = useState<"followers" | "following" | null>(null);
+  const [followListMode, setFollowListMode] = useState<
+    "followers" | "following" | null
+  >(null);
 
   const form = useForm({
     defaultValues: {
@@ -92,21 +118,26 @@ export function Profile() {
       minCommissionPrice: currentUser?.minCommissionPrice || 0,
       profileImageUrl: currentUser?.profileImageUrl || "",
       headerImageUrl: currentUser?.headerImageUrl || "",
-    }
+    },
   });
 
-  if (isLoadingUser) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (isLoadingUser)
+    return (
+      <div className="flex justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
   if (!user) return null;
 
-  const myPosts = allPosts?.filter(p => p.userId === user.id) || [];
+  const myPosts = allPosts?.filter((p) => p.userId === user.id) || [];
   const currentFollowStatus = isOwnProfile ? myFollowStatus.data : followStatus;
 
   const onUpdateProfile = (data: any) => {
     updateProfile.mutate(data, {
       onSuccess: () => {
         setEditOpen(false);
-        toast({ title: t('profileUpdated') });
-      }
+        toast({ title: t("profileUpdated") });
+      },
     });
   };
 
@@ -115,104 +146,157 @@ export function Profile() {
       <div className="bg-card rounded-3xl border border-border/50 shadow-sm relative overflow-hidden mb-10">
         <div className="h-48 sm:h-64 relative bg-muted group">
           {user.headerImageUrl ? (
-            <img src={user.headerImageUrl} alt="Header" className="w-full h-full object-cover" />
+            <img
+              src={user.headerImageUrl}
+              alt="Header"
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="w-full h-full bg-gradient-to-r from-primary/20 to-orange-400/20" />
           )}
         </div>
-        
+
         <div className="px-6 sm:px-10 pb-8 relative z-10">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 -mt-16 sm:-mt-20">
             <Avatar className="w-32 h-32 sm:w-40 sm:h-40 border-4 border-card shadow-xl shrink-0">
               <AvatarImage src={user.profileImageUrl || ""} />
               <AvatarFallback className="text-4xl bg-primary/10 text-primary font-display">
-                {user.firstName?.[0] || user.email?.[0].toUpperCase() || 'U'}
+                {user.firstName?.[0] || user.email?.[0].toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>
-            
+
             <div className="flex-1 text-center sm:text-left pt-2 sm:pt-24">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex-1">
                   <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
-                    {user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.email?.split('@')[0]}
+                    {user.firstName
+                      ? `${user.firstName} ${user.lastName || ""}`
+                      : user.email?.split("@")[0]}
                   </h1>
                   {user.isArtist && user.minCommissionPrice ? (
-                    <p className="text-primary font-semibold mt-1 text-lg">{t('startsAt')} ${user.minCommissionPrice}</p>
+                    <p className="text-primary font-semibold mt-1 text-lg">
+                      {t("startsAt")} ${user.minCommissionPrice}
+                    </p>
                   ) : null}
                 </div>
 
                 <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
                   {isOwnProfile ? (
                     <>
-                      <Dialog open={editOpen} onOpenChange={(open) => {
-                        setEditOpen(open);
-                        if (open) {
-                          form.reset({
-                            firstName: currentUser?.firstName || "",
-                            lastName: currentUser?.lastName || "",
-                            bio: currentUser?.bio || "",
-                            isArtist: currentUser?.isArtist || false,
-                            minCommissionPrice: currentUser?.minCommissionPrice || 0,
-                            profileImageUrl: currentUser?.profileImageUrl || "",
-                            headerImageUrl: currentUser?.headerImageUrl || "",
-                          });
-                        }
-                      }}>
+                      <Dialog
+                        open={editOpen}
+                        onOpenChange={(open) => {
+                          setEditOpen(open);
+                          if (open) {
+                            form.reset({
+                              firstName: currentUser?.firstName || "",
+                              lastName: currentUser?.lastName || "",
+                              bio: currentUser?.bio || "",
+                              isArtist: currentUser?.isArtist || false,
+                              minCommissionPrice:
+                                currentUser?.minCommissionPrice || 0,
+                              profileImageUrl:
+                                currentUser?.profileImageUrl || "",
+                              headerImageUrl: currentUser?.headerImageUrl || "",
+                            });
+                          }
+                        }}
+                      >
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
-                            <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
+                          <Button
+                            variant="outline"
+                            className="rounded-xl"
+                            data-testid="button-edit-profile"
+                          >
+                            <Settings className="w-4 h-4 mr-2" />{" "}
+                            {t("editProfile")}
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[500px] rounded-3xl overflow-y-auto max-h-[90vh]">
                           <DialogHeader>
-                            <DialogTitle className="text-2xl font-display">{t('editProfileTitle')}</DialogTitle>
+                            <DialogTitle className="text-2xl font-display">
+                              {t("editProfileTitle")}
+                            </DialogTitle>
                           </DialogHeader>
-                          <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
+                          <form
+                            onSubmit={form.handleSubmit(onUpdateProfile)}
+                            className="space-y-4 py-4"
+                          >
                             <div className="grid grid-cols-2 gap-4">
                               <div className="space-y-2">
-                                <Label>{t('firstName')}</Label>
-                                <Input {...form.register("firstName")} className="rounded-xl" data-testid="input-first-name" />
+                                <Label>{t("firstName")}</Label>
+                                <Input
+                                  {...form.register("firstName")}
+                                  className="rounded-xl"
+                                  data-testid="input-first-name"
+                                />
                               </div>
                               <div className="space-y-2">
-                                <Label>{t('lastName')}</Label>
-                                <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
+                                <Label>{t("lastName")}</Label>
+                                <Input
+                                  {...form.register("lastName")}
+                                  className="rounded-xl"
+                                  data-testid="input-last-name"
+                                />
                               </div>
                             </div>
-                            
+
                             <div className="grid grid-cols-1 gap-4">
                               <ImageUploadField
-                                label={t('profileImageUrl')}
+                                label={t("profileImageUrl")}
                                 value={form.watch("profileImageUrl")}
-                                onChange={(val) => form.setValue("profileImageUrl", val)}
+                                onChange={(val) =>
+                                  form.setValue("profileImageUrl", val)
+                                }
                                 aspect={1}
                                 testId="input-profile-image"
                               />
                               <ImageUploadField
-                                label={t('headerImageUrl')}
+                                label={t("headerImageUrl")}
                                 value={form.watch("headerImageUrl")}
-                                onChange={(val) => form.setValue("headerImageUrl", val)}
-                                aspect={3/1}
+                                onChange={(val) =>
+                                  form.setValue("headerImageUrl", val)
+                                }
+                                aspect={3 / 1}
                                 testId="input-header-image"
                               />
                             </div>
 
                             <div className="space-y-2">
-                              <Label>{t('bio')}</Label>
-                              <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
+                              <Label>{t("bio")}</Label>
+                              <Textarea
+                                {...form.register("bio")}
+                                className="rounded-xl min-h-[100px]"
+                                data-testid="input-bio"
+                              />
                             </div>
                             <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
                               <Checkbox
                                 id="isArtist"
                                 checked={form.watch("isArtist")}
-                                onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
+                                onCheckedChange={(checked) =>
+                                  form.setValue("isArtist", !!checked)
+                                }
                                 data-testid="checkbox-is-artist"
                               />
-                              <Label htmlFor="isArtist" className="font-medium cursor-pointer">{t('iAmAnArtist')}</Label>
+                              <Label
+                                htmlFor="isArtist"
+                                className="font-medium cursor-pointer"
+                              >
+                                {t("iAmAnArtist")}
+                              </Label>
                             </div>
                             {form.watch("isArtist") && (
                               <div className="space-y-2">
-                                <Label>{t('minCommissionBudget')}</Label>
-                                <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
+                                <Label>{t("minCommissionBudget")}</Label>
+                                <Input
+                                  type="number"
+                                  {...form.register("minCommissionPrice", {
+                                    valueAsNumber: true,
+                                  })}
+                                  className="rounded-xl"
+                                  data-testid="input-min-price"
+                                />
                               </div>
                             )}
 
@@ -220,9 +304,14 @@ export function Profile() {
                             <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">
                               <div className="flex items-center gap-2">
                                 <Globe className="w-4 h-4 text-muted-foreground" />
-                                <Label className="font-medium">{t('language')}</Label>
+                                <Label className="font-medium">
+                                  {t("language")}
+                                </Label>
                               </div>
-                              <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl" data-testid="language-toggle">
+                              <div
+                                className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl"
+                                data-testid="language-toggle"
+                              >
                                 <button
                                   type="button"
                                   onClick={() => setLang("en")}
@@ -237,26 +326,42 @@ export function Profile() {
                                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                                   data-testid="button-lang-ar"
                                 >
-                                  عر
+                                  ع
                                 </button>
                               </div>
                             </div>
 
-                            <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
-                              {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                              {t('saveChanges')}
+                            <Button
+                              type="submit"
+                              className="w-full rounded-xl h-12 mt-4"
+                              disabled={updateProfile.isPending}
+                              data-testid="button-save-profile"
+                            >
+                              {updateProfile.isPending ? (
+                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                              ) : (
+                                <Check className="w-4 h-4 mr-2" />
+                              )}
+                              {t("saveChanges")}
                             </Button>
                           </form>
                         </DialogContent>
                       </Dialog>
-                      <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()} data-testid="button-logout">
-                        <LogOut className="w-4 h-4 mr-2" /> {t('logout')}
+                      <Button
+                        variant="ghost"
+                        className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50"
+                        onClick={() => logout()}
+                        data-testid="button-logout"
+                      >
+                        <LogOut className="w-4 h-4 mr-2" /> {t("logout")}
                       </Button>
                     </>
                   ) : (
                     <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
                       <Button
-                        variant={followStatus?.isFollowing ? "outline" : "default"}
+                        variant={
+                          followStatus?.isFollowing ? "outline" : "default"
+                        }
                         className="rounded-xl"
                         onClick={() => followMutation.mutate()}
                         disabled={followMutation.isPending}
@@ -269,36 +374,52 @@ export function Profile() {
                         ) : (
                           <UserPlus className="w-4 h-4 mr-2" />
                         )}
-                        {followStatus?.isFollowing ? t('following') : t('follow')}
+                        {followStatus?.isFollowing
+                          ? t("following")
+                          : t("follow")}
                       </Button>
-                      {user.isArtist && <RequestCommissionDialog artist={user as any} />}
+                      {user.isArtist && (
+                        <RequestCommissionDialog artist={user as any} />
+                      )}
                     </div>
                   )}
                 </div>
               </div>
 
-              {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
-              
+              {user.bio && (
+                <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>
+              )}
+
               <div className="flex items-center gap-6 mt-6 justify-center sm:justify-start">
                 <button
                   onClick={() => setFollowListMode("followers")}
                   className="text-center hover:text-primary transition-colors group"
                   data-testid="button-followers-count"
                 >
-                  <p className="font-bold text-lg group-hover:text-primary">{currentFollowStatus?.followersCount ?? 0}</p>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('followers')}</p>
+                  <p className="font-bold text-lg group-hover:text-primary">
+                    {currentFollowStatus?.followersCount ?? 0}
+                  </p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    {t("followers")}
+                  </p>
                 </button>
                 <button
                   onClick={() => setFollowListMode("following")}
                   className="text-center hover:text-primary transition-colors group"
                   data-testid="button-following-count"
                 >
-                  <p className="font-bold text-lg group-hover:text-primary">{currentFollowStatus?.followingCount ?? 0}</p>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('following')}</p>
+                  <p className="font-bold text-lg group-hover:text-primary">
+                    {currentFollowStatus?.followingCount ?? 0}
+                  </p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    {t("following")}
+                  </p>
                 </button>
                 <div className="text-center">
                   <p className="font-bold text-lg">{myPosts.length}</p>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('works')}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    {t("works")}
+                  </p>
                 </div>
               </div>
 
@@ -318,13 +439,15 @@ export function Profile() {
       <div className="space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
           <ImageIcon className="w-6 h-6 text-primary" />
-          {user.isArtist ? t('portfolio') : t('collection')}
+          {user.isArtist ? t("portfolio") : t("collection")}
         </h2>
 
         {myPosts.length === 0 ? (
           <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
-            <h3 className="text-xl font-semibold mb-2">{t('nothingToShowYet')}</h3>
-            <p className="text-muted-foreground">{t('uploadArtworks')}</p>
+            <h3 className="text-xl font-semibold mb-2">
+              {t("nothingToShowYet")}
+            </h3>
+            <p className="text-muted-foreground">{t("uploadArtworks")}</p>
           </div>
         ) : (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
@@ -337,23 +460,37 @@ export function Profile() {
 
       {!user.isArtist && artists && artists.length > 0 && (
         <div className="mt-16 space-y-6">
-          <h2 className="text-2xl font-display font-bold">{t('featuredArtists')}</h2>
+          <h2 className="text-2xl font-display font-bold">
+            {t("featuredArtists")}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {artists.filter(a => a.id !== user.id).slice(0,3).map(artist => (
-              <div key={artist.id} className="bg-card p-6 rounded-3xl border border-border/50 text-center flex flex-col items-center gap-4">
-                <Avatar className="w-20 h-20">
-                  <AvatarImage src={artist.profileImageUrl || ""} />
-                  <AvatarFallback>{artist.firstName?.[0] || 'A'}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-bold">{artist.firstName || t('artist')}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{artist.bio || t('digitalCreator')}</p>
+            {artists
+              .filter((a) => a.id !== user.id)
+              .slice(0, 3)
+              .map((artist) => (
+                <div
+                  key={artist.id}
+                  className="bg-card p-6 rounded-3xl border border-border/50 text-center flex flex-col items-center gap-4"
+                >
+                  <Avatar className="w-20 h-20">
+                    <AvatarImage src={artist.profileImageUrl || ""} />
+                    <AvatarFallback>
+                      {artist.firstName?.[0] || "A"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h3 className="font-bold">
+                      {artist.firstName || t("artist")}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
+                      {artist.bio || t("digitalCreator")}
+                    </p>
+                  </div>
+                  <div className="w-full mt-auto pt-4">
+                    <RequestCommissionDialog artist={artist} />
+                  </div>
                 </div>
-                <div className="w-full mt-auto pt-4">
-                  <RequestCommissionDialog artist={artist} />
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       )}
