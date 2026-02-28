@@ -9,7 +9,7 @@ import {
   type Message, type InsertMessage,
   type PostWithUser, type CommissionWithUsers, type PostCommentWithUser
 } from "@shared/schema";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // users
@@ -25,6 +25,9 @@ export interface IStorage {
 
   // posts
   getPosts(currentUserId?: string): Promise<PostWithUser[]>;
+  getFeed(currentUserId: string | undefined, tab: 'for_you' | 'following', page: number, limit: number): Promise<{ posts: (PostWithUser & { feedSection: string })[]; hasMore: boolean }>;
+  getFollowedUserIds(userId: string): Promise<string[]>;
+  incrementImpressions(postIds: number[]): Promise<void>;
   getPost(id: number): Promise<PostWithUser | undefined>;
   createPost(userId: string, post: InsertPost): Promise<Post>;
   toggleLike(userId: string, postId: number): Promise<{ likesCount: number; hasLiked: boolean }>;
@@ -99,6 +102,137 @@ export class DatabaseStorage implements IStorage {
       return { ...p, user: user!, hasLiked: likedPostIds.has(p.id) };
     }));
     return result;
+  }
+
+  async getFollowedUserIds(userId: string): Promise<string[]> {
+    const rows = await db.select({ followeeId: follows.followeeId }).from(follows).where(eq(follows.followerId, userId));
+    return rows.map(r => r.followeeId);
+  }
+
+  async incrementImpressions(postIds: number[]): Promise<void> {
+    if (postIds.length === 0) return;
+    await db.update(posts)
+      .set({ impressionsCount: sql`${posts.impressionsCount} + 1` })
+      .where(inArray(posts.id, postIds));
+  }
+
+  async getFeed(
+    currentUserId: string | undefined,
+    tab: 'for_you' | 'following',
+    page: number,
+    limit: number
+  ): Promise<{ posts: (PostWithUser & { feedSection: string })[]; hasMore: boolean }> {
+    const likedPostIds = currentUserId ? await this.getUserLikedPostIds(currentUserId) : new Set<number>();
+
+    const now = Date.now();
+
+    const scorePost = (p: Post) => {
+      const hoursAgo = (now - new Date(p.createdAt!).getTime()) / (1000 * 60 * 60);
+      const recencyBoost = Math.max(0, 48 - hoursAgo);
+      return (p.likesCount ?? 0) * 2 + (p.commentsCount ?? 0) * 3 + recencyBoost;
+    };
+
+    if (tab === 'following') {
+      if (!currentUserId) return { posts: [], hasMore: false };
+      const followedIds = await this.getFollowedUserIds(currentUserId);
+      if (followedIds.length === 0) return { posts: [], hasMore: false };
+
+      const allFollowedPosts = await db.select().from(posts)
+        .where(inArray(posts.userId, followedIds))
+        .orderBy(desc(posts.createdAt));
+
+      const offset = (page - 1) * limit;
+      const pagePosts = allFollowedPosts.slice(offset, offset + limit);
+      const hasMore = allFollowedPosts.length > offset + limit;
+
+      const result = await Promise.all(pagePosts.map(async p => {
+        const user = await this.getUser(p.userId);
+        return { ...p, user: user!, hasLiked: likedPostIds.has(p.id), feedSection: 'following' };
+      }));
+      this.incrementImpressions(result.map(p => p.id)).catch(() => {});
+      return { posts: result, hasMore };
+    }
+
+    // FOR YOU — fetch all posts and rank in JS (lightweight for small-medium datasets)
+    const allPosts = await db.select().from(posts).orderBy(desc(posts.createdAt));
+
+    // Score and classify every post
+    const scored = allPosts.map(p => {
+      const hoursAgo = (now - new Date(p.createdAt!).getTime()) / (1000 * 60 * 60);
+      const score = scorePost(p);
+      const isLowImpression = (p.impressionsCount ?? 0) < 10;
+      const isRecent = hoursAgo < 72;
+      return { p, score, hoursAgo, isLowImpression, isRecent };
+    });
+
+    // Separate into pools
+    const medianScore = scored.length > 0
+      ? scored.slice().sort((a, b) => b.score - a.score)[Math.floor(scored.length * 0.3)]?.score ?? 0
+      : 0;
+
+    const trendingPool = scored
+      .filter(s => s.score >= medianScore && s.hoursAgo < 24)
+      .sort((a, b) => b.score - a.score);
+
+    const discoveryPool = scored
+      .filter(s => s.isLowImpression && s.isRecent)
+      .sort(() => Math.random() - 0.5); // randomise for fairness
+
+    const recommendedPool = scored
+      .filter(s => !trendingPool.includes(s))
+      .sort((a, b) => b.score - a.score);
+
+    // Build ranked feed: merge trending + recommended, inject discovery every 5th slot
+    const mainFeed = [...trendingPool, ...recommendedPool.filter(s => !trendingPool.includes(s))];
+    const seenIds = new Set<number>();
+    const ranked: typeof scored = [];
+    let discoveryIdx = 0;
+
+    for (let i = 0; i < mainFeed.length; i++) {
+      const item = mainFeed[i];
+      if (seenIds.has(item.p.id)) continue;
+      seenIds.add(item.p.id);
+
+      // Every 5th post → inject a discovery post (if available and not already seen)
+      if ((ranked.length + 1) % 5 === 0 && discoveryIdx < discoveryPool.length) {
+        while (discoveryIdx < discoveryPool.length && seenIds.has(discoveryPool[discoveryIdx].p.id)) {
+          discoveryIdx++;
+        }
+        if (discoveryIdx < discoveryPool.length) {
+          const disc = discoveryPool[discoveryIdx++];
+          seenIds.add(disc.p.id);
+          ranked.push(disc);
+        }
+      }
+
+      ranked.push(item);
+    }
+
+    // Add any discovery posts not yet included
+    for (const d of discoveryPool) {
+      if (!seenIds.has(d.p.id)) {
+        seenIds.add(d.p.id);
+        ranked.push(d);
+      }
+    }
+
+    // Paginate
+    const offset = (page - 1) * limit;
+    const pageItems = ranked.slice(offset, offset + limit);
+    const hasMore = ranked.length > offset + limit;
+
+    // Assign sections
+    const trendingIds = new Set(trendingPool.map(s => s.p.id));
+    const discoveryIds = new Set(discoveryPool.map(s => s.p.id));
+
+    const result = await Promise.all(pageItems.map(async ({ p }) => {
+      const user = await this.getUser(p.userId);
+      const feedSection = trendingIds.has(p.id) ? 'trending' : discoveryIds.has(p.id) ? 'discovery' : 'recommended';
+      return { ...p, user: user!, hasLiked: likedPostIds.has(p.id), feedSection };
+    }));
+
+    this.incrementImpressions(result.map(p => p.id)).catch(() => {});
+    return { posts: result, hasMore };
   }
 
   async getUserLikedPostIds(userId: string): Promise<Set<number>> {

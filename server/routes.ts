@@ -60,6 +60,16 @@ export async function registerRoutes(
     res.json(user);
   });
 
+  // Posts — ranked feed (must come before /api/posts/:id)
+  app.get(api.posts.feed.path, async (req, res) => {
+    const userId = (req as any).user?.claims?.sub;
+    const tab = (req.query.tab === 'following' ? 'following' : 'for_you') as 'for_you' | 'following';
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(20, parseInt(req.query.limit as string) || 12);
+    const result = await storage.getFeed(userId, tab, page, limit);
+    res.json({ ...result, page });
+  });
+
   // Posts
   app.get(api.posts.list.path, async (req, res) => {
     const userId = (req as any).user?.claims?.sub;

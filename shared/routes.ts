@@ -13,6 +13,17 @@ export const errorSchemas = {
 
 export const api = {
   posts: {
+    feed: {
+      method: 'GET' as const,
+      path: '/api/posts/feed' as const,
+      responses: {
+        200: z.object({
+          posts: z.array(z.any()),
+          hasMore: z.boolean(),
+          page: z.number(),
+        }),
+      },
+    },
     list: {
       method: 'GET' as const,
       path: '/api/posts' as const,

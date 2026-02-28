@@ -33,6 +33,7 @@ export const posts = pgTable("posts", {
   imageUrl: text("image_url").notNull(),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
+  impressionsCount: integer("impressions_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
