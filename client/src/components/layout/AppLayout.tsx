@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Briefcase, User as UserIcon, Search, ImagePlus } from "lucide-react";
+import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
@@ -21,6 +21,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
     { href: "/search", icon: Search, label: t('search') },
     { href: "/commissions", icon: Briefcase, label: t('commissions') },
     { href: "/profile", icon: UserIcon, label: t('profile') },
+    { href: "/terms", icon: Shield, label: t('termsAndPrivacy') },
   ];
 
   return (

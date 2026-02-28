@@ -1,5 +1,11 @@
 // @refresh reset
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
 
 export type Language = "en" | "ar";
 
@@ -16,9 +22,11 @@ const translations = {
     // Auth page
     authHeadline: "Discover & Commission\nAmazing Art",
     authHeadlineHighlight: "Amazing Art",
-    authSubtitle: "Join a vibrant community of artists and collectors. Showcase your portfolio, discover new talent, and request custom artworks.",
+    authSubtitle:
+      "Join a vibrant community of artists and collectors. Showcase your portfolio, discover new talent, and request custom artworks.",
     continueWithReplit: "Continue with Replit",
-    authTerms: "By continuing, you agree to our Terms of Service and Privacy Policy.",
+    authTerms:
+      "By continuing, you agree to our Terms of Service and Privacy Policy.",
 
     // Explore
     exploreSubtitle: "Discover the latest artworks from the community.",
@@ -95,7 +103,8 @@ const translations = {
     // CreatePostDialog
     postArtwork: "Post Artwork",
     shareYourWork: "Share your work",
-    uploadMasterpiece: "Upload your latest masterpiece to the gallery. Art can be found in everything. It's a cool logo, digital piece, or a photo of a plant...",
+    uploadMasterpiece:
+      "Upload your latest masterpiece to the gallery. Art can be found in everything. It's a cool logo, digital piece, or a photo of a plant...",
     imageUrl: "Image URL",
     descriptionLabel: "Description",
     tellUsAbout: "Tell us about this piece...",
@@ -103,7 +112,8 @@ const translations = {
     publish: "Publish",
     communityGuidelines: "Community Guidelines",
     noAiGenerated: "No AI generated images. We stand firmly on that.",
-    noNsfw: "NSFW Art is prohibited. We try to create a safe space for everyone.",
+    noNsfw:
+      "NSFW Art is prohibited. We try to create a safe space for everyone.",
     artworkPublished: "Artwork published!",
     postIsNowLive: "Your post is now live.",
     failedToPublish: "Failed to publish",
@@ -114,7 +124,8 @@ const translations = {
     requestCommission: "Request Commission",
     commissionArtist: "Commission",
     artistMinimum: "Artist minimum:",
-    describeWhatYouLike: "Fill in the details and the artist will review your request.",
+    describeWhatYouLike:
+      "Fill in the details and the artist will review your request.",
     projectTitle: "Project Title",
     projectTitlePlaceholder: "e.g. Fantasy Character Portrait",
     budget: "Budget ($)",
@@ -166,7 +177,8 @@ const translations = {
     stageColor: "Color",
     stageFinal: "Final",
     payNow: "I've Sent the Payment",
-    paySubtitle: "Pay the artist directly using their payment info below, then confirm here.",
+    paySubtitle:
+      "Pay the artist directly using their payment info below, then confirm here.",
     paymentReleased: "Complete",
     paymentInEscrow: "Confirmed",
     paymentUnpaid: "Awaiting Payment",
@@ -183,33 +195,62 @@ const translations = {
     quotedPrice: "Quoted Price",
     usageLabel: "Usage",
     deadlineLabel: "Due",
-    waitingForPayment: "Share your payment info in your profile so clients can pay you directly.",
-    paymentSecured: "Client has confirmed payment. Verify you received the amount before starting work.",
+    waitingForPayment:
+      "Share your payment info in your profile so clients can pay you directly.",
+    paymentSecured:
+      "Client has confirmed payment. Verify you received the amount before starting work.",
     uploadDelivery: "Upload your final work to deliver it to the client.",
-    awaitingApproval: "Awaiting client approval. They have 72 hours to approve or request a revision.",
-    paymentReleasedArtist: "Commission complete! Don't forget to send your 10% platform fee to Fanan.",
+    awaitingApproval:
+      "Awaiting client approval. They have 72 hours to approve or request a revision.",
+    paymentReleasedArtist:
+      "Commission complete! Don't forget to send your 10% platform fee to Fanan.",
     paymentInfoLabel: "How clients should pay you",
-    paymentInfoPlaceholder: "e.g. STC Pay: 05XXXXXXXX / Bank transfer: IBAN SA…",
-    paymentInfoHint: "This is shown to clients when they need to pay you for a commission.",
+    paymentInfoPlaceholder:
+      "e.g. STC Pay: 05XXXXXXXX / Bank transfer: IBAN SA…",
+    paymentInfoHint:
+      "This is shown to clients when they need to pay you for a commission.",
     editPaymentInfo: "Edit payment info →",
     iSentPayment: "I've Sent the Payment",
-    paymentConfirmDisclaimer: "By confirming, you acknowledge you have sent the full amount directly to the artist.",
+    paymentConfirmDisclaimer:
+      "By confirming, you acknowledge you have sent the full amount directly to the artist.",
     artistPaymentDetails: "Artist Payment Details",
-    noPaymentInfoYet: "The artist hasn't added payment details yet. Message them via the chat to coordinate.",
+    noPaymentInfoYet:
+      "The artist hasn't added payment details yet. Message them via the chat to coordinate.",
     copyToClipboard: "Copy",
     copied: "Copied!",
-    paymentConfirmedClient: "Payment confirmed. The artist has been notified and will begin work shortly.",
-    paymentVerifyReceived: "Client confirmed payment — verify you received the full amount before starting work.",
+    paymentConfirmedClient:
+      "Payment confirmed. The artist has been notified and will begin work shortly.",
+    paymentVerifyReceived:
+      "Client confirmed payment — verify you received the full amount before starting work.",
     platformFeeTitle: "Platform Fee Due",
-    platformFeeNotice: "Please send 10% of your earnings to Fanan via STC Bank, Alinma, or Alrajhi.",
+    platformFeeNotice:
+      "Please send the recommended percentage of your earnings to Fanan via STC Bank, Alinma, or Alrajhi.",
     platformFeeNumber: "Fanan's number",
     platformFeeCopy: "Copy number",
     platformFeeCopied: "Copied!",
-    commissionCompleteArtist: "Commission complete! Send your 10% platform fee to Fanan if you haven't already.",
+    commissionCompleteArtist:
+      "Commission complete! Send your 10% platform fee to Fanan if you haven't already.",
 
     // Not found
     pageNotFound: "404 Page Not Found",
     pageNotFoundHint: "Did you forget to add the page to the router?",
+
+    // Terms & Privacy
+    termsAndPrivacy: "Terms of Service & Privacy Policy",
+    lastUpdated: "Last Updated",
+    c2cModuleTitle: "Direct C2C Workflow",
+    c2cModuleDesc: "Fanan operates as a pure Customer-to-Customer (C2C) workflow tracker. We do not process payments, provide escrow services, or hold your funds. All financial transactions occur directly between the client and the artist using their preferred methods.",
+    howItWorks: "How it works:",
+    step1PayDirect: "Client sends payment directly to the artist's provided account.",
+    step2Confirm: "Client confirms the payment has been sent on Fanan.",
+    step3WorkBegins: "Artist verifies receipt and begins the creative process.",
+    platformFeeTitleTerms: "Platform Fee (10%)",
+    feeExplanation: "Artists are required to contribute a 10% platform fee to Fanan upon the successful completion of each commission.",
+    feeReasoning: "This fee is vital for maintaining the platform, covering server costs, and funding future features that benefit our creative community. Since we don't take a cut automatically at the source, we rely on the honesty and support of our artists to keep Fanan alive and growing.",
+    feeSupportNote: "By contributing your fee, you are directly supporting the home of independent art in the region.",
+    privacyNoticeTitle: "Privacy & Data",
+    privacyDesc: "We value your privacy. Fanan only collects necessary information (email, profile details) to facilitate the commission process and community interactions.",
+    dataUsage: "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
   },
   ar: {
     // Nav
@@ -223,7 +264,8 @@ const translations = {
     // Auth page
     authHeadline: "اكتشف وتعاقد على\nفن رائع",
     authHeadlineHighlight: "فن رائع",
-    authSubtitle: "انضم إلى مجتمع نابض بالحياة من الفنانين والهواة. اعرض معرضك، اكتشف مواهب جديدة، واطلب أعمالاً فنية مخصصة.",
+    authSubtitle:
+      "انضم إلى مجتمع نابض بالحياة من الفنانين والهواة. اعرض معرضك، اكتشف مواهب جديدة، واطلب أعمالاً فنية مخصصة.",
     continueWithReplit: "المتابعة مع Replit",
     authTerms: "بالمتابعة، أنت توافق على شروط الخدمة وسياسة الخصوصية.",
 
@@ -302,14 +344,16 @@ const translations = {
     // CreatePostDialog
     postArtwork: "نشر عمل فني",
     shareYourWork: "شارك عملك",
-    uploadMasterpiece: "ارفع تحفتك الفنية الأخيرة إلى المعرض. الفن موجود في كل شيء. سواء كان شعاراً رائعاً، أو عملاً رقمياً، أو صورة لنبتة...",
+    uploadMasterpiece:
+      "ارفع تحفتك الفنية الأخيرة إلى المعرض. الفن موجود في كل شيء. سواء كان شعاراً رائعاً، أو عملاً رقمياً، أو صورة لنبتة...",
     imageUrl: "رابط الصورة",
     descriptionLabel: "الوصف",
     tellUsAbout: "أخبرنا عن هذا العمل...",
     publishing: "جارٍ النشر...",
     publish: "نشر",
     communityGuidelines: "إرشادات المجتمع",
-    noAiGenerated: "لا يُسمح بالصور المولدة بالذكاء الاصطناعي. نحن نقف بحزم في ذلك.",
+    noAiGenerated:
+      "لا يُسمح بالصور المولدة بالذكاء الاصطناعي. نحن نقف بحزم في ذلك.",
     noNsfw: "يُحظر الفن غير اللائق (NSFW). نحن نحاول خلق مساحة آمنة للجميع.",
     artworkPublished: "تم نشر العمل الفني!",
     postIsNowLive: "منشورك الآن مرئي للجميع.",
@@ -390,33 +434,60 @@ const translations = {
     quotedPrice: "السعر المُعروض",
     usageLabel: "الاستخدام",
     deadlineLabel: "الموعد",
-    waitingForPayment: "أضف تفاصيل الدفع في ملفك الشخصي حتى يتمكن العملاء من الدفع لك مباشرة.",
-    paymentSecured: "أكد العميل الدفع. تحقق من استلامك للمبلغ كاملاً قبل البدء في العمل.",
+    waitingForPayment:
+      "أضف تفاصيل الدفع في ملفك الشخصي حتى يتمكن العملاء من الدفع لك مباشرة.",
+    paymentSecured:
+      "أكد العميل الدفع. تحقق من استلامك للمبلغ كاملاً قبل البدء في العمل.",
     uploadDelivery: "ارفع عملك النهائي لتسليمه للعميل.",
-    awaitingApproval: "في انتظار موافقة العميل. لديه 72 ساعة للموافقة أو طلب تعديل.",
-    paymentReleasedArtist: "اكتمل الطلب! لا تنسَ إرسال رسوم المنصة 10% إلى فنان.",
+    awaitingApproval:
+      "في انتظار موافقة العميل. لديه 72 ساعة للموافقة أو طلب تعديل.",
+    paymentReleasedArtist:
+      "اكتمل الطلب! لا تنسَ إرسال رسوم المنصة 10% إلى فنان.",
     paymentInfoLabel: "طريقة استلام المدفوعات",
     paymentInfoPlaceholder: "مثال: STC Pay: 05XXXXXXXX / آيبان: SA…",
     paymentInfoHint: "يُعرض هذا للعملاء عند الحاجة إلى الدفع لك.",
     editPaymentInfo: "تعديل تفاصيل الدفع ←",
     iSentPayment: "أرسلت المبلغ",
-    paymentConfirmDisclaimer: "بالتأكيد، تُقرّ بأنك أرسلت المبلغ كاملاً مباشرة إلى الفنان.",
+    paymentConfirmDisclaimer:
+      "بالتأكيد، تُقرّ بأنك أرسلت المبلغ كاملاً مباشرة إلى الفنان.",
     artistPaymentDetails: "تفاصيل دفع الفنان",
-    noPaymentInfoYet: "لم يضف الفنان تفاصيل الدفع بعد. راسله عبر المحادثة للتنسيق.",
+    noPaymentInfoYet:
+      "لم يضف الفنان تفاصيل الدفع بعد. راسله عبر المحادثة للتنسيق.",
     copyToClipboard: "نسخ",
     copied: "تم النسخ!",
-    paymentConfirmedClient: "تم تأكيد الدفع. تم إخطار الفنان وسيبدأ العمل قريباً.",
-    paymentVerifyReceived: "أكد العميل الدفع — تحقق من استلامك للمبلغ كاملاً قبل البدء.",
+    paymentConfirmedClient:
+      "تم تأكيد الدفع. تم إخطار الفنان وسيبدأ العمل قريباً.",
+    paymentVerifyReceived:
+      "أكد العميل الدفع — تحقق من استلامك للمبلغ كاملاً قبل البدء.",
     platformFeeTitle: "رسوم المنصة المستحقة",
-    platformFeeNotice: "يرجى إرسال 10% من أتعابك إلى فنان عبر STC Bank أو الإنماء أو الراجحي.",
+    platformFeeNotice:
+      "يرجى إرسال نسبة فنان المتوقعة من مبلغ عملك عبر بنك اس تي سي أو الانماء أو الراجحي",
     platformFeeNumber: "رقم فنان",
     platformFeeCopy: "نسخ الرقم",
     platformFeeCopied: "تم النسخ!",
-    commissionCompleteArtist: "اكتمل الطلب! أرسل رسوم المنصة 10% إلى فنان إن لم تكن قد فعلت ذلك.",
+    commissionCompleteArtist:
+      "اكتمل الطلب! أرسل رسوم المنصة إلى فنان إن لم تكن قد فعلت ذلك.",
 
     // Not found
     pageNotFound: "404 الصفحة غير موجودة",
     pageNotFoundHint: "هل نسيت إضافة الصفحة إلى الموجّه؟",
+
+    // Terms & Privacy
+    termsAndPrivacy: "شروط الخدمة وسياسة الخصوصية",
+    lastUpdated: "آخر تحديث",
+    c2cModuleTitle: "نظام التعامل المباشر (C2C)",
+    c2cModuleDesc: "يعمل فنان كمنصة لتنظيم سير العمل بين العميل والفنان مباشرة. نحن لا نقوم بمعالجة المدفوعات، ولا نقدم خدمات ضمان، ولا نحتفظ بأموالكم. جميع التعاملات المالية تتم مباشرة بين العميل والفنان عبر الوسائل التي يفضلونها.",
+    howItWorks: "كيف يعمل النظام:",
+    step1PayDirect: "يرسل العميل المبلغ مباشرة إلى حساب الفنان المزود.",
+    step2Confirm: "يؤكد العميل إرسال المبلغ عبر منصة فنان.",
+    step3WorkBegins: "يتحقق الفنان من الاستلام ويبدأ في العملية الإبداعية.",
+    platformFeeTitleTerms: "رسوم المنصة (10%)",
+    feeExplanation: "يلتزم الفنانون بدفع رسوم منصة قدرها 10% لفنان عند الانتهاء بنجاح من كل طلب.",
+    feeReasoning: "هذه الرسوم حيوية لاستمرار المنصة، وتغطية تكاليف الخوادم، وتمويل الميزات المستقبلية التي تفيد مجتمعنا الإبداعي. وبما أننا لا نخصم النسبة تلقائياً، فنحن نعتمد على أمانة ودعم فنانينا لإبقاء فنان مستمراً ومتطوراً.",
+    feeSupportNote: "من خلال دفع الرسوم، أنت تدعم بشكل مباشر بيت الفن المستقل في المنطقة.",
+    privacyNoticeTitle: "الخصوصية والبيانات",
+    privacyDesc: "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
+    dataUsage: "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
   },
 } as const;
 
@@ -448,7 +519,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     html.lang = lang;
     html.dir = isRtl ? "rtl" : "ltr";
     if (isRtl) {
-      document.body.style.fontFamily = "'Noto Sans Arabic', 'TheYearOfHandicrafts', 'DM Sans', sans-serif";
+      document.body.style.fontFamily =
+        "'Noto Sans Arabic', 'TheYearOfHandicrafts', 'DM Sans', sans-serif";
     } else {
       document.body.style.fontFamily = "";
     }

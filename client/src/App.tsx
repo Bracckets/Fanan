@@ -12,6 +12,7 @@ import { Explore } from "@/pages/Explore";
 import { Commissions } from "@/pages/Commissions";
 import { Profile } from "@/pages/Profile";
 import { Search } from "@/pages/Search";
+import { Terms } from "@/pages/Terms";
 import NotFound from "@/pages/not-found";
 import { LanguageProvider } from "@/lib/i18n";
 
@@ -68,6 +69,10 @@ function Router() {
 
       <Route path="/search">
         <ProtectedRoute component={Search} />
+      </Route>
+
+      <Route path="/terms">
+        <ProtectedRoute component={Terms} />
       </Route>
 
       <Route>
