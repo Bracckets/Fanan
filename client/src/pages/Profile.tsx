@@ -36,6 +36,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "wouter/use-browser-location";
 import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function Profile() {
   const { user: currentUser, logout } = useAuth();
@@ -125,8 +126,37 @@ export function Profile() {
 
   if (isLoadingUser)
     return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="animate-in fade-in duration-500">
+        <div className="bg-card rounded-3xl border border-border/50 shadow-sm relative overflow-hidden mb-10">
+          <Skeleton className="h-48 sm:h-64 w-full rounded-none" />
+          <div className="px-6 sm:px-10 pb-8 relative z-10">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 -mt-16 sm:-mt-20">
+              <Skeleton className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-card shadow-xl" />
+              <div className="flex-1 text-center sm:text-left pt-2 sm:pt-24 space-y-4">
+                <Skeleton className="h-10 w-48 mx-auto sm:mx-0" />
+                <Skeleton className="h-4 w-32 mx-auto sm:mx-0" />
+                <div className="flex gap-6 mt-6 justify-center sm:justify-start">
+                  <Skeleton className="h-10 w-20" />
+                  <Skeleton className="h-10 w-20" />
+                  <Skeleton className="h-10 w-20" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="break-inside-avoid bg-card rounded-3xl overflow-hidden border border-border/50 p-0">
+              <Skeleton className="w-full aspect-[4/5] rounded-none" />
+              <div className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-8 h-8 rounded-full" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   if (!user) return null;

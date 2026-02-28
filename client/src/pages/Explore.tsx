@@ -6,6 +6,7 @@ import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { api } from "@shared/routes";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type FeedTab = "for_you" | "following";
 
@@ -121,8 +122,22 @@ export function Explore() {
 
       {/* Feed */}
       {isLoading && page === 1 ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="break-inside-avoid bg-card rounded-3xl overflow-hidden border border-border/50 p-0">
+              <Skeleton className="w-full aspect-[4/5] rounded-none" />
+              <div className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-8 h-8 rounded-full" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <div className="flex gap-2">
+                  <Skeleton className="w-10 h-6 rounded-full" />
+                  <Skeleton className="w-10 h-6 rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       ) : accumulatedPosts.length === 0 ? (
         <EmptyState tab={activeTab} />
@@ -181,3 +196,4 @@ function EmptyState({ tab }: { tab: FeedTab }) {
     </div>
   );
 }
+

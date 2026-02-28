@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { Search as SearchIcon } from "lucide-react";
+import { Search as SearchIcon, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useArtists } from "@/hooks/use-users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
 import { useLanguage } from "@/lib/i18n";
 import { Link } from "wouter";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function Search() {
   const [query, setQuery] = useState("");
-  const { data: artists } = useArtists();
+  const { data: artists, isLoading } = useArtists();
   const { t } = useLanguage();
 
   const filteredArtists = artists?.filter(a => 
@@ -37,7 +38,18 @@ export function Search() {
       </div>
 
       <div className="space-y-4">
-        {filteredArtists.length === 0 && query ? (
+        {isLoading ? (
+          [...Array(3)].map((_, i) => (
+            <div key={i} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4">
+              <Skeleton className="w-16 h-16 rounded-full shrink-0" />
+              <div className="flex-1 space-y-2 text-center sm:text-left">
+                <Skeleton className="h-5 w-32 mx-auto sm:mx-0" />
+                <Skeleton className="h-3 w-48 mx-auto sm:mx-0" />
+              </div>
+              <Skeleton className="h-10 w-full sm:w-32 rounded-xl" />
+            </div>
+          ))
+        ) : filteredArtists.length === 0 && query ? (
           <p className="text-center text-muted-foreground py-10">{t('noArtistsFound')} "{query}"</p>
         ) : (
           filteredArtists.map(artist => (

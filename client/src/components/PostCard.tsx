@@ -12,10 +12,12 @@ import { api, buildUrl } from "@shared/routes";
 import { format } from "date-fns";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/i18n";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function PostCard({ post }: { post: PostWithUser }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [imageLoaded, setImageLoaded] = useState(false);
   const likeMutation = useLikePost();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
@@ -61,11 +63,18 @@ export function PostCard({ post }: { post: PostWithUser }) {
   const CardContent = (
     <div className="group break-inside-avoid mb-6 bg-card rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-border/50 hover:border-border cursor-pointer flex flex-col">
       <div className="relative w-full overflow-hidden bg-muted aspect-auto">
+        {!imageLoaded && (
+          <Skeleton className="absolute inset-0 w-full h-full rounded-none" />
+        )}
         <img 
           src={post.imageUrl || "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=800&q=80"} 
           alt="Artwork" 
-          className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          className={cn(
+            "w-full h-auto object-cover group-hover:scale-105 transition-all duration-700 ease-out",
+            imageLoaded ? "opacity-100" : "opacity-0"
+          )}
           loading="lazy"
+          onLoad={() => setImageLoaded(true)}
         />
         <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
           <p className="text-white font-display font-medium line-clamp-1">{post.content}</p>
@@ -211,3 +220,4 @@ export function PostCard({ post }: { post: PostWithUser }) {
     </Dialog>
   );
 }
+
