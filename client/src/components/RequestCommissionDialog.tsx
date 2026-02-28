@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
