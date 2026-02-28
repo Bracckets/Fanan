@@ -42,6 +42,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             const isActive = location === item.href;
             return (
               <Link key={item.href} href={item.href}
+                onClick={scrollToTop}
                 className={cn(
                   "flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium",
                   isActive
@@ -181,6 +182,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             const isActive = location === item.href;
             return (
               <Link key={item.href} href={item.href}
+                onClick={scrollToTop}
                 className={cn(
                   "flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"

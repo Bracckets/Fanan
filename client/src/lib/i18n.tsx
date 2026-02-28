@@ -239,18 +239,25 @@ const translations = {
     termsAndPrivacy: "Terms of Service & Privacy Policy",
     lastUpdated: "Last Updated",
     c2cModuleTitle: "Direct C2C Workflow",
-    c2cModuleDesc: "Fanan operates as a pure Customer-to-Customer (C2C) workflow tracker. We do not process payments, provide escrow services, or hold your funds. All financial transactions occur directly between the client and the artist using their preferred methods.",
+    c2cModuleDesc:
+      "Fanan operates as a pure Customer-to-Customer (C2C) workflow tracker. We do not process payments, provide escrow services, or hold your funds. All financial transactions occur directly between the client and the artist using their preferred methods.",
     howItWorks: "How it works:",
-    step1PayDirect: "Client sends payment directly to the artist's provided account.",
+    step1PayDirect:
+      "Client sends payment directly to the artist's provided account.",
     step2Confirm: "Client confirms the payment has been sent on Fanan.",
     step3WorkBegins: "Artist verifies receipt and begins the creative process.",
     platformFeeTitleTerms: "Platform Fee (10%)",
-    feeExplanation: "Artists are required to contribute a 10% platform fee to Fanan upon the successful completion of each commission.",
-    feeReasoning: "This fee is vital for maintaining the platform, covering server costs, and funding future features that benefit our creative community. Since we don't take a cut automatically at the source, we rely on the honesty and support of our artists to keep Fanan alive and growing.",
-    feeSupportNote: "By contributing your fee, you are directly supporting the home of independent art in the region.",
+    feeExplanation:
+      "Artists are required to contribute a 10% platform fee to Fanan upon the successful completion of each commission.",
+    feeReasoning:
+      "These fees are essential for the platform's continuity, covering server costs, and funding future features that benefit our creative community. Since we do not automatically deduct the percentage, we rely on the honesty and support of our artists to keep the platform running and evolving. If an artist is unable to pay the amount immediately, they may, when able, give it as sadaqah for the sake of Allah, with our platform in mind.",
+    feeSupportNote:
+      "By contributing your fee, you are directly supporting the home of independent art in the region.",
     privacyNoticeTitle: "Privacy & Data",
-    privacyDesc: "We value your privacy. Fanan only collects necessary information (email, profile details) to facilitate the commission process and community interactions.",
-    dataUsage: "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
+    privacyDesc:
+      "We value your privacy. Fanan only collects necessary information (email, profile details) to facilitate the commission process and community interactions.",
+    dataUsage:
+      "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
 
     // Profile Image Hints
     profileImageHint: "Recommended: 800×800 px · 1:1 ratio (square)",
@@ -484,23 +491,29 @@ const translations = {
     termsAndPrivacy: "شروط الخدمة وسياسة الخصوصية",
     lastUpdated: "آخر تحديث",
     c2cModuleTitle: "نظام التعامل المباشر (C2C)",
-    c2cModuleDesc: "حاليًا، يعمل فنان كمنصة لتنظيم سير العمل بين العميل والفنان مباشرة. نحن ندير المشروع فقط؛ لا نقوم بمعالجة المدفوعات، ولا نقدم خدمات ضمان، ولا نقوم باحتجاز أموالكم. جميع التعاملات المالية تتم مباشرة بين العميل والفنان عبر الوسائل التي يفضلونها.",
+    c2cModuleDesc:
+      "حاليًا، يعمل فنان كمنصة لتنظيم سير العمل بين العميل والفنان مباشرة. نحن ندير المشروع فقط؛ لا نقوم بمعالجة المدفوعات، ولا نقدم خدمات ضمان، ولا نقوم باحتجاز أموالكم. جميع التعاملات المالية تتم مباشرة بين العميل والفنان عبر الوسائل التي يفضلونها.",
     howItWorks: "كيف يعمل النظام:",
     step1PayDirect: "يرسل العميل المبلغ مباشرة إلى حساب الفنان المزود.",
     step2Confirm: "يؤكد العميل إرسال المبلغ عبر منصة فنان.",
     step3WorkBegins: "يتحقق الفنان من الاستلام ويبدأ في العملية الإبداعية.",
     platformFeeTitleTerms: "رسوم المنصة (10%)",
-    feeExplanation: "يلتزم الفنانون بدفع رسوم منصة قدرها 10% لفنان عند الانتهاء بنجاح من كل طلب.",
-    feeReasoning: "هذه الرسوم حيوية لاستمرار المنصة، وتغطية تكاليف الخوادم، وتمويل الميزات المستقبلية التي تفيد مجتمعنا الإبداعي. وبما أننا لا نخصم النسبة تلقائياً، فنحن نعتمد على أمانة ودعم فنانينا لإبقاء فنان مستمراً ومتطوراً. وإن كان للفنان حاجة في المبلغ، فهو للّه ونحتسب أجر العمل عنده.",
-    feeSupportNote: "من خلال دفع الرسوم، أنت تدعم بشكل مباشر بيت الفن المستقل في المنطقة.",
+    feeExplanation:
+      "يلتزم الفنانون بدفع رسوم منصة قدرها 10% لفنان عند الانتهاء بنجاح من كل طلب.",
+    feeReasoning:
+      "هذه الرسوم حيوية لاستمرار المنصة، وتغطية تكاليف الخوادم، وتمويل الميزات المستقبلية التي تفيد مجتمعنا الإبداعي. وبما أننا لا نخصم النسبة تلقائيًا، فنحن نعتمد على أمانة ودعم فنانينا لإبقاء المنصة مستمرة ومتطورة. وإن كان الفنان غير قادر على دفع المبلغ فورًا، فيجوز له أن يتصدق بها في سبيل الله لاحقًا، مع وضع المنصة في الاعتبار.",
+    feeSupportNote:
+      "من خلال دفع الرسوم، أنت تدعم بشكل مباشر بيت الفن المستقل في المنطقة.",
     privacyNoticeTitle: "الخصوصية والبيانات",
-    privacyDesc: "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
-    dataUsage: "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
+    privacyDesc:
+      "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
+    dataUsage:
+      "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
 
     // Profile Image Hints
     profileImageHint: "يُنصح: 800×800 بكسل · نسبة 1:1 (مربع)",
     headerImageHint: "يُنصح: 1500×500 بكسل · نسبة 3:1 (أفقي)",
-    
+
     // Footer
     reachUs: "تواصل معنا",
     allRightsReserved: "جميع الحقوق محفوظة.",
