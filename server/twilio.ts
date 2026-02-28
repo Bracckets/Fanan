@@ -1,10 +1,8 @@
 import twilio from "twilio";
 
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const verifySid = process.env.TWILIO_VERIFY_SERVICE_SID;
-
 function getClient() {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
+  const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
   if (!accountSid || !authToken) {
     throw new Error("Twilio credentials not configured. Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN.");
   }
@@ -12,6 +10,7 @@ function getClient() {
 }
 
 export async function sendOtp(phoneNumber: string): Promise<void> {
+  const verifySid = process.env.TWILIO_VERIFY_SERVICE_SID?.trim();
   if (!verifySid) {
     throw new Error("TWILIO_VERIFY_SERVICE_SID is not configured.");
   }
@@ -23,6 +22,7 @@ export async function sendOtp(phoneNumber: string): Promise<void> {
 }
 
 export async function checkOtp(phoneNumber: string, code: string): Promise<"approved" | "pending" | "failed"> {
+  const verifySid = process.env.TWILIO_VERIFY_SERVICE_SID?.trim();
   if (!verifySid) {
     throw new Error("TWILIO_VERIFY_SERVICE_SID is not configured.");
   }
