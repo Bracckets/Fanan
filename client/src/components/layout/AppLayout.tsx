@@ -1,11 +1,12 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle } from "lucide-react";
+import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import { UploadModalProvider, useUploadModal } from "@/contexts/upload-modal";
 import { CreatePostDialog } from "@/components/CreatePostDialog";
+import { useAuthPrompt } from "@/contexts/auth-prompt";
 import { Button } from "@/components/ui/button";
 
 import logoPath from "@assets/Fanan Logo Extended.svg";
@@ -15,25 +16,39 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { open, setOpen, openUploadModal } = useUploadModal();
+  const { requireAuth } = useAuthPrompt();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handlePostClick = () => {
+    if (requireAuth()) openUploadModal();
+  };
+
   const navItems = [
-    { href: "/", icon: Home, label: t('explore') },
-    { href: "/search", icon: Search, label: t('search') },
-    { href: "/commissions", icon: Briefcase, label: t('commissions') },
-    { href: "/profile", icon: UserIcon, label: t('profile') },
+    { href: "/", icon: Home, label: t('explore'), public: true },
+    { href: "/search", icon: Search, label: t('search'), public: true },
+    { href: "/commissions", icon: Briefcase, label: t('commissions'), public: false },
+    { href: "/profile", icon: UserIcon, label: t('profile'), public: true },
   ];
 
   const WHATSAPP_NUMBER = import.meta.env.VITE_PLATFORM_PAYMENT_INFO || "";
+
+  const handleNavClick = (item: typeof navItems[0], e: React.MouseEvent) => {
+    if (!item.public && !user) {
+      e.preventDefault();
+      requireAuth();
+      return;
+    }
+    scrollToTop();
+  };
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0 md:pl-64">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 bg-card border-r border-border/50 px-6 py-8 z-50">
-        <Link href="/" className="mb-12 group block">
+        <Link href="/" className="mb-12 group block" onClick={scrollToTop}>
           <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto group-hover:scale-105 transition-transform" />
         </Link>
 
@@ -42,7 +57,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             const isActive = location === item.href;
             return (
               <Link key={item.href} href={item.href}
-                onClick={scrollToTop}
+                onClick={(e) => handleNavClick(item, e)}
                 className={cn(
                   "flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium",
                   isActive
@@ -57,22 +72,20 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           })}
 
           {/* Desktop "+ Post" Navbar CTA */}
-          {user && (
-            <button
-              onClick={openUploadModal}
-              data-testid="button-sidebar-post"
-              className={cn(
-                "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2",
-                "text-primary hover:bg-primary/10 active:scale-95"
-              )}
-            >
-              <ImagePlus className="w-5 h-5" />
-              + {t('postArtwork')}
-            </button>
-          )}
+          <button
+            onClick={handlePostClick}
+            data-testid="button-sidebar-post"
+            className={cn(
+              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2",
+              "text-primary hover:bg-primary/10 active:scale-95"
+            )}
+          >
+            <ImagePlus className="w-5 h-5" />
+            + {t('postArtwork')}
+          </button>
         </nav>
 
-        {user && (
+        {user ? (
           <div className="mt-auto pt-6 border-t border-border/50 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
               {user.profileImageUrl ? (
@@ -85,6 +98,18 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
               <p className="text-sm font-semibold truncate">{user.firstName || user.email?.split('@')[0]}</p>
             </div>
           </div>
+        ) : (
+          <div className="mt-auto pt-6 border-t border-border/50">
+            <Button
+              onClick={() => { window.location.href = '/api/login'; }}
+              variant="outline"
+              className="w-full rounded-2xl h-10 font-medium"
+              data-testid="button-sidebar-login"
+            >
+              <LogIn className="w-4 h-4 mr-2" />
+              {t('continueWithReplit')}
+            </Button>
+          </div>
         )}
       </aside>
 
@@ -92,9 +117,20 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
       <main className="max-w-7xl mx-auto w-full min-h-screen">
         {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between p-4 bg-background/80 backdrop-blur-md sticky top-0 z-40 border-b border-border/50">
-          <Link href="/" className="block">
+          <Link href="/" className="block" onClick={scrollToTop}>
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
+          {!user && (
+            <Button
+              size="sm"
+              onClick={() => { window.location.href = '/api/login'; }}
+              className="rounded-xl h-8 px-3 text-xs font-semibold"
+              data-testid="button-header-login"
+            >
+              <LogIn className="w-3.5 h-3.5 mr-1.5" />
+              {t('continueWithReplit')}
+            </Button>
+          )}
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8">
@@ -107,7 +143,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               {/* Brand */}
               <div className="space-y-4">
-                <Link href="/">
+                <Link href="/" onClick={scrollToTop}>
                   <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto opacity-80 grayscale hover:opacity-100 hover:grayscale-0 transition-all" />
                 </Link>
                 <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
@@ -121,8 +157,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <ul className="space-y-2">
                   {navItems.map(item => (
                     <li key={item.href}>
-                      <Link 
-                        href={item.href} 
+                      <Link
+                        href={item.href}
                         onClick={scrollToTop}
                         className="text-sm text-muted-foreground hover:text-primary transition-colors"
                       >
@@ -138,8 +174,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <h4 className="font-bold text-sm mb-4 uppercase tracking-wider">Legal</h4>
                 <ul className="space-y-2">
                   <li>
-                    <Link 
-                      href="/terms" 
+                    <Link
+                      href="/terms"
                       onClick={scrollToTop}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors"
                     >
@@ -153,7 +189,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
               <div>
                 <h4 className="font-bold text-sm mb-4 uppercase tracking-wider">{t('reachUs')}</h4>
                 {WHATSAPP_NUMBER && (
-                  <a 
+                  <a
                     href={`https://wa.me/${WHATSAPP_NUMBER}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -182,7 +218,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             const isActive = location === item.href;
             return (
               <Link key={item.href} href={item.href}
-                onClick={scrollToTop}
+                onClick={(e) => handleNavClick(item, e)}
                 className={cn(
                   "flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
@@ -201,27 +237,25 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
         </div>
       </nav>
 
-      {/* Floating Action Button — visible on all pages when logged in, hidden when modal is open */}
-      {user && !open && (
+      {/* Floating Action Button */}
+      {!open && (
         <button
-          onClick={openUploadModal}
+          onClick={handlePostClick}
           data-testid="button-fab-post"
           aria-label={t('postArtwork')}
           className={cn(
             "fixed z-40 shadow-lg shadow-primary/30 bg-primary text-primary-foreground",
             "flex items-center justify-center gap-2 transition-all duration-200",
             "hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:scale-95",
-            // Mobile: icon-only circle, sits above bottom nav
             "bottom-24 right-4 w-14 h-14 rounded-full md:hidden",
-            // Desktop: icon + label pill, sits bottom-right of the page
           )}
         >
           <ImagePlus className="w-6 h-6" />
         </button>
       )}
-      {user && !open && (
+      {!open && (
         <button
-          onClick={openUploadModal}
+          onClick={handlePostClick}
           data-testid="button-fab-post-desktop"
           aria-label={t('postArtwork')}
           className={cn(

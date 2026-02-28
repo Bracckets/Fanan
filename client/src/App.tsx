@@ -15,6 +15,14 @@ import { Search } from "@/pages/Search";
 import { Terms } from "@/pages/Terms";
 import NotFound from "@/pages/not-found";
 import { LanguageProvider } from "@/lib/i18n";
+import { AuthPromptProvider } from "@/contexts/auth-prompt";
+import { OnboardingModal } from "@/components/OnboardingModal";
+import { useState, useEffect } from "react";
+
+function isNewUser(user: any): boolean {
+  if (!user) return false;
+  return !user.bio && !user.headerImageUrl;
+}
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -38,6 +46,40 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   );
 }
 
+function GuestRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <AppLayout>
+      <Component />
+    </AppLayout>
+  );
+}
+
+function OnboardingGate({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const [onboardingDone, setOnboardingDone] = useState(false);
+
+  if (isLoading || !isAuthenticated || onboardingDone) return <>{children}</>;
+  if (!user) return <>{children}</>;
+  if (!isNewUser(user)) return <>{children}</>;
+
+  return (
+    <>
+      {children}
+      <OnboardingModal user={user} onComplete={() => setOnboardingDone(true)} />
+    </>
+  );
+}
+
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -56,7 +98,7 @@ function Router() {
       </Route>
       
       <Route path="/">
-        <ProtectedRoute component={Explore} />
+        <GuestRoute component={Explore} />
       </Route>
       
       <Route path="/commissions">
@@ -64,25 +106,45 @@ function Router() {
       </Route>
 
       <Route path="/profile">
-        <ProtectedRoute component={Profile} />
+        <GuestRoute component={Profile} />
       </Route>
 
       <Route path="/search">
-        <ProtectedRoute component={Search} />
+        <GuestRoute component={Search} />
       </Route>
 
       <Route path="/terms">
-        <ProtectedRoute component={Terms} />
+        <GuestRoute component={Terms} />
       </Route>
 
       <Route>
         {isAuthenticated ? (
           <AppLayout><NotFound /></AppLayout>
         ) : (
-          <Redirect to="/login" />
+          <AppLayout><NotFound /></AppLayout>
         )}
       </Route>
     </Switch>
+  );
+}
+
+function AppWithAuth() {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <AuthPromptProvider isAuthenticated={isAuthenticated}>
+      <OnboardingGate>
+        <Router />
+      </OnboardingGate>
+    </AuthPromptProvider>
   );
 }
 
@@ -92,7 +154,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <AppWithAuth />
         </TooltipProvider>
       </QueryClientProvider>
     </LanguageProvider>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Heart, MessageCircle, X, Send, Loader2 } from "lucide-react";
 import { useLikePost, type PostWithUser } from "@/hooks/use-posts";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,6 +13,8 @@ import { format } from "date-fns";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthPrompt } from "@/contexts/auth-prompt";
+import { useAuth } from "@/hooks/use-auth";
 
 export function PostCard({ post }: { post: PostWithUser }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -21,13 +23,20 @@ export function PostCard({ post }: { post: PostWithUser }) {
   const likeMutation = useLikePost();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
+  const { requireAuth } = useAuthPrompt();
+  const { isAuthenticated } = useAuth();
 
   const handleLike = (e?: React.MouseEvent) => {
     e?.stopPropagation();
+    if (!requireAuth()) return;
     likeMutation.mutate(post.id);
   };
 
-  const initials = post.user?.firstName 
+  const handleOpenPost = () => {
+    setIsExpanded(true);
+  };
+
+  const initials = post.user?.firstName
     ? `${post.user.firstName[0]}${post.user.lastName?.[0] || ''}`
     : post.user?.email?.[0].toUpperCase() || 'U';
 
@@ -55,20 +64,24 @@ export function PostCard({ post }: { post: PostWithUser }) {
 
   const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireAuth()) return;
     if (commentText.trim() && !addCommentMutation.isPending) {
       addCommentMutation.mutate(commentText);
     }
   };
 
   const CardContent = (
-    <div className="group break-inside-avoid mb-6 bg-card rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-border/50 hover:border-border cursor-pointer flex flex-col">
+    <div
+      className="group break-inside-avoid mb-6 bg-card rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-border/50 hover:border-border cursor-pointer flex flex-col"
+      onClick={handleOpenPost}
+    >
       <div className="relative w-full overflow-hidden bg-muted aspect-auto">
         {!imageLoaded && (
-          <Skeleton className="absolute inset-0 w-full h-full rounded-none" />
+          <Skeleton className="absolute inset-0 w-full h-full rounded-none" style={{ aspectRatio: '4/5' }} />
         )}
-        <img 
-          src={post.imageUrl || "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=800&q=80"} 
-          alt="Artwork" 
+        <img
+          src={post.imageUrl || "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=800&q=80"}
+          alt="Artwork"
           className={cn(
             "w-full h-auto object-cover group-hover:scale-105 transition-all duration-700 ease-out",
             imageLoaded ? "opacity-100" : "opacity-0"
@@ -95,11 +108,19 @@ export function PostCard({ post }: { post: PostWithUser }) {
         </div>
 
         <div className="flex items-center gap-1">
-          <button onClick={handleLike} className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 group">
+          <button
+            onClick={(e) => { e.stopPropagation(); handleLike(e); }}
+            className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 group"
+            data-testid={`button-like-${post.id}`}
+          >
             <Heart className={cn("w-4 h-4 transition-all group-active:scale-125", post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
             <span className={cn("text-[10px] font-bold", post.hasLiked ? "text-red-500" : "")}>{post.likesCount}</span>
           </button>
-          <button className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 text-muted-foreground">
+          <button
+            onClick={(e) => { e.stopPropagation(); handleOpenPost(); }}
+            className="p-1.5 hover:bg-muted rounded-full transition-colors flex items-center gap-1 text-muted-foreground"
+            data-testid={`button-comment-${post.id}`}
+          >
             <MessageCircle className="w-4 h-4" />
             <span className="text-[10px] font-bold">{post.commentsCount}</span>
           </button>
@@ -118,9 +139,9 @@ export function PostCard({ post }: { post: PostWithUser }) {
         <div className="flex flex-col md:flex-row h-full overflow-hidden">
 
           <div className="h-[36%] shrink-0 md:h-auto md:flex-1 bg-neutral-900 flex items-center justify-center overflow-hidden">
-            <img 
-              src={post.imageUrl} 
-              className="max-w-full max-h-full object-contain" 
+            <img
+              src={post.imageUrl}
+              className="max-w-full max-h-full object-contain"
               alt="Full view"
             />
           </div>
@@ -197,17 +218,19 @@ export function PostCard({ post }: { post: PostWithUser }) {
 
             <div className="shrink-0 px-5 py-4 border-t border-border/50 bg-muted/5">
               <form className="flex gap-2" onSubmit={handlePostComment}>
-                <Input 
-                  placeholder={t('shareYourThoughts')}
+                <Input
+                  placeholder={isAuthenticated ? t('shareYourThoughts') : (t('continueWithReplit'))}
                   className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-9 text-xs"
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
+                  onFocus={() => { if (!isAuthenticated) requireAuth(); }}
+                  readOnly={!isAuthenticated}
                 />
-                <Button 
+                <Button
                   type="submit"
-                  size="icon" 
+                  size="icon"
                   className="rounded-full shrink-0 bg-primary h-9 w-9 shadow-lg shadow-primary/10"
-                  disabled={addCommentMutation.isPending || !commentText.trim()}
+                  disabled={addCommentMutation.isPending || !commentText.trim() || !isAuthenticated}
                 >
                   {addCommentMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 </Button>
@@ -220,4 +243,3 @@ export function PostCard({ post }: { post: PostWithUser }) {
     </Dialog>
   );
 }
-
