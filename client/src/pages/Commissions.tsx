@@ -393,11 +393,11 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                         disabled={!canAdvance}
                         onClick={() => canAdvance && handleStage(stage)}
                         className={cn(
-                          "w-full flex items-center gap-2.5 text-xs py-1.5 px-2 rounded-xl transition-all text-left",
+                          "w-full flex items-center gap-2.5 text-xs py-1.5 px-2 rounded-xl transition-all duration-150 text-left",
                           isCurrent && "bg-primary/10 text-primary font-semibold",
                           isCompleted && !isCurrent && "text-green-600 dark:text-green-400",
                           !isCurrent && !isCompleted && "text-muted-foreground",
-                          canAdvance && "hover:bg-muted cursor-pointer",
+                          canAdvance && "hover:bg-muted cursor-pointer active:scale-95 active:bg-primary/10",
                           !canAdvance && "cursor-default"
                         )}
                         data-testid={`button-stage-${stage}`}
@@ -405,7 +405,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                         {isCompleted ? (
                           <CheckCircle2 className="w-4 h-4 shrink-0 text-green-500" />
                         ) : isCurrent ? (
-                          <div className="w-4 h-4 rounded-full border-2 border-primary bg-primary/20 shrink-0" />
+                          <div className="w-4 h-4 rounded-full border-2 border-primary bg-primary/20 shrink-0 animate-stage-pop" />
                         ) : (
                           <Circle className="w-4 h-4 shrink-0" />
                         )}
