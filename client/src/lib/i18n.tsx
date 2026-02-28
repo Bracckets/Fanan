@@ -273,10 +273,6 @@ const translations = {
     dataUsage:
       "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
 
-    // Profile Image Hints
-    profileImageHint: "Recommended: 800×800 px · 1:1 ratio (square)",
-    headerImageHint: "Recommended: 1500×500 px · 3:1 ratio (landscape)",
-
     // Footer
     reachUs: "Reach Us",
     allRightsReserved: "All rights reserved.",
@@ -537,10 +533,6 @@ const translations = {
       "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
     dataUsage:
       "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
-
-    // Profile Image Hints
-    profileImageHint: "يُنصح: 800×800 بكسل · نسبة 1:1 (مربع)",
-    headerImageHint: "يُنصح: 1500×500 بكسل · نسبة 3:1 (أفقي)",
 
     // Footer
     reachUs: "تواصل معنا",
