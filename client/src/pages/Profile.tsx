@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LogOut, Settings, Image as ImageIcon, Loader2, Check, UserPlus, UserCheck, Globe, Camera } from "lucide-react";
+import { FollowListModal } from "@/components/FollowListModal";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
@@ -80,6 +81,7 @@ export function Profile() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   const [editOpen, setEditOpen] = useState(false);
+  const [followListMode, setFollowListMode] = useState<"followers" | "following" | null>(null);
 
   const form = useForm({
     defaultValues: {
@@ -278,19 +280,36 @@ export function Profile() {
               {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
               
               <div className="flex items-center gap-6 mt-6 justify-center sm:justify-start">
-                <div className="text-center">
-                  <p className="font-bold text-lg">{currentFollowStatus?.followersCount ?? 0}</p>
+                <button
+                  onClick={() => setFollowListMode("followers")}
+                  className="text-center hover:text-primary transition-colors group"
+                  data-testid="button-followers-count"
+                >
+                  <p className="font-bold text-lg group-hover:text-primary">{currentFollowStatus?.followersCount ?? 0}</p>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('followers')}</p>
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-lg">{currentFollowStatus?.followingCount ?? 0}</p>
+                </button>
+                <button
+                  onClick={() => setFollowListMode("following")}
+                  className="text-center hover:text-primary transition-colors group"
+                  data-testid="button-following-count"
+                >
+                  <p className="font-bold text-lg group-hover:text-primary">{currentFollowStatus?.followingCount ?? 0}</p>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('following')}</p>
-                </div>
+                </button>
                 <div className="text-center">
                   <p className="font-bold text-lg">{myPosts.length}</p>
                   <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('works')}</p>
                 </div>
               </div>
+
+              {followListMode && (
+                <FollowListModal
+                  open
+                  userId={user.id}
+                  mode={followListMode}
+                  onClose={() => setFollowListMode(null)}
+                />
+              )}
             </div>
           </div>
         </div>

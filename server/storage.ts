@@ -22,6 +22,8 @@ export interface IStorage {
   isFollowing(followerId: string, followeeId: string): Promise<boolean>;
   getFollowersCount(userId: string): Promise<number>;
   getFollowingCount(userId: string): Promise<number>;
+  getFollowersList(userId: string): Promise<User[]>;
+  getFollowingList(userId: string): Promise<User[]>;
 
   // posts
   getPosts(currentUserId?: string): Promise<PostWithUser[]>;
@@ -93,6 +95,20 @@ export class DatabaseStorage implements IStorage {
   async getFollowingCount(userId: string): Promise<number> {
     const result = await db.select({ count: sql<number>`count(*)` }).from(follows).where(eq(follows.followerId, userId));
     return result[0]?.count || 0;
+  }
+
+  async getFollowersList(userId: string): Promise<User[]> {
+    const rows = await db.select({ followerId: follows.followerId }).from(follows).where(eq(follows.followeeId, userId));
+    if (rows.length === 0) return [];
+    const ids = rows.map(r => r.followerId);
+    return await db.select().from(users).where(inArray(users.id, ids));
+  }
+
+  async getFollowingList(userId: string): Promise<User[]> {
+    const rows = await db.select({ followeeId: follows.followeeId }).from(follows).where(eq(follows.followerId, userId));
+    if (rows.length === 0) return [];
+    const ids = rows.map(r => r.followeeId);
+    return await db.select().from(users).where(inArray(users.id, ids));
   }
 
   async getPosts(currentUserId?: string): Promise<PostWithUser[]> {

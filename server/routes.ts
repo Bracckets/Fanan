@@ -53,6 +53,34 @@ export async function registerRoutes(
     res.json({ isFollowing, followersCount, followingCount });
   });
 
+  app.get('/api/users/:id/followers', isAuthenticated, async (req: any, res) => {
+    try {
+      const list = await storage.getFollowersList(req.params.id);
+      const currentUserId = req.user.claims.sub;
+      const withStatus = await Promise.all(list.map(async (u) => ({
+        ...u,
+        isFollowing: await storage.isFollowing(currentUserId, u.id),
+      })));
+      res.json(withStatus);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to get followers" });
+    }
+  });
+
+  app.get('/api/users/:id/following', isAuthenticated, async (req: any, res) => {
+    try {
+      const list = await storage.getFollowingList(req.params.id);
+      const currentUserId = req.user.claims.sub;
+      const withStatus = await Promise.all(list.map(async (u) => ({
+        ...u,
+        isFollowing: await storage.isFollowing(currentUserId, u.id),
+      })));
+      res.json(withStatus);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to get following" });
+    }
+  });
+
   // Generic /:id route LAST among user routes
   app.get('/api/users/:id', async (req, res) => {
     const user = await storage.getUser(req.params.id);

@@ -153,6 +153,7 @@ const translations = {
     dragToReposition: "Drag to reposition · Scroll or use slider to zoom",
     apply: "Apply",
     cancel: "Cancel",
+    noUsersYet: "No users yet",
 
     // Commission workflow
     contract: "Contract",
@@ -339,6 +340,7 @@ const translations = {
     dragToReposition: "اسحب لإعادة التموضع · مرر أو استخدم الشريط للتكبير",
     apply: "تطبيق",
     cancel: "إلغاء",
+    noUsersYet: "لا يوجد مستخدمون بعد",
 
     // Commission workflow
     contract: "العقد",
