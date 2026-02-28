@@ -13,10 +13,11 @@ interface ImageCropModalProps {
   onCrop: (croppedDataUrl: string) => void;
 }
 
+const OUTPUT_W = 900;
+
 export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }: ImageCropModalProps) {
   const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -24,7 +25,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
   const dragStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [canvasSize, setCanvasSize] = useState({ w: 400, h: 400 });
+
+  const outputH = Math.round(OUTPUT_W / aspect);
 
   useEffect(() => {
     if (!open) return;
@@ -40,13 +42,6 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     img.src = src;
   }, [open, src]);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const w = containerRef.current.offsetWidth || 400;
-    const h = Math.round(w / aspect);
-    setCanvasSize({ w, h });
-  }, [open, aspect]);
-
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     const img = imageRef.current;
@@ -54,7 +49,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const { w, h } = canvasSize;
+    const w = OUTPUT_W;
+    const h = outputH;
     canvas.width = w;
     canvas.height = h;
 
@@ -81,16 +77,20 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
 
     ctx.drawImage(img, x, y, drawW, drawH);
 
-    // Draw canvas borders
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-    ctx.lineWidth = 2;
+    if (circular) {
+      ctx.restore();
+    }
+
+    // Draw canvas border
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 3;
     ctx.strokeRect(0, 0, w, h);
 
-    // Draw guides (Rule of Thirds)
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.lineWidth = 1;
-    
+    // Draw Rule of Thirds guides (dashed)
+    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.lineWidth = 1.5;
+
     // Vertical lines
     ctx.beginPath();
     ctx.moveTo(w / 3, 0);
@@ -100,7 +100,7 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     ctx.moveTo((2 * w) / 3, 0);
     ctx.lineTo((2 * w) / 3, h);
     ctx.stroke();
-    
+
     // Horizontal lines
     ctx.beginPath();
     ctx.moveTo(0, h / 3);
@@ -110,25 +110,24 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
     ctx.moveTo(0, (2 * h) / 3);
     ctx.lineTo(w, (2 * h) / 3);
     ctx.stroke();
+
     ctx.setLineDash([]);
 
+    // Circular overlay mask
     if (circular) {
-      ctx.restore();
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2, true);
+      ctx.fill("evenodd");
+
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255,255,255,0.8)";
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-
-    ctx.fillStyle = "rgba(0,0,0,0.4)";
-    if (circular) {
-      ctx.beginPath();
-      ctx.rect(0, 0, w, h);
-      ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2, true);
-      ctx.fill("evenodd");
-    }
-  }, [canvasSize, zoom, offset, circular]);
+  }, [outputH, zoom, offset, circular]);
 
   useEffect(() => {
     if (imageLoaded) draw();
@@ -167,12 +166,12 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
   };
 
   const handleApply = () => {
-    const canvas = canvasRef.current;
     const img = imageRef.current;
-    if (!canvas || !img) return;
+    if (!img) return;
 
     const output = document.createElement("canvas");
-    const { w, h } = canvasSize;
+    const w = OUTPUT_W;
+    const h = outputH;
     output.width = w;
     output.height = h;
     const ctx = output.getContext("2d");
@@ -194,7 +193,6 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
       ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2);
       ctx.clip();
     }
-
     ctx.drawImage(img, x, y, drawW, drawH);
     if (circular) ctx.restore();
 
@@ -210,9 +208,8 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
         </DialogHeader>
 
         <div
-          ref={containerRef}
-          className="w-full bg-zinc-950 select-none py-6 flex items-center justify-center"
-          style={{ cursor: isDragging ? "grabbing" : "grab" }}
+          className="w-full bg-zinc-950 select-none"
+          style={{ cursor: isDragging ? "grabbing" : "grab", aspectRatio: `${aspect} / 1` }}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
@@ -224,10 +221,9 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
         >
           <canvas
             ref={canvasRef}
-            width={canvasSize.w}
-            height={canvasSize.h}
-            className="block shadow-2xl border-2 border-white/10"
-            style={{ width: canvasSize.w, height: canvasSize.h }}
+            width={OUTPUT_W}
+            height={outputH}
+            style={{ width: "100%", height: "100%" }}
           />
         </div>
 
