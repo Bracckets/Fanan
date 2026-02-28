@@ -106,7 +106,7 @@ function Router() {
       </Route>
 
       <Route path="/profile">
-        <GuestRoute component={Profile} />
+        <ProtectedRoute component={Profile} />
       </Route>
 
       <Route path="/search">

@@ -30,7 +30,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
     { href: "/", icon: Home, label: t('explore'), public: true },
     { href: "/search", icon: Search, label: t('search'), public: true },
     { href: "/commissions", icon: Briefcase, label: t('commissions'), public: false },
-    { href: "/profile", icon: UserIcon, label: t('profile'), public: true },
+    { href: "/profile", icon: UserIcon, label: t('profile'), public: false },
   ];
 
   const WHATSAPP_NUMBER = import.meta.env.VITE_PLATFORM_PAYMENT_INFO || "";

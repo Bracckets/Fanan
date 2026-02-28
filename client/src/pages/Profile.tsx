@@ -132,7 +132,7 @@ export function Profile() {
           <div className="px-6 sm:px-10 pb-8 relative z-10">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 -mt-16 sm:-mt-20">
               <Skeleton className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-card shadow-xl" />
-              <div className="flex-1 text-center sm:text-left pt-2 sm:pt-24 space-y-4">
+              <div className="flex-1 text-center sm:text-start pt-2 sm:pt-24 space-y-4">
                 <Skeleton className="h-10 w-48 mx-auto sm:mx-0" />
                 <Skeleton className="h-4 w-32 mx-auto sm:mx-0" />
                 <div className="flex gap-6 mt-6 justify-center sm:justify-start">
@@ -197,7 +197,7 @@ export function Profile() {
               </AvatarFallback>
             </Avatar>
 
-            <div className="flex-1 text-center sm:text-left pt-2 sm:pt-24">
+            <div className="flex-1 text-center sm:text-start pt-2 sm:pt-24">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex-1">
                   <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
