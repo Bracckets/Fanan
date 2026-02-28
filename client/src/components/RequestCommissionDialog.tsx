@@ -145,7 +145,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           </DialogTitle>
           <DialogDescription>
             {artist.minCommissionPrice ? (
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1" dir="ltr">
                 {t('artistMinimum')} <RiyalSymbol className="w-3 h-3" /> {artist.minCommissionPrice}.
               </span>
             ) : ''}

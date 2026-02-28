@@ -149,7 +149,7 @@ export function Commissions() {
                     >
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-bold line-clamp-1 text-sm flex-1 mr-2">{comm.title}</h3>
-                        <p className="font-bold text-primary text-sm shrink-0 flex items-center gap-1">
+                        <p className="font-bold text-primary text-sm shrink-0 flex items-center gap-1" dir="ltr">
                           <RiyalSymbol className="w-3 h-3" />
                           {comm.quotedPrice ?? comm.budget}
                         </p>
@@ -251,7 +251,12 @@ function PlatformFeeBox({ feeAmount, number, copied, onCopy, t, testId }: {
           <CreditCard className="w-3.5 h-3.5 shrink-0" />
           <p className="text-xs font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
         </div>
-        <p className="text-[11px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
+        <p className="text-[11px] opacity-80 leading-relaxed flex items-center gap-1" dir="ltr">
+          {t('platformFeeNotice').replace("10%", "")}
+          <span className="flex items-center gap-1">
+            <RiyalSymbol className="w-3 h-3" /> {feeAmount}
+          </span>
+        </p>
       </div>
       <div className="mx-3 mb-2.5 flex items-center justify-between bg-amber-100 dark:bg-amber-900/40 rounded-lg px-2.5 py-2 border border-amber-200/60 dark:border-amber-700/40">
         <div>
@@ -386,7 +391,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
           </div>
         </div>
         <div className="text-right">
-          <p className="text-lg font-bold text-primary flex items-center justify-end gap-1">
+          <p className="text-lg font-bold text-primary flex items-center justify-end gap-1" dir="ltr">
             <RiyalSymbol className="w-4 h-4" />
             {commission.quotedPrice ?? commission.budget}
           </p>
@@ -541,9 +546,12 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                   <p className="text-[10px] text-muted-foreground leading-relaxed">{t('paySubtitle')}</p>
 
                   {/* Price prominently */}
-                  <div className="bg-muted/40 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div className="bg-muted/40 rounded-xl px-3 py-2 flex items-center justify-between" dir="ltr">
                     <span className="text-[10px] text-muted-foreground font-medium">Amount due</span>
-                    <span className="text-sm font-bold text-foreground">{price} SAR</span>
+                    <span className="text-sm font-bold text-foreground flex items-center gap-1">
+                      <RiyalSymbol className="w-3.5 h-3.5" />
+                      {price}
+                    </span>
                   </div>
 
                   {/* Artist payment info */}
