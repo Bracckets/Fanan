@@ -10,7 +10,7 @@ export function Terms() {
     <div className="container max-w-4xl mx-auto py-12 px-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-display font-bold mb-4">{t('termsAndPrivacy')}</h1>
-        <p className="text-muted-foreground">{t('lastUpdated')}: March 2024</p>
+        <p className="text-muted-foreground">{t('lastUpdated')}: March 2026</p>
       </div>
 
       <div className="space-y-8">
