@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
 import {
   Check, X, Clock, Loader2, Briefcase,
   Send, Paperclip, MessageSquare, CreditCard,
   Upload, ShieldCheck, RotateCcw, ImageIcon,
-  CheckCircle2, Circle, ChevronRight, Lock
+  CheckCircle2, Circle, ChevronRight, Lock, FileText
 } from "lucide-react";
 import {
   useCommissions,
@@ -300,6 +300,8 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
   const isReleased = commission.paymentStatus === 'released';
   const hasDelivery = !!commission.deliveryUrl;
 
+  const [mobileView, setMobileView] = useState<"chat" | "details">("chat");
+
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
@@ -328,15 +330,49 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
         </div>
       </div>
 
+      {/* Mobile tab toggle — only visible below md */}
+      <div className="md:hidden flex items-center gap-1 px-3 py-2 border-b border-border/50 bg-muted/5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobileView("chat")}
+          className={cn(
+            "flex items-center gap-1.5 flex-1 justify-center py-1.5 rounded-xl text-xs font-semibold transition-all",
+            mobileView === "chat"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:bg-muted"
+          )}
+          data-testid="toggle-mobile-chat"
+        >
+          <MessageSquare className="w-3.5 h-3.5" /> Chat
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileView("details")}
+          className={cn(
+            "flex items-center gap-1.5 flex-1 justify-center py-1.5 rounded-xl text-xs font-semibold transition-all",
+            mobileView === "details"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:bg-muted"
+          )}
+          data-testid="toggle-mobile-details"
+        >
+          <FileText className="w-3.5 h-3.5" /> Details
+        </button>
+      </div>
+
       {/* Body */}
       <div className="flex-1 flex overflow-hidden min-h-0">
-        {/* Chat */}
-        <div className="flex-1 flex flex-col min-w-0">
+        {/* Chat — hidden on mobile when details tab is active */}
+        <div className={cn("flex-1 flex flex-col min-w-0", mobileView === "details" && "hidden md:flex")}>
           <CommissionChat commissionId={commission.id} currentUserId={currentUser.id} />
         </div>
 
-        {/* Sidebar */}
-        <div className="w-64 border-l border-border/50 flex flex-col overflow-y-auto shrink-0 hidden md:flex">
+        {/* Sidebar — full-width on mobile when details tab is active */}
+        <div className={cn(
+          "border-l border-border/50 flex flex-col overflow-y-auto shrink-0",
+          "md:w-64 md:flex",
+          mobileView === "chat" ? "hidden md:flex" : "flex w-full border-l-0"
+        )}>
           <div className="p-4 space-y-5">
 
             {/* Contract snapshot */}
