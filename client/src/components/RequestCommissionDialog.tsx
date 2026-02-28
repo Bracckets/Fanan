@@ -44,7 +44,6 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     description: z.string().min(10, t('provideMoreDetails')),
     budget: z.coerce.number().min(5, t('budgetMinimum')),
     usageRights: z.string().default("personal"),
-    revisions: z.coerce.number().min(1).max(10).default(3),
     deadline: z.string().optional(),
   });
 
@@ -58,7 +57,6 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
       description: "",
       budget: artist.minCommissionPrice || 50,
       usageRights: "personal",
-      revisions: 3,
       deadline: "",
     },
   });
@@ -100,6 +98,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     createCommission.mutate(
       {
         ...data,
+        revisions: 3,
         deadline: deadlineDate,
         moodboardUrls: moodboardPreviews,
         clientId: user.id,
@@ -202,8 +201,8 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             </div>
           </div>
 
-          {/* Budget + Revisions + Deadline */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* Budget + Deadline */}
+          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="budget">{t('budget')}</Label>
               <Input
@@ -215,18 +214,6 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
               {form.formState.errors.budget && (
                 <p className="text-xs text-destructive">{form.formState.errors.budget.message}</p>
               )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="revisions">{t('revisionsLabel')}</Label>
-              <Input
-                id="revisions"
-                type="number"
-                min={1}
-                max={10}
-                className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
-                {...form.register("revisions")}
-              />
             </div>
 
             <div className="space-y-1.5">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon, User as UserIcon, Loader2, Check, UserPlus, UserCheck, Globe } from "lucide-react";
+import { LogOut, Settings, Image as ImageIcon, Loader2, Check, UserPlus, UserCheck, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
 import { useArtists, useUpdateProfile } from "@/hooks/use-users";
@@ -123,10 +123,9 @@ export function Profile() {
             <h1 className="text-3xl font-display font-bold">
               {user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.email?.split('@')[0]}
             </h1>
-            <p className="text-muted-foreground font-medium mt-1">
-              {user.isArtist ? t('visualArtist') : t('artCollector')}
-              {user.isArtist && user.minCommissionPrice ? ` • ${t('startsAt')} $${user.minCommissionPrice}` : ''}
-            </p>
+            {user.isArtist && user.minCommissionPrice ? (
+              <p className="text-muted-foreground font-medium mt-1">{t('startsAt')} ${user.minCommissionPrice}</p>
+            ) : null}
             {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
             <div className="flex items-center gap-6 mt-3 justify-center sm:justify-start">
               <div className="text-center">
@@ -147,26 +146,19 @@ export function Profile() {
           <div className="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-0">
             {isOwnProfile ? (
               <>
-                {/* Language Toggle */}
-                <div className="flex items-center gap-2 p-1 bg-muted/50 rounded-xl border border-border/50" data-testid="language-toggle">
-                  <Globe className="w-4 h-4 text-muted-foreground ms-2" />
-                  <button
-                    onClick={() => setLang("en")}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                    data-testid="button-lang-en"
-                  >
-                    EN
-                  </button>
-                  <button
-                    onClick={() => setLang("ar")}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                    data-testid="button-lang-ar"
-                  >
-                    عر
-                  </button>
-                </div>
-
-                <Dialog open={editOpen} onOpenChange={setEditOpen}>
+                <Dialog open={editOpen} onOpenChange={(open) => {
+                  setEditOpen(open);
+                  if (open) {
+                    form.reset({
+                      firstName: currentUser?.firstName || "",
+                      lastName: currentUser?.lastName || "",
+                      bio: currentUser?.bio || "",
+                      isArtist: currentUser?.isArtist || false,
+                      minCommissionPrice: currentUser?.minCommissionPrice || 0,
+                      profileImageUrl: currentUser?.profileImageUrl || "",
+                    });
+                  }
+                }}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
                       <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
@@ -196,8 +188,8 @@ export function Profile() {
                         <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
                       </div>
                       <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
-                        <Checkbox 
-                          id="isArtist" 
+                        <Checkbox
+                          id="isArtist"
                           checked={form.watch("isArtist")}
                           onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
                           data-testid="checkbox-is-artist"
@@ -210,6 +202,33 @@ export function Profile() {
                           <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
                         </div>
                       )}
+
+                      {/* Language selector */}
+                      <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-4 h-4 text-muted-foreground" />
+                          <Label className="font-medium">{t('language')}</Label>
+                        </div>
+                        <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl" data-testid="language-toggle">
+                          <button
+                            type="button"
+                            onClick={() => setLang("en")}
+                            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                            data-testid="button-lang-en"
+                          >
+                            EN
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setLang("ar")}
+                            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                            data-testid="button-lang-ar"
+                          >
+                            عر
+                          </button>
+                        </div>
+                      </div>
+
                       <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
                         {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
                         {t('saveChanges')}
