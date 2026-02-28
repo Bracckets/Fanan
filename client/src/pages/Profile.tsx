@@ -165,6 +165,14 @@ export function Profile() {
   const currentFollowStatus = isOwnProfile ? myFollowStatus.data : followStatus;
 
   const onUpdateProfile = (data: any) => {
+    if (!currentUser) {
+      toast({
+        title: t("failedToUpdate"),
+        description: t("loginRequired"),
+        variant: "destructive",
+      });
+      return;
+    }
     updateProfile.mutate(data, {
       onSuccess: () => {
         setEditOpen(false);
