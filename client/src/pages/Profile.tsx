@@ -140,155 +140,156 @@ export function Profile() {
                 </div>
 
                 <div className="flex flex-wrap gap-3 justify-center sm:justify-end">
-                {isOwnProfile ? (
-                  <>
-                    <Dialog open={editOpen} onOpenChange={(open) => {
-                      setEditOpen(open);
-                      if (open) {
-                        form.reset({
-                          firstName: currentUser?.firstName || "",
-                          lastName: currentUser?.lastName || "",
-                          bio: currentUser?.bio || "",
-                          isArtist: currentUser?.isArtist || false,
-                          minCommissionPrice: currentUser?.minCommissionPrice || 0,
-                          profileImageUrl: currentUser?.profileImageUrl || "",
-                          headerImageUrl: currentUser?.headerImageUrl || "",
-                        });
-                      }
-                    }}>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
-                          <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[500px] rounded-3xl overflow-y-auto max-h-[90vh]">
-                        <DialogHeader>
-                          <DialogTitle className="text-2xl font-display">{t('editProfileTitle')}</DialogTitle>
-                        </DialogHeader>
-                        <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label>{t('firstName')}</Label>
-                              <Input {...form.register("firstName")} className="rounded-xl" data-testid="input-first-name" />
-                            </div>
-                            <div className="space-y-2">
-                              <Label>{t('lastName')}</Label>
-                              <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
-                            </div>
-                          </div>
-                          
-                          <div className="grid grid-cols-1 gap-4">
-                            <ImageUploadField
-                              label={t('profileImageUrl')}
-                              value={form.watch("profileImageUrl")}
-                              onChange={(val) => form.setValue("profileImageUrl", val)}
-                              aspect={1}
-                              testId="input-profile-image"
-                            />
-                            <ImageUploadField
-                              label={t('headerImageUrl')}
-                              value={form.watch("headerImageUrl")}
-                              onChange={(val) => form.setValue("headerImageUrl", val)}
-                              aspect={3/1}
-                              testId="input-header-image"
-                            />
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label>{t('bio')}</Label>
-                            <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
-                          </div>
-                          <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
-                            <Checkbox
-                              id="isArtist"
-                              checked={form.watch("isArtist")}
-                              onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
-                              data-testid="checkbox-is-artist"
-                            />
-                            <Label htmlFor="isArtist" className="font-medium cursor-pointer">{t('iAmAnArtist')}</Label>
-                          </div>
-                          {form.watch("isArtist") && (
-                            <div className="space-y-2">
-                              <Label>{t('minCommissionBudget')}</Label>
-                              <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
-                            </div>
-                          )}
-
-                          {/* Language selector */}
-                          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">
-                            <div className="flex items-center gap-2">
-                              <Globe className="w-4 h-4 text-muted-foreground" />
-                              <Label className="font-medium">{t('language')}</Label>
-                            </div>
-                            <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl" data-testid="language-toggle">
-                              <button
-                                type="button"
-                                onClick={() => setLang("en")}
-                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                                data-testid="button-lang-en"
-                              >
-                                EN
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setLang("ar")}
-                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                                data-testid="button-lang-ar"
-                              >
-                                عر
-                              </button>
-                            </div>
-                          </div>
-
-                          <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
-                            {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                            {t('saveChanges')}
+                  {isOwnProfile ? (
+                    <>
+                      <Dialog open={editOpen} onOpenChange={(open) => {
+                        setEditOpen(open);
+                        if (open) {
+                          form.reset({
+                            firstName: currentUser?.firstName || "",
+                            lastName: currentUser?.lastName || "",
+                            bio: currentUser?.bio || "",
+                            isArtist: currentUser?.isArtist || false,
+                            minCommissionPrice: currentUser?.minCommissionPrice || 0,
+                            profileImageUrl: currentUser?.profileImageUrl || "",
+                            headerImageUrl: currentUser?.headerImageUrl || "",
+                          });
+                        }
+                      }}>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" className="rounded-xl" data-testid="button-edit-profile">
+                            <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
                           </Button>
-                        </form>
-                      </DialogContent>
-                    </Dialog>
-                    <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()} data-testid="button-logout">
-                      <LogOut className="w-4 h-4 mr-2" /> {t('logout')}
-                    </Button>
-                  </>
-                ) : (
-                  <div className="flex gap-3">
-                    <Button
-                      variant={followStatus?.isFollowing ? "outline" : "default"}
-                      className="rounded-xl"
-                      onClick={() => followMutation.mutate()}
-                      disabled={followMutation.isPending}
-                      data-testid="button-follow"
-                    >
-                      {followMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : followStatus?.isFollowing ? (
-                        <UserCheck className="w-4 h-4 mr-2" />
-                      ) : (
-                        <UserPlus className="w-4 h-4 mr-2" />
-                      )}
-                      {followStatus?.isFollowing ? t('following') : t('follow')}
-                    </Button>
-                    {user.isArtist && <RequestCommissionDialog artist={user as any} />}
-                  </div>
-                )}
-              </div>
-            </div>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[500px] rounded-3xl overflow-y-auto max-h-[90vh]">
+                          <DialogHeader>
+                            <DialogTitle className="text-2xl font-display">{t('editProfileTitle')}</DialogTitle>
+                          </DialogHeader>
+                          <form onSubmit={form.handleSubmit(onUpdateProfile)} className="space-y-4 py-4">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <Label>{t('firstName')}</Label>
+                                <Input {...form.register("firstName")} className="rounded-xl" data-testid="input-first-name" />
+                              </div>
+                              <div className="space-y-2">
+                                <Label>{t('lastName')}</Label>
+                                <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
+                              </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 gap-4">
+                              <ImageUploadField
+                                label={t('profileImageUrl')}
+                                value={form.watch("profileImageUrl")}
+                                onChange={(val) => form.setValue("profileImageUrl", val)}
+                                aspect={1}
+                                testId="input-profile-image"
+                              />
+                              <ImageUploadField
+                                label={t('headerImageUrl')}
+                                value={form.watch("headerImageUrl")}
+                                onChange={(val) => form.setValue("headerImageUrl", val)}
+                                aspect={3/1}
+                                testId="input-header-image"
+                              />
+                            </div>
 
-            {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
-            
-            <div className="flex items-center gap-6 mt-6 justify-center sm:justify-start">
-              <div className="text-center">
-                <p className="font-bold text-lg">{currentFollowStatus?.followersCount ?? 0}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('followers')}</p>
+                            <div className="space-y-2">
+                              <Label>{t('bio')}</Label>
+                              <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
+                            </div>
+                            <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl">
+                              <Checkbox
+                                id="isArtist"
+                                checked={form.watch("isArtist")}
+                                onCheckedChange={(checked) => form.setValue("isArtist", !!checked)}
+                                data-testid="checkbox-is-artist"
+                              />
+                              <Label htmlFor="isArtist" className="font-medium cursor-pointer">{t('iAmAnArtist')}</Label>
+                            </div>
+                            {form.watch("isArtist") && (
+                              <div className="space-y-2">
+                                <Label>{t('minCommissionBudget')}</Label>
+                                <Input type="number" {...form.register("minCommissionPrice", { valueAsNumber: true })} className="rounded-xl" data-testid="input-min-price" />
+                              </div>
+                            )}
+
+                            {/* Language selector */}
+                            <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">
+                              <div className="flex items-center gap-2">
+                                <Globe className="w-4 h-4 text-muted-foreground" />
+                                <Label className="font-medium">{t('language')}</Label>
+                              </div>
+                              <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl" data-testid="language-toggle">
+                                <button
+                                  type="button"
+                                  onClick={() => setLang("en")}
+                                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                                  data-testid="button-lang-en"
+                                >
+                                  EN
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setLang("ar")}
+                                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                                  data-testid="button-lang-ar"
+                                >
+                                  عر
+                                </button>
+                              </div>
+                            </div>
+
+                            <Button type="submit" className="w-full rounded-xl h-12 mt-4" disabled={updateProfile.isPending} data-testid="button-save-profile">
+                              {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                              {t('saveChanges')}
+                            </Button>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                      <Button variant="ghost" className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => logout()} data-testid="button-logout">
+                        <LogOut className="w-4 h-4 mr-2" /> {t('logout')}
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="flex gap-3">
+                      <Button
+                        variant={followStatus?.isFollowing ? "outline" : "default"}
+                        className="rounded-xl"
+                        onClick={() => followMutation.mutate()}
+                        disabled={followMutation.isPending}
+                        data-testid="button-follow"
+                      >
+                        {followMutation.isPending ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : followStatus?.isFollowing ? (
+                          <UserCheck className="w-4 h-4 mr-2" />
+                        ) : (
+                          <UserPlus className="w-4 h-4 mr-2" />
+                        )}
+                        {followStatus?.isFollowing ? t('following') : t('follow')}
+                      </Button>
+                      {user.isArtist && <RequestCommissionDialog artist={user as any} />}
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="text-center">
-                <p className="font-bold text-lg">{currentFollowStatus?.followingCount ?? 0}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('following')}</p>
-              </div>
-              <div className="text-center">
-                <p className="font-bold text-lg">{myPosts.length}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('works')}</p>
+
+              {user.bio && <p className="mt-4 max-w-2xl text-foreground/80">{user.bio}</p>}
+              
+              <div className="flex items-center gap-6 mt-6 justify-center sm:justify-start">
+                <div className="text-center">
+                  <p className="font-bold text-lg">{currentFollowStatus?.followersCount ?? 0}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('followers')}</p>
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-lg">{currentFollowStatus?.followingCount ?? 0}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('following')}</p>
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-lg">{myPosts.length}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('works')}</p>
+                </div>
               </div>
             </div>
           </div>
