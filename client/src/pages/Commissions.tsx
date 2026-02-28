@@ -245,22 +245,22 @@ function PlatformFeeBox({ feeAmount, number, copied, onCopy, t, testId }: {
       <div className="px-3 pt-2.5 pb-1.5 space-y-1">
         <div className="flex items-center gap-1.5">
           <CreditCard className="w-3.5 h-3.5 shrink-0" />
-          <p className="text-[10px] font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
+          <p className="text-xs font-semibold">{t('platformFeeTitle')} — {feeAmount} SAR</p>
         </div>
-        <p className="text-[9px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
+        <p className="text-[11px] opacity-80 leading-relaxed">{t('platformFeeNotice')}</p>
       </div>
       <div className="mx-3 mb-2.5 flex items-center justify-between bg-amber-100 dark:bg-amber-900/40 rounded-lg px-2.5 py-2 border border-amber-200/60 dark:border-amber-700/40">
         <div>
-          <p className="text-[9px] text-amber-700/70 dark:text-amber-400/70 font-medium mb-0.5">{t('platformFeeNumber')}</p>
-          <p className="text-sm font-bold tracking-wider text-amber-900 dark:text-amber-200 font-mono">{number}</p>
+          <p className="text-[10px] text-amber-700/70 dark:text-amber-400/70 font-medium mb-0.5">{t('platformFeeNumber')}</p>
+          <p className="text-base font-bold tracking-wider text-amber-900 dark:text-amber-200 font-mono">{number}</p>
         </div>
         <button
           onClick={onCopy}
-          className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors flex items-center gap-1 shrink-0 ml-2"
+          className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors flex items-center gap-1 shrink-0 ml-2"
           data-testid={testId}
         >
           {copied ? (
-            <><Check className="w-3 h-3" /> {t('platformFeeCopied')}</>
+            <><Check className="w-3.5 h-3.5" /> {t('platformFeeCopied')}</>
           ) : (
             t('platformFeeCopy')
           )}
