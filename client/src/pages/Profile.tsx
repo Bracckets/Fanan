@@ -11,6 +11,7 @@ import {
   Camera,
 } from "lucide-react";
 import { FollowListModal } from "@/components/FollowListModal";
+import { PhoneVerificationDialog } from "@/components/PhoneVerificationDialog";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
@@ -107,6 +108,8 @@ export function Profile() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   const [editOpen, setEditOpen] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<any>(null);
   const [followListMode, setFollowListMode] = useState<
     "followers" | "following" | null
   >(null);
@@ -164,7 +167,7 @@ export function Profile() {
   const myPosts = allPosts?.filter((p) => p.userId === user.id) || [];
   const currentFollowStatus = isOwnProfile ? myFollowStatus.data : followStatus;
 
-  const onUpdateProfile = (data: any) => {
+  const doSaveProfile = (data: any) => {
     if (!currentUser) {
       toast({
         title: t("failedToUpdate"),
@@ -176,13 +179,43 @@ export function Profile() {
     updateProfile.mutate(data, {
       onSuccess: () => {
         setEditOpen(false);
+        setPendingFormData(null);
         toast({ title: t("profileUpdated") });
       },
     });
   };
 
+  const onUpdateProfile = (data: any) => {
+    if (!currentUser) {
+      toast({
+        title: t("failedToUpdate"),
+        description: t("loginRequired"),
+        variant: "destructive",
+      });
+      return;
+    }
+    if (data.isArtist && !currentUser.phoneVerified) {
+      setPendingFormData(data);
+      setVerifyOpen(true);
+      return;
+    }
+    doSaveProfile(data);
+  };
+
+  const handleVerified = () => {
+    setVerifyOpen(false);
+    if (pendingFormData) {
+      doSaveProfile(pendingFormData);
+    }
+  };
+
   return (
     <div className="animate-in fade-in duration-500">
+      <PhoneVerificationDialog
+        open={verifyOpen}
+        onClose={() => { setVerifyOpen(false); setPendingFormData(null); }}
+        onVerified={handleVerified}
+      />
       <div className="bg-card rounded-3xl border border-border/50 shadow-sm relative overflow-hidden mb-10">
         <div className="h-48 sm:h-64 relative bg-muted group">
           {user.headerImageUrl ? (
@@ -326,12 +359,19 @@ export function Profile() {
                                 }
                                 data-testid="checkbox-is-artist"
                               />
-                              <Label
-                                htmlFor="isArtist"
-                                className="font-medium cursor-pointer"
-                              >
-                                {t("iAmAnArtist")}
-                              </Label>
+                              <div className="flex-1 flex items-center justify-between gap-2">
+                                <Label
+                                  htmlFor="isArtist"
+                                  className="font-medium cursor-pointer"
+                                >
+                                  {t("iAmAnArtist")}
+                                </Label>
+                                {currentUser?.phoneVerified && (
+                                  <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium" data-testid="badge-phone-verified">
+                                    <Check className="w-3 h-3" /> {t("phoneVerifiedBadge")}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                             {form.watch("isArtist") && (
                               <>

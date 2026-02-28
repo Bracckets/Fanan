@@ -15,6 +15,7 @@ export interface IStorage {
   // users
   getUser(id: string): Promise<User | undefined>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
+  updateUserPhone(id: string, phoneNumber: string, verified: boolean): Promise<User>;
   getArtists(): Promise<User[]>;
 
   // follows
@@ -58,6 +59,11 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
     const userUpdates: any = { ...updates, updatedAt: new Date() };
     const [updated] = await db.update(users).set(userUpdates).where(eq(users.id, id)).returning();
+    return updated;
+  }
+
+  async updateUserPhone(id: string, phoneNumber: string, verified: boolean): Promise<User> {
+    const [updated] = await db.update(users).set({ phoneNumber, phoneVerified: verified, updatedAt: new Date() }).where(eq(users.id, id)).returning();
     return updated;
   }
 

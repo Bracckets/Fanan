@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { sendOtp, checkOtp } from "./twilio";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -86,6 +87,32 @@ export async function registerRoutes(
     const user = await storage.getUser(req.params.id);
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json(user);
+  });
+
+  // Phone verification routes
+  app.post('/api/verify/send', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber } = z.object({ phoneNumber: z.string().min(5) }).parse(req.body);
+      await sendOtp(phoneNumber);
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to send OTP" });
+    }
+  });
+
+  app.post('/api/verify/check', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber, code } = z.object({ phoneNumber: z.string(), code: z.string().length(6) }).parse(req.body);
+      const status = await checkOtp(phoneNumber, code);
+      if (status === "approved") {
+        const user = await storage.updateUserPhone(req.user.claims.sub, phoneNumber, true);
+        res.json({ success: true, status, user });
+      } else {
+        res.status(400).json({ success: false, status, message: "Invalid or expired code" });
+      }
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to verify code" });
+    }
   });
 
   // Posts — ranked feed (must come before /api/posts/:id)
