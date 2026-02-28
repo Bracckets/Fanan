@@ -81,6 +81,30 @@ export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }:
 
     ctx.drawImage(img, x, y, drawW, drawH);
 
+    // Draw guides (Rule of Thirds)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+    ctx.lineWidth = 1;
+    
+    // Vertical lines
+    ctx.beginPath();
+    ctx.moveTo(w / 3, 0);
+    ctx.lineTo(w / 3, h);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo((2 * w) / 3, 0);
+    ctx.lineTo((2 * w) / 3, h);
+    ctx.stroke();
+    
+    // Horizontal lines
+    ctx.beginPath();
+    ctx.moveTo(0, h / 3);
+    ctx.lineTo(w, h / 3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, (2 * h) / 3);
+    ctx.lineTo(w, (2 * h) / 3);
+    ctx.stroke();
+
     if (circular) {
       ctx.restore();
       ctx.beginPath();
