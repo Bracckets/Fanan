@@ -149,6 +149,10 @@ const translations = {
     addMoreImages: "Add more images",
     imageRequired: "Please select an image",
     moodboardOptional: "Moodboard (optional)",
+    adjustImage: "Adjust Image",
+    dragToReposition: "Drag to reposition · Scroll or use slider to zoom",
+    apply: "Apply",
+    cancel: "Cancel",
 
     // Commission workflow
     contract: "Contract",
@@ -331,6 +335,10 @@ const translations = {
     addMoreImages: "إضافة المزيد من الصور",
     imageRequired: "يرجى اختيار صورة",
     moodboardOptional: "لوحة الإلهام (اختياري)",
+    adjustImage: "ضبط الصورة",
+    dragToReposition: "اسحب لإعادة التموضع · مرر أو استخدم الشريط للتكبير",
+    apply: "تطبيق",
+    cancel: "إلغاء",
 
     // Commission workflow
     contract: "العقد",
