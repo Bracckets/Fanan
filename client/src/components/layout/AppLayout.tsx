@@ -1,16 +1,20 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Briefcase, User as UserIcon, Search, Palette } from "lucide-react";
+import { Home, Briefcase, User as UserIcon, Search, ImagePlus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
+import { UploadModalProvider, useUploadModal } from "@/contexts/upload-modal";
+import { CreatePostDialog } from "@/components/CreatePostDialog";
+import { Button } from "@/components/ui/button";
 
 import logoPath from "@assets/Fanan Logo Extended.svg";
 
-export function AppLayout({ children }: { children: ReactNode }) {
+function AppLayoutInner({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { open, setOpen, openUploadModal } = useUploadModal();
 
   const navItems = [
     { href: "/", icon: Home, label: t('explore') },
@@ -34,8 +38,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Link key={item.href} href={item.href}
                 className={cn(
                   "flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium",
-                  isActive 
-                    ? "bg-primary/10 text-primary" 
+                  isActive
+                    ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
@@ -44,6 +48,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+
+          {/* Desktop "+ Post" Navbar CTA */}
+          {user && (
+            <button
+              onClick={openUploadModal}
+              data-testid="button-sidebar-post"
+              className={cn(
+                "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2",
+                "text-primary hover:bg-primary/10 active:scale-95"
+              )}
+            >
+              <ImagePlus className="w-5 h-5" />
+              + {t('postArtwork')}
+            </button>
+          )}
         </nav>
 
         {user && (
@@ -61,6 +80,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
         )}
       </aside>
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto w-full min-h-screen">
         {/* Mobile Header */}
@@ -74,6 +94,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
+
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 glass border-t-0 border-white/20 pb-safe z-50">
         <div className="flex items-center justify-around p-2">
@@ -98,6 +119,54 @@ export function AppLayout({ children }: { children: ReactNode }) {
           })}
         </div>
       </nav>
+
+      {/* Floating Action Button — visible on all pages when logged in, hidden when modal is open */}
+      {user && !open && (
+        <button
+          onClick={openUploadModal}
+          data-testid="button-fab-post"
+          aria-label={t('postArtwork')}
+          className={cn(
+            "fixed z-40 shadow-lg shadow-primary/30 bg-primary text-primary-foreground",
+            "flex items-center justify-center gap-2 transition-all duration-200",
+            "hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:scale-95",
+            // Mobile: icon-only circle, sits above bottom nav
+            "bottom-24 right-4 w-14 h-14 rounded-full md:hidden",
+            // Desktop: icon + label pill, sits bottom-right of the page
+          )}
+        >
+          <ImagePlus className="w-6 h-6" />
+        </button>
+      )}
+      {user && !open && (
+        <button
+          onClick={openUploadModal}
+          data-testid="button-fab-post-desktop"
+          aria-label={t('postArtwork')}
+          className={cn(
+            "hidden md:flex fixed z-40 shadow-lg shadow-primary/30 bg-primary text-primary-foreground",
+            "items-center justify-center gap-2 transition-all duration-200",
+            "hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:scale-95",
+            "bottom-8 right-8 h-12 px-5 rounded-full text-sm font-semibold"
+          )}
+        >
+          <ImagePlus className="w-5 h-5" />
+          {t('postArtwork')}
+        </button>
+      )}
+
+      {/* Single upload dialog instance — shared across the entire app */}
+      {user && (
+        <CreatePostDialog open={open} onOpenChange={setOpen} />
+      )}
     </div>
+  );
+}
+
+export function AppLayout({ children }: { children: ReactNode }) {
+  return (
+    <UploadModalProvider>
+      <AppLayoutInner>{children}</AppLayoutInner>
+    </UploadModalProvider>
   );
 }

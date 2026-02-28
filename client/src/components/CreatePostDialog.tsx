@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,7 +11,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -19,8 +18,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/lib/i18n";
 
-export function CreatePostDialog() {
-  const [open, setOpen] = useState(false);
+interface CreatePostDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,6 +42,13 @@ export function CreatePostDialog() {
     resolver: zodResolver(formSchema),
     defaultValues: { content: "" },
   });
+
+  useEffect(() => {
+    if (!open) {
+      form.reset();
+      setImagePreview(null);
+    }
+  }, [open]);
 
   const readFileAsDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -85,9 +95,7 @@ export function CreatePostDialog() {
       { content: data.content, imageUrl: imagePreview, userId: user.id },
       {
         onSuccess: () => {
-          setOpen(false);
-          form.reset();
-          setImagePreview(null);
+          onOpenChange(false);
           toast({ title: t('artworkPublished'), description: t('postIsNowLive') });
         },
         onError: (err) => {
@@ -97,22 +105,8 @@ export function CreatePostDialog() {
     );
   };
 
-  const handleOpenChange = (val: boolean) => {
-    setOpen(val);
-    if (!val) {
-      form.reset();
-      setImagePreview(null);
-    }
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button className="rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-          <ImagePlus className="w-5 h-5 mr-2" />
-          {t('postArtwork')}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] rounded-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-display">{t('shareYourWork')}</DialogTitle>
@@ -193,6 +187,7 @@ export function CreatePostDialog() {
             type="submit"
             className="w-full rounded-xl h-12 text-lg font-semibold"
             disabled={createPost.isPending}
+            data-testid="button-publish-post"
           >
             {createPost.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
             {createPost.isPending ? t('publishing') : t('publish')}

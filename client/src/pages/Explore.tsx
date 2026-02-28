@@ -1,9 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Loader2, Flame, Sparkles, Compass, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/use-auth";
 import { PostCard } from "@/components/PostCard";
-import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,7 +41,6 @@ function groupBySectionInOrder(posts: any[]): { section: string; posts: any[] }[
 }
 
 export function Explore() {
-  const { user } = useAuth();
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<FeedTab>("for_you");
   const [page, setPage] = useState(1);
@@ -92,12 +89,9 @@ export function Explore() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">{t('explore')}</h1>
-          <p className="text-muted-foreground mt-1 text-base">{t('exploreSubtitle')}</p>
-        </div>
-        {user && <CreatePostDialog />}
+      <div>
+        <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">{t('explore')}</h1>
+        <p className="text-muted-foreground mt-1 text-base">{t('exploreSubtitle')}</p>
       </div>
 
       {/* Tabs */}
