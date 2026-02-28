@@ -17,7 +17,7 @@ export async function sendOtp(phoneNumber: string): Promise<void> {
   const client = getClient();
   await client.verify.v2.services(verifySid).verifications.create({
     to: phoneNumber,
-    channel: "whatsapp",
+    channel: "sms",
   });
 }
 
