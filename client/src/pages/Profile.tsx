@@ -34,7 +34,7 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "wouter/use-browser-location";
-import { useLanguage } from "@/lib/i18n";
+import { RiyalSymbol } from "@/components/RiyalSymbol";
 
 export function Profile() {
   const { user: currentUser, logout } = useAuth();
@@ -175,8 +175,8 @@ export function Profile() {
                       : user.email?.split("@")[0]}
                   </h1>
                   {user.isArtist && user.minCommissionPrice ? (
-                    <p className="text-primary font-semibold mt-1 text-lg">
-                      {t("startsAt")} ${user.minCommissionPrice}
+                    <p className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start">
+                      {t("startsAt")} <RiyalSymbol className="w-4 h-4" /> {user.minCommissionPrice}
                     </p>
                   ) : null}
                 </div>

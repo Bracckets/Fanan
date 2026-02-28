@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useLanguage } from "@/lib/i18n";
+import { RiyalSymbol } from "@/components/RiyalSymbol";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
   const [open, setOpen] = useState(false);
@@ -143,7 +143,11 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             {t('commissionArtist')} {artist.firstName || t('artist')}
           </DialogTitle>
           <DialogDescription>
-            {artist.minCommissionPrice ? `${t('artistMinimum')} $${artist.minCommissionPrice}. ` : ''}
+            {artist.minCommissionPrice ? (
+              <span className="flex items-center gap-1">
+                {t('artistMinimum')} <RiyalSymbol className="w-3 h-3" /> {artist.minCommissionPrice}.
+              </span>
+            ) : ''}
             {t('describeWhatYouLike')}
           </DialogDescription>
         </DialogHeader>
