@@ -583,7 +583,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
               )}
 
               {/* ARTIST — unpaid: prompt to add payment info */}
-              {commission.paymentStatus === 'unpaid' && isArtist && (
+              {commission.paymentStatus === 'unpaid' && isArtist && commission.status === 'accepted' && (
                 <p className="text-[10px] text-muted-foreground leading-relaxed">{t('waitingForPayment')}</p>
               )}
 
