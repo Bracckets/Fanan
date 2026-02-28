@@ -19,6 +19,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: text("profile_image_url"),
+  headerImageUrl: text("header_image_url"),
   bio: text("bio"),
   isArtist: boolean("is_artist").default(false),
   minCommissionPrice: integer("min_commission_price").default(0),

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { LogOut, Settings, Image as ImageIcon, Loader2, Check, UserPlus, UserCheck, Globe } from "lucide-react";
+import { LogOut, Settings, Image as ImageIcon, Loader2, Check, UserPlus, UserCheck, Globe, Camera } from "lucide-react";
+import { ImageUploadField } from "@/components/ImageUploadField";
 import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
 import { useArtists, useUpdateProfile } from "@/hooks/use-users";
@@ -88,6 +89,7 @@ export function Profile() {
       isArtist: currentUser?.isArtist || false,
       minCommissionPrice: currentUser?.minCommissionPrice || 0,
       profileImageUrl: currentUser?.profileImageUrl || "",
+      headerImageUrl: currentUser?.headerImageUrl || "",
     }
   });
 
@@ -108,10 +110,16 @@ export function Profile() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="bg-card rounded-3xl p-6 sm:p-10 border border-border/50 shadow-sm relative overflow-hidden mb-10">
-        <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-r from-primary/20 to-orange-400/20" />
+      <div className="bg-card rounded-3xl border border-border/50 shadow-sm relative overflow-hidden mb-10">
+        <div className="h-48 sm:h-64 relative bg-muted group">
+          {user.headerImageUrl ? (
+            <img src={user.headerImageUrl} alt="Header" className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-r from-primary/20 to-orange-400/20" />
+          )}
+        </div>
         
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-end gap-6 pt-16">
+        <div className="px-6 sm:px-10 pb-8 relative z-10 flex flex-col sm:flex-row items-center sm:items-end gap-6 -mt-16">
           <Avatar className="w-32 h-32 border-4 border-card shadow-xl">
             <AvatarImage src={user.profileImageUrl || ""} />
             <AvatarFallback className="text-4xl bg-primary/10 text-primary font-display">
@@ -156,6 +164,7 @@ export function Profile() {
                       isArtist: currentUser?.isArtist || false,
                       minCommissionPrice: currentUser?.minCommissionPrice || 0,
                       profileImageUrl: currentUser?.profileImageUrl || "",
+                      headerImageUrl: currentUser?.headerImageUrl || "",
                     });
                   }
                 }}>
@@ -164,7 +173,7 @@ export function Profile() {
                       <Settings className="w-4 h-4 mr-2" /> {t('editProfile')}
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[500px] rounded-3xl">
+                  <DialogContent className="sm:max-w-[500px] rounded-3xl overflow-y-auto max-h-[90vh]">
                     <DialogHeader>
                       <DialogTitle className="text-2xl font-display">{t('editProfileTitle')}</DialogTitle>
                     </DialogHeader>
@@ -179,10 +188,24 @@ export function Profile() {
                           <Input {...form.register("lastName")} className="rounded-xl" data-testid="input-last-name" />
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label>{t('profileImageUrl')}</Label>
-                        <Input {...form.register("profileImageUrl")} className="rounded-xl" data-testid="input-profile-image" />
+                      
+                      <div className="grid grid-cols-1 gap-4">
+                        <ImageUploadField
+                          label={t('profileImageUrl')}
+                          value={form.watch("profileImageUrl")}
+                          onChange={(val) => form.setValue("profileImageUrl", val)}
+                          aspect={1}
+                          testId="input-profile-image"
+                        />
+                        <ImageUploadField
+                          label={t('headerImageUrl')}
+                          value={form.watch("headerImageUrl")}
+                          onChange={(val) => form.setValue("headerImageUrl", val)}
+                          aspect={3/1}
+                          testId="input-header-image"
+                        />
                       </div>
+
                       <div className="space-y-2">
                         <Label>{t('bio')}</Label>
                         <Textarea {...form.register("bio")} className="rounded-xl min-h-[100px]" data-testid="input-bio" />
