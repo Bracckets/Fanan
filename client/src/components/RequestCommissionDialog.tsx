@@ -12,7 +12,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -28,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
+import { useAuthPrompt } from "@/contexts/auth-prompt";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +35,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
+  const { requireAuth } = useAuthPrompt();
   const createCommission = useCreateCommission();
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -130,14 +131,20 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     }
   };
 
+  const handleTriggerClick = () => {
+    if (requireAuth()) setOpen(true);
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
-          <Brush className="w-4 h-4 mr-2" />
-          {t('requestCommission')}
-        </Button>
-      </DialogTrigger>
+      <Button
+        onClick={handleTriggerClick}
+        className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+        data-testid="button-request-commission-trigger"
+      >
+        <Brush className="w-4 h-4 mr-2" />
+        {t('requestCommission')}
+      </Button>
       <DialogContent className="sm:max-w-[460px] rounded-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-display">
