@@ -251,6 +251,10 @@ const translations = {
     privacyNoticeTitle: "Privacy & Data",
     privacyDesc: "We value your privacy. Fanan only collects necessary information (email, profile details) to facilitate the commission process and community interactions.",
     dataUsage: "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
+    
+    // Footer
+    reachUs: "Reach Us",
+    allRightsReserved: "All rights reserved.",
   },
   ar: {
     // Nav
@@ -488,6 +492,10 @@ const translations = {
     privacyNoticeTitle: "الخصوصية والبيانات",
     privacyDesc: "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
     dataUsage: "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
+    
+    // Footer
+    reachUs: "تواصل معنا",
+    allRightsReserved: "جميع الحقوق محفوظة.",
   },
 } as const;
 
