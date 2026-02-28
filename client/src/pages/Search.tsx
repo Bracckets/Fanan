@@ -5,6 +5,7 @@ import { useArtists } from "@/hooks/use-users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
 import { useLanguage } from "@/lib/i18n";
+import { Link } from "wouter";
 
 export function Search() {
   const [query, setQuery] = useState("");
@@ -41,17 +42,19 @@ export function Search() {
         ) : (
           filteredArtists.map(artist => (
             <div key={artist.id} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4 hover:shadow-md transition-shadow">
-              <Avatar className="w-16 h-16">
-                <AvatarImage src={artist.profileImageUrl || ""} />
-                <AvatarFallback className="bg-primary/10 text-primary text-xl">
-                  {artist.firstName?.[0] || artist.email?.[0].toUpperCase() || 'A'}
-                </AvatarFallback>
-              </Avatar>
-              
-              <div className="flex-1 text-center sm:text-left">
-                <h3 className="font-bold text-lg font-display">{artist.firstName || artist.email?.split('@')[0]}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || t('digitalArtist')}</p>
-              </div>
+              <Link href={`/profile?userId=${artist.id}`} className="flex flex-col sm:flex-row items-center gap-4 flex-1 cursor-pointer group">
+                <Avatar className="w-16 h-16 transition-transform group-hover:scale-105">
+                  <AvatarImage src={artist.profileImageUrl || ""} />
+                  <AvatarFallback className="bg-primary/10 text-primary text-xl">
+                    {artist.firstName?.[0] || artist.email?.[0].toUpperCase() || 'A'}
+                  </AvatarFallback>
+                </Avatar>
+                
+                <div className="text-center sm:text-left">
+                  <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">{artist.firstName || artist.email?.split('@')[0]}</h3>
+                  <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || t('digitalArtist')}</p>
+                </div>
+              </Link>
               
               <div className="w-full sm:w-auto mt-2 sm:mt-0 min-w-[200px]">
                 <RequestCommissionDialog artist={artist} />
