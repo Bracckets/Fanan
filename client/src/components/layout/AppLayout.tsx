@@ -16,6 +16,10 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const { open, setOpen, openUploadModal } = useUploadModal();
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navItems = [
     { href: "/", icon: Home, label: t('explore') },
     { href: "/search", icon: Search, label: t('search') },
@@ -116,7 +120,11 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <ul className="space-y-2">
                   {navItems.map(item => (
                     <li key={item.href}>
-                      <Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      <Link 
+                        href={item.href} 
+                        onClick={scrollToTop}
+                        className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      >
                         {item.label}
                       </Link>
                     </li>
@@ -129,7 +137,11 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <h4 className="font-bold text-sm mb-4 uppercase tracking-wider">Legal</h4>
                 <ul className="space-y-2">
                   <li>
-                    <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                    <Link 
+                      href="/terms" 
+                      onClick={scrollToTop}
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
                       {t('termsAndPrivacy')}
                     </Link>
                   </li>

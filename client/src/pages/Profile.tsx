@@ -245,7 +245,7 @@ export function Profile() {
                             </div>
 
                             <div className="grid grid-cols-1 gap-4">
-                              <div>
+                              <div className="space-y-1">
                                 <ImageUploadField
                                   label={t("profileImageUrl")}
                                   value={form.watch("profileImageUrl")}
@@ -255,9 +255,9 @@ export function Profile() {
                                   aspect={1}
                                   testId="input-profile-image"
                                 />
-                                <p className="text-[11px] text-muted-foreground mt-1">{t("profileImageHint")}</p>
+                                <p className="text-[11px] text-muted-foreground">{t("profileImageHint")}</p>
                               </div>
-                              <div>
+                              <div className="space-y-1">
                                 <ImageUploadField
                                   label={t("headerImageUrl")}
                                   value={form.watch("headerImageUrl")}
@@ -267,7 +267,7 @@ export function Profile() {
                                   aspect={3 / 1}
                                   testId="input-header-image"
                                 />
-                                <p className="text-[11px] text-muted-foreground mt-1">{t("headerImageHint")}</p>
+                                <p className="text-[11px] text-muted-foreground">{t("headerImageHint")}</p>
                               </div>
                             </div>
 
