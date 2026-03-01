@@ -39,9 +39,11 @@ import { useSearch } from "wouter/use-browser-location";
 import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthPrompt } from "@/contexts/auth-prompt";
 
 export function Profile() {
   const { user: currentUser, logout } = useAuth();
+  const { requireAuth } = useAuthPrompt();
   const search = useSearch();
   const params = new URLSearchParams(search);
   const userId = params.get("userId");
@@ -105,6 +107,12 @@ export function Profile() {
 
   const user = userId ? viewedUser : currentUser;
   const isOwnProfile = !userId || userId === currentUser?.id;
+
+  useEffect(() => {
+    if (!userId && !currentUser) {
+      requireAuth();
+    }
+  }, [userId, currentUser, requireAuth]);
 
   useSEO({
     title: user?.firstName ? `${user.firstName}'s Profile` : "Artist Profile",

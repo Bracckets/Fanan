@@ -7,7 +7,6 @@ import { Loader2 } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { AuthPage } from "@/pages/AuthPage";
 import { Explore } from "@/pages/Explore";
 import { Commissions } from "@/pages/Commissions";
 import { Profile } from "@/pages/Profile";
@@ -94,7 +93,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login">
-        {isAuthenticated ? <Redirect to="/" /> : <AuthPage />}
+        <Redirect to="/" />
       </Route>
       
       <Route path="/">
@@ -106,7 +105,7 @@ function Router() {
       </Route>
 
       <Route path="/profile">
-        <ProtectedRoute component={Profile} />
+        <GuestRoute component={Profile} />
       </Route>
 
       <Route path="/search">
