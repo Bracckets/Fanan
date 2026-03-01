@@ -108,12 +108,6 @@ export function Profile() {
   const user = userId ? viewedUser : currentUser;
   const isOwnProfile = !userId || userId === currentUser?.id;
 
-  useEffect(() => {
-    if (!userId && !currentUser) {
-      requireAuth();
-    }
-  }, [userId, currentUser, requireAuth]);
-
   useSEO({
     title: user?.firstName ? `${user.firstName}'s Profile` : "Artist Profile",
     description: user?.bio
@@ -134,7 +128,7 @@ export function Profile() {
   >(null);
 
   const form = useForm({
-    defaultValues: {
+    values: {
       firstName: currentUser?.firstName || "",
       lastName: currentUser?.lastName || "",
       bio: currentUser?.bio || "",
@@ -145,6 +139,21 @@ export function Profile() {
       paymentInfo: currentUser?.paymentInfo || "",
     },
   });
+
+  useEffect(() => {
+    if (currentUser) {
+      form.reset({
+        firstName: currentUser.firstName || "",
+        lastName: currentUser.lastName || "",
+        bio: currentUser.bio || "",
+        isArtist: currentUser.isArtist || false,
+        minCommissionPrice: currentUser.minCommissionPrice || 0,
+        profileImageUrl: currentUser.profileImageUrl || "",
+        headerImageUrl: currentUser.headerImageUrl || "",
+        paymentInfo: currentUser.paymentInfo || "",
+      });
+    }
+  }, [currentUser, form]);
 
   if (isLoadingUser)
     return (
