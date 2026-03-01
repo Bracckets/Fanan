@@ -32,6 +32,14 @@ const translations = {
     exploreSubtitle: "Discover the latest artworks from the community.",
     noArtworksYet: "No artworks yet",
     beFirstToShare: "Be the first to share your creativity!",
+    forYou: "For You",
+    trending: "Trending",
+    newCreators: "New Creators",
+    recommended: "Recommended",
+    noPostsFollowing: "No posts from people you follow",
+    followArtistsToSee: "Follow artists on their profiles to see their work here.",
+    loading: "Loading...",
+    loadMore: "Load more",
 
     // Search
     findArtists: "Find Artists",
@@ -279,6 +287,14 @@ const translations = {
     // Footer
     reachUs: "Reach Us",
     allRightsReserved: "All rights reserved.",
+    forYou: "For You",
+    trending: "Trending",
+    newCreators: "New Creators",
+    recommended: "Recommended",
+    noPostsFollowing: "No posts from people you follow",
+    followArtistsToSee: "Follow artists on their profiles to see their work here.",
+    loading: "Loading...",
+    loadMore: "Load more",
   },
   ar: {
     // Nav
@@ -301,6 +317,14 @@ const translations = {
     exploreSubtitle: "اكتشف أحدث الأعمال الفنية من المجتمع.",
     noArtworksYet: "لا توجد أعمال فنية بعد",
     beFirstToShare: "كن أول من يشارك إبداعه!",
+    forYou: "لك",
+    trending: "شائع",
+    newCreators: "مبدعون جدد",
+    recommended: "مقترح",
+    noPostsFollowing: "لا توجد منشورات من أشخاص تتابعهم",
+    followArtistsToSee: "تابع الفنانين في ملفاتهم الشخصية لرؤية أعمالهم هنا.",
+    loading: "جاري التحميل...",
+    loadMore: "تحميل المزيد",
 
     // Search
     findArtists: "البحث عن فنانين",
@@ -579,6 +603,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } else {
       document.body.style.fontFamily = "";
     }
+    // Update SEO or other side effects if needed when language changes
   }, [lang, isRtl]);
 
   const t = (key: TranslationKey): string => {

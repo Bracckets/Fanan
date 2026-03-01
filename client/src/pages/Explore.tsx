@@ -19,13 +19,18 @@ const SECTION_META: Record<string, { label: string; icon: typeof Flame; classNam
 };
 
 function SectionLabel({ section }: { section: string }) {
+  const { t } = useLanguage();
   const meta = SECTION_META[section];
   if (!meta) return null;
   const Icon = meta.icon;
+  const label = section === "trending" ? t("trending") : 
+                section === "discovery" ? t("newCreators") : 
+                section === "recommended" ? t("recommended") : 
+                section === "following" ? t("following") : meta.label;
   return (
     <div className={cn("flex items-center gap-2 mb-3 mt-1", meta.className)}>
       <Icon className="w-3.5 h-3.5 shrink-0" />
-      <span className="text-[11px] font-bold uppercase tracking-widest">{meta.label}</span>
+      <span className="text-[11px] font-bold uppercase tracking-widest">{label}</span>
       <div className="flex-1 h-px bg-current opacity-20" />
     </div>
   );
@@ -104,7 +109,7 @@ export function Explore() {
       <div className="flex gap-1 bg-muted/40 p-1 rounded-2xl w-fit">
         {(["for_you", "following"] as FeedTab[]).map((tab) => {
           const Icon = tab === "for_you" ? Sparkles : Users;
-          const label = tab === "for_you" ? "For You" : "Following";
+          const label = tab === "for_you" ? t("forYou") : t("following");
           return (
             <button
               key={tab}
@@ -171,8 +176,8 @@ export function Explore() {
                 data-testid="button-load-more"
               >
                 {isFetching && page > 1
-                  ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading...</>
-                  : "Load more"
+                  ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> {t("loading")}</>
+                  : t("loadMore")
                 }
               </Button>
             </div>
@@ -189,8 +194,8 @@ function EmptyState({ tab }: { tab: FeedTab }) {
     return (
       <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
         <Users className="w-12 h-12 mx-auto mb-4 opacity-20" />
-        <h3 className="text-xl font-semibold mb-2">No posts from people you follow</h3>
-        <p className="text-muted-foreground text-sm">Follow artists on their profiles to see their work here.</p>
+        <h3 className="text-xl font-semibold mb-2">{t("noPostsFollowing")}</h3>
+        <p className="text-muted-foreground text-sm">{t("followArtistsToSee")}</p>
       </div>
     );
   }
