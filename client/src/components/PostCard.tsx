@@ -112,6 +112,7 @@ function Lightbox({
 }) {
   const [current, setCurrent] = useState(initialIndex);
   const [fading, setFading] = useState(false);
+  const { isRtl } = useLanguage();
 
   const navigate = useCallback(
     (dir: -1 | 1) => {
@@ -124,22 +125,25 @@ function Lightbox({
     [images.length]
   );
 
+  // In RTL, physical left/right arrows are visually flipped
+  const rtl = (dir: -1 | 1): -1 | 1 => (isRtl ? (-dir as -1 | 1) : dir);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") navigate(-1);
-      if (e.key === "ArrowRight") navigate(1);
+      if (e.key === "ArrowLeft") navigate(rtl(-1));
+      if (e.key === "ArrowRight") navigate(rtl(1));
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onClose, navigate]);
+  }, [onClose, navigate, isRtl]);
 
-  // Touch swipe
+  // Touch swipe — in RTL, swipe direction is also flipped
   let touchStartX = 0;
   const handleTouchStart = (e: React.TouchEvent) => { touchStartX = e.touches[0].clientX; };
   const handleTouchEnd = (e: React.TouchEvent) => {
     const delta = touchStartX - e.changedTouches[0].clientX;
-    if (Math.abs(delta) > 50) navigate(delta > 0 ? 1 : -1);
+    if (Math.abs(delta) > 50) navigate(rtl(delta > 0 ? 1 : -1));
   };
 
   return (
@@ -168,22 +172,22 @@ function Lightbox({
         <X className="w-5 h-5" />
       </button>
 
-      {/* Prev */}
+      {/* Prev (visually left — goes to previous in LTR, next in RTL) */}
       {images.length > 1 && (
         <button
           className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 z-10 transition-colors"
-          onClick={(e) => { e.stopPropagation(); navigate(-1); }}
+          onClick={(e) => { e.stopPropagation(); navigate(rtl(-1)); }}
           data-testid="button-lightbox-prev"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
       )}
 
-      {/* Next */}
+      {/* Next (visually right — goes to next in LTR, previous in RTL) */}
       {images.length > 1 && (
         <button
           className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 z-10 transition-colors"
-          onClick={(e) => { e.stopPropagation(); navigate(1); }}
+          onClick={(e) => { e.stopPropagation(); navigate(rtl(1)); }}
           data-testid="button-lightbox-next"
         >
           <ChevronRight className="w-6 h-6" />
