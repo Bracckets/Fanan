@@ -91,14 +91,18 @@ export function Commissions() {
           <h1 className="text-3xl font-display font-bold">{t('commissions')}</h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-sm text-muted-foreground">{t('commissionsSubtitle')}</p>
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-primary/80 bg-primary/5 px-2.5 py-1 rounded-full border border-primary/10">
-              <FileText className="w-3 h-3" />
-              <span>{t('readTerms')}</span>
-              <Link href="/terms" className="flex items-center gap-0.5 hover:text-primary underline underline-offset-2 transition-colors">
+            <Link href="/terms">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-7 rounded-xl px-2.5 text-[10px] font-semibold gap-1.5 border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
+                data-testid="button-view-terms"
+              >
+                <FileText className="w-3 h-3" />
                 {t('termsAndPrivacy')}
-                <ExternalLink className="w-2.5 h-2.5" />
-              </Link>
-            </div>
+                <ChevronRight className="w-3 h-3 opacity-50" />
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
