@@ -158,7 +158,10 @@ function Lightbox({
     >
       {/* Counter */}
       {images.length > 1 && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full z-10 select-none">
+        <div
+          className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full z-10 select-none"
+          onClick={(e) => e.stopPropagation()}
+        >
           {current + 1} / {images.length}
         </div>
       )}
@@ -166,7 +169,7 @@ function Lightbox({
       {/* Close */}
       <button
         className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 z-10 transition-colors"
-        onClick={onClose}
+        onClick={(e) => { e.stopPropagation(); onClose(); }}
         data-testid="button-lightbox-close"
       >
         <X className="w-5 h-5" />
@@ -194,7 +197,7 @@ function Lightbox({
         </button>
       )}
 
-      {/* Image */}
+      {/* Image — stopPropagation prevents clicks on the image from closing the overlay */}
       <img
         src={images[current]}
         alt={`Image ${current + 1}`}
