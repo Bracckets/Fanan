@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
+import { Link } from "wouter";
 import {
   Check, X, Clock, Loader2, Briefcase,
   Send, Paperclip, MessageSquare, CreditCard,
   Upload, ShieldCheck, RotateCcw, ImageIcon,
   CheckCircle2, Circle, ChevronRight, Lock, FileText,
-  Copy, Download
+  Copy, Download, ExternalLink
 } from "lucide-react";
 import {
   useCommissions,
@@ -86,9 +87,19 @@ export function Commissions() {
   return (
     <div className="animate-in fade-in duration-500 max-w-6xl mx-auto flex flex-col h-[calc(100vh-12rem)] md:h-[calc(100vh-10rem)]">
       <div className="flex justify-between items-center mb-6 shrink-0">
-        <div>
+        <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-display font-bold">{t('commissions')}</h1>
-          <p className="text-sm text-muted-foreground">{t('commissionsSubtitle')}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-sm text-muted-foreground">{t('commissionsSubtitle')}</p>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-primary/80 bg-primary/5 px-2.5 py-1 rounded-full border border-primary/10">
+              <FileText className="w-3 h-3" />
+              <span>{t('readTerms')}</span>
+              <Link href="/terms" className="flex items-center gap-0.5 hover:text-primary underline underline-offset-2 transition-colors">
+                {t('termsAndPrivacy')}
+                <ExternalLink className="w-2.5 h-2.5" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 

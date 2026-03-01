@@ -85,6 +85,7 @@ const translations = {
 
     // Commissions list
     commissionsSubtitle: "Manage your requests and chat.",
+    readTerms: "Make sure to read our Privacy Policy and Terms of Service.",
     received: "Received",
     sent: "Sent",
     noCommissionsFound: "No commissions found",
@@ -353,6 +354,7 @@ const translations = {
 
     // Commissions list
     commissionsSubtitle: "إدارة طلباتك والمحادثات.",
+    readTerms: "يرجى التأكد من قراءة سياسة الخصوصية وشروط الخدمة الخاصة بنا.",
     received: "المستلمة",
     sent: "المرسلة",
     noCommissionsFound: "لا توجد طلبات",
