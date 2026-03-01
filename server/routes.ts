@@ -195,6 +195,9 @@ export async function registerRoutes(
   app.post(api.commissions.create.path, isAuthenticated, async (req: any, res) => {
     try {
       const input = api.commissions.create.input.parse(req.body);
+      if (req.user.claims.sub === input.artistId) {
+        return res.status(400).json({ message: "You cannot commission yourself." });
+      }
       const artist = await storage.getUser(input.artistId);
       if (artist && artist.minCommissionPrice && input.budget < artist.minCommissionPrice) {
         return res.status(400).json({ message: `Minimum budget for this artist is $${artist.minCommissionPrice}` });

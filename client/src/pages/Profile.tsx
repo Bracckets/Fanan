@@ -589,7 +589,7 @@ export function Profile() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {artists
-              .filter((a) => a.id !== user.id)
+              .filter((a) => a.id !== user.id && a.id !== currentUser?.id)
               .slice(0, 3)
               .map((artist) => (
                 <div

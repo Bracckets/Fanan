@@ -5,6 +5,7 @@ import { useArtists } from "@/hooks/use-users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RequestCommissionDialog } from "@/components/RequestCommissionDialog";
 import { useLanguage } from "@/lib/i18n";
+import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -12,8 +13,10 @@ export function Search() {
   const [query, setQuery] = useState("");
   const { data: artists, isLoading } = useArtists();
   const { t } = useLanguage();
+  const { user: currentUser } = useAuth();
 
   const filteredArtists = artists?.filter(a => 
+    a.id !== currentUser?.id &&
     (a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
      a.lastName?.toLowerCase().includes(query.toLowerCase()) ||
      a.email?.toLowerCase().includes(query.toLowerCase())) &&
