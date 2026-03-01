@@ -521,13 +521,16 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                   {STAGES.map((stage, i) => {
                     const isCompleted = currentStageIndex > i || isReleased;
                     const isCurrent = currentStageIndex === i;
-                    const canAdvance = isArtist && isInEscrow && !hasDelivery && (i === currentStageIndex + 1 || (currentStageIndex === -1 && i === 0));
+                    const isNext = i === currentStageIndex + 1 || (currentStageIndex === -1 && i === 0);
+                    const canAdvance = isArtist && isInEscrow && !hasDelivery && (
+                      isNext || (isCurrent && currentStageIndex < STAGES.length - 1)
+                    );
                     return (
                       <button
                         key={stage}
                         type="button"
                         disabled={!canAdvance}
-                        onClick={() => canAdvance && handleStage(stage)}
+                        onClick={() => canAdvance && handleStage(isCurrent ? STAGES[i + 1] : stage)}
                         className={cn(
                           "w-full flex items-center gap-2.5 text-xs py-1.5 px-2 rounded-xl transition-all duration-150 text-left",
                           isCurrent && "bg-primary/10 text-primary font-semibold",
