@@ -20,10 +20,8 @@ import { useAuth } from "@/hooks/use-auth";
 
 function ImageGrid({
   images,
-  onImageClick,
 }: {
   images: string[];
-  onImageClick: (idx: number) => void;
 }) {
   const count = images.length;
 
@@ -37,7 +35,6 @@ function ImageGrid({
           alt="Artwork"
           className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700 ease-out cursor-pointer"
           loading="lazy"
-          onClick={(e) => { e.stopPropagation(); onImageClick(0); }}
         />
       </div>
     );
@@ -51,9 +48,8 @@ function ImageGrid({
             <img
               src={src}
               alt={`Artwork ${i + 1}`}
-              className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
+              className="w-full h-full object-cover cursor-pointer"
               loading="lazy"
-              onClick={(e) => { e.stopPropagation(); onImageClick(i); }}
             />
           </div>
         ))}
@@ -68,9 +64,8 @@ function ImageGrid({
           <img
             src={images[0]}
             alt="Artwork 1"
-            className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
+            className="w-full h-full object-cover cursor-pointer"
             loading="lazy"
-            onClick={(e) => { e.stopPropagation(); onImageClick(0); }}
           />
         </div>
         {images.slice(1).map((src, i) => (
@@ -78,9 +73,8 @@ function ImageGrid({
             <img
               src={src}
               alt={`Artwork ${i + 2}`}
-              className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
+              className="w-full h-full object-cover cursor-pointer"
               loading="lazy"
-              onClick={(e) => { e.stopPropagation(); onImageClick(i + 1); }}
             />
           </div>
         ))}
@@ -96,9 +90,8 @@ function ImageGrid({
           <img
             src={src}
             alt={`Artwork ${i + 1}`}
-            className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
+            className="w-full h-full object-cover cursor-pointer"
             loading="lazy"
-            onClick={(e) => { e.stopPropagation(); onImageClick(i); }}
           />
         </div>
       ))}
@@ -232,7 +225,6 @@ function Lightbox({
 
 export function PostCard({ post }: { post: PostWithUser }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [dialogLightboxIndex, setDialogLightboxIndex] = useState<number | null>(null);
   const [commentText, setCommentText] = useState("");
   const likeMutation = useLikePost();
@@ -294,12 +286,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
       data-testid={`card-post-${post.id}`}
     >
       <div className="relative overflow-hidden rounded-t-3xl">
-        <ImageGrid
-          images={images}
-          onImageClick={(idx) => {
-            setLightboxIndex(idx);
-          }}
-        />
+        <ImageGrid images={images} />
         {images.length > 0 && (
           <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
             <p className="text-white font-display font-medium line-clamp-1">{post.content}</p>
@@ -351,17 +338,6 @@ export function PostCard({ post }: { post: PostWithUser }) {
 
   return (
     <>
-      {/* Card-level lightbox (outside dialog) */}
-      {lightboxIndex !== null && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <Lightbox
-            images={images}
-            initialIndex={lightboxIndex}
-            onClose={() => setLightboxIndex(null)}
-          />
-        </div>
-      )}
-
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
         <DialogTrigger asChild>{CardContent}</DialogTrigger>
         <DialogContent
