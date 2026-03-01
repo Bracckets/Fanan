@@ -13,7 +13,7 @@ interface ImageCropModalProps {
   onCrop: (croppedDataUrl: string) => void;
 }
 
-const OUTPUT_W = 900;
+const OUTPUT_W = 600;
 
 export function ImageCropModal({ open, onClose, src, aspect, circular, onCrop }: ImageCropModalProps) {
   const { t } = useLanguage();
