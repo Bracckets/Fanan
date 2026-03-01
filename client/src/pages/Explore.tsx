@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { api } from "@shared/routes";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSEO } from "@/hooks/use-seo";
 
 type FeedTab = "for_you" | "following";
 
@@ -43,6 +44,10 @@ function groupBySectionInOrder(posts: any[]): { section: string; posts: any[] }[
 
 export function Explore() {
   const { t } = useLanguage();
+  useSEO({
+    title: "Discover Art & Commissions",
+    description: "Browse the latest artworks from talented artists. Discover trending pieces, follow creators, and commission custom artwork on Fanan.",
+  });
   const [activeTab, setActiveTab] = useState<FeedTab>("for_you");
   const [page, setPage] = useState(1);
   const [accumulatedPosts, setAccumulatedPosts] = useState<any[]>([]);

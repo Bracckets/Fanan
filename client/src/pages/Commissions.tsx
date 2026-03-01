@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
+import { useSEO } from "@/hooks/use-seo";
 
 const STAGES = ["sketch", "lineart", "color", "final"] as const;
 type Stage = typeof STAGES[number];
@@ -50,6 +51,10 @@ export function Commissions() {
   const [activeTab, setActiveTab] = useState<"received" | "sent">("received");
   const [selectedCommissionId, setSelectedCommissionId] = useState<number | null>(null);
   const { t } = useLanguage();
+  useSEO({
+    title: "My Commissions",
+    description: "Manage your art commission requests, track progress, and chat with artists or clients on Fanan.",
+  });
 
   if (!user) return null;
 

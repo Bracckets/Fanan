@@ -2,9 +2,14 @@ import { useLanguage } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Shield, Lock, Info, Landmark } from "lucide-react";
+import { useSEO } from "@/hooks/use-seo";
 
 export function Terms() {
   const { t } = useLanguage();
+  useSEO({
+    title: "Terms of Service & Privacy Policy",
+    description: "Read Fanan's Terms of Service and Privacy Policy. Learn how we handle your data, commissions, and platform fees.",
+  });
 
   return (
     <div className="container max-w-4xl mx-auto py-12 px-4 animate-in fade-in slide-in-from-bottom-4 duration-700">

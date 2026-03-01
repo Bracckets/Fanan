@@ -1,9 +1,14 @@
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
+import { useSEO } from "@/hooks/use-seo";
 
 export function AuthPage() {
   const { t } = useLanguage();
+  useSEO({
+    title: "Join Fanan — The Art Commission Platform",
+    description: "Sign up to discover and commission amazing artwork. Connect with talented artists, showcase your portfolio, and manage creative projects on Fanan.",
+  });
 
   const handleLogin = () => {
     window.location.href = '/api/login';

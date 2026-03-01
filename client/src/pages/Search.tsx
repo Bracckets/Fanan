@@ -8,12 +8,17 @@ import { useLanguage } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSEO } from "@/hooks/use-seo";
 
 export function Search() {
   const [query, setQuery] = useState("");
   const { data: artists, isLoading } = useArtists();
   const { t } = useLanguage();
   const { user: currentUser } = useAuth();
+  useSEO({
+    title: "Find Artists",
+    description: "Search for talented artists and commission custom artwork. Browse artist profiles, portfolios, and pricing on Fanan.",
+  });
 
   const filteredArtists = artists?.filter(a => 
     a.id !== currentUser?.id &&

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSEO } from "@/hooks/use-seo";
 import {
   LogOut,
   Settings,
@@ -104,6 +105,16 @@ export function Profile() {
 
   const user = userId ? viewedUser : currentUser;
   const isOwnProfile = !userId || userId === currentUser?.id;
+
+  useSEO({
+    title: user?.firstName ? `${user.firstName}'s Profile` : "Artist Profile",
+    description: user?.bio
+      ? user.bio
+      : user?.isArtist
+        ? `Commission custom artwork from ${user?.firstName || "this artist"} on Fanan.`
+        : `View ${user?.firstName || "this user"}'s art collection on Fanan.`,
+    ogImage: user?.profileImageUrl || undefined,
+  });
 
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
