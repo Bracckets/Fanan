@@ -363,6 +363,13 @@ export function PostCard({ post }: { post: PostWithUser }) {
         <DialogTrigger asChild>{CardContent}</DialogTrigger>
         <DialogContent
           hideClose
+          onPointerDownOutside={() => setIsExpanded(false)}
+          onInteractOutside={(e) => {
+            const target = e.target as HTMLElement;
+            if (target.closest('.radix-dialog-overlay') || target === document.body) {
+              setIsExpanded(false);
+            }
+          }}
           className="max-w-6xl w-[95vw] h-[90vh] md:h-[80vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl"
         >
           <DialogTitle className="sr-only">
