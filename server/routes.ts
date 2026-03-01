@@ -370,14 +370,44 @@ async function seedDatabase() {
       bio: "Digital artist creating vibrant scenes.",
     }).returning();
 
+    // 1 image
     await storage.createPost(artist.id, {
-      content: "This artwork is really important to me because of one, two, and three, I liked to show that X and Y are vibrant and shown in a good light...",
-      imageUrl: "https://images.unsplash.com/photo-1541961017774-22349e4a1262",
+      content: "This artwork is really important to me — I liked to show vibrant colors in a good light.",
+      imageUrl: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80"],
     });
 
+    // 2 images
     await storage.createPost(artist.id, {
-      content: "Another piece exploring nature and contrast. The deep blues really help bring out the foreground elements.",
-      imageUrl: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5",
+      content: "Exploring nature and contrast — a diptych.",
+      imageUrl: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&q=80",
+      imageUrls: [
+        "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&q=80",
+        "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=800&q=80",
+      ],
+    });
+
+    // 3 images
+    await storage.createPost(artist.id, {
+      content: "A series of three — telling one story across panels.",
+      imageUrl: "https://images.unsplash.com/photo-1501472312651-726afe119ff1?w=800&q=80",
+      imageUrls: [
+        "https://images.unsplash.com/photo-1501472312651-726afe119ff1?w=800&q=80",
+        "https://images.unsplash.com/photo-1519074002996-a69e7ac46a42?w=800&q=80",
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80",
+      ],
+    });
+
+    // 4 images
+    await storage.createPost(artist.id, {
+      content: "Four pieces from my latest collection — scroll to see them all.",
+      imageUrl: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=800&q=80",
+      imageUrls: [
+        "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=800&q=80",
+        "https://images.unsplash.com/photo-1504204267155-aaad8e81290d?w=800&q=80",
+        "https://images.unsplash.com/photo-1554080353-a576cf803bda?w=800&q=80",
+        "https://images.unsplash.com/photo-1452457807411-4979b707c5be?w=800&q=80",
+      ],
     });
   }
 }

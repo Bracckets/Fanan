@@ -17,14 +17,17 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 interface CreatePostDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+const MAX_IMAGES = 4;
+
 export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) {
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
@@ -33,9 +36,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   const { t } = useLanguage();
 
   const formSchema = z.object({
-    content: z.string().min(1, t('descriptionRequired')),
+    content: z.string().min(1, t("descriptionRequired")),
   });
-
   type FormValues = z.infer<typeof formSchema>;
 
   const form = useForm<FormValues>({
@@ -46,7 +48,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   useEffect(() => {
     if (!open) {
       form.reset();
-      setImagePreview(null);
+      setImages([]);
     }
   }, [open]);
 
@@ -58,123 +60,165 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       reader.readAsDataURL(file);
     });
 
-  const handleFile = async (file: File) => {
-    if (!file.type.startsWith("image/")) return;
-    const dataUrl = await readFileAsDataUrl(file);
-    setImagePreview(dataUrl);
+  const handleFiles = async (files: FileList | null) => {
+    if (!files) return;
+    const remaining = MAX_IMAGES - images.length;
+    const toProcess = Array.from(files).slice(0, remaining);
+    const results = await Promise.all(
+      toProcess
+        .filter((f) => f.type.startsWith("image/"))
+        .map(readFileAsDataUrl)
+    );
+    setImages((prev) => [...prev, ...results].slice(0, MAX_IMAGES));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    handleFiles(e.target.files);
     e.target.value = "";
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleFile(file);
+    handleFiles(e.dataTransfer.files);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
+  const removeImage = (idx: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
   };
-
-  const handleDragLeave = () => setIsDragging(false);
 
   const onSubmit = async (data: FormValues) => {
     if (!user?.id) return;
-    if (!imagePreview) {
-      toast({ title: t('imageRequired'), variant: "destructive" });
+    if (images.length === 0) {
+      toast({ title: t("imageRequired"), variant: "destructive" });
       return;
     }
-
     createPost.mutate(
-      { content: data.content, imageUrl: imagePreview, userId: user.id },
+      {
+        content: data.content,
+        imageUrl: images[0],
+        imageUrls: images,
+        userId: user.id,
+      },
       {
         onSuccess: () => {
           onOpenChange(false);
-          toast({ title: t('artworkPublished'), description: t('postIsNowLive') });
+          toast({ title: t("artworkPublished"), description: t("postIsNowLive") });
         },
         onError: (err) => {
-          toast({ title: t('failedToPublish'), description: err.message, variant: "destructive" });
+          toast({ title: t("failedToPublish"), description: err.message, variant: "destructive" });
         },
       }
     );
   };
 
+  const canAddMore = images.length < MAX_IMAGES;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] rounded-3xl">
+      <DialogContent className="sm:max-w-[480px] rounded-3xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-display">{t('shareYourWork')}</DialogTitle>
-          <DialogDescription>{t('uploadMasterpiece')}</DialogDescription>
+          <DialogTitle className="text-2xl font-display">{t("shareYourWork")}</DialogTitle>
+          <DialogDescription>{t("uploadMasterpiece")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4">
-          <div className="space-y-2">
-            <Label>{t('uploadImage')}</Label>
+          <div className="space-y-3">
+            <Label>{t("uploadImage")}</Label>
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              multiple
               className="hidden"
               onChange={handleFileChange}
               data-testid="input-image-file"
             />
 
-            {imagePreview ? (
-              <div className="relative rounded-2xl overflow-hidden border border-border">
-                <img
-                  src={imagePreview}
-                  alt="Preview"
-                  className="w-full h-48 object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setImagePreview(null)}
-                  className="absolute top-2 right-2 bg-black/60 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-black/80 transition-colors"
-                  data-testid="button-remove-image"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="absolute bottom-2 right-2 bg-black/60 text-white rounded-xl px-3 py-1 text-xs hover:bg-black/80 transition-colors"
-                  data-testid="button-change-image"
-                >
-                  {t('changeImage')}
-                </button>
+            {images.length > 0 && (
+              <div
+                className={cn(
+                  "grid gap-2 rounded-2xl overflow-hidden",
+                  images.length === 1 && "grid-cols-1",
+                  images.length === 2 && "grid-cols-2",
+                  images.length === 3 && "grid-cols-2",
+                  images.length === 4 && "grid-cols-2"
+                )}
+              >
+                {images.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className={cn(
+                      "relative group",
+                      images.length === 3 && idx === 0 && "row-span-2"
+                    )}
+                  >
+                    <img
+                      src={src}
+                      alt={`Preview ${idx + 1}`}
+                      className={cn(
+                        "w-full object-cover rounded-xl border border-border/50",
+                        images.length === 1 ? "h-48" : "h-28"
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      className="absolute top-1.5 right-1.5 bg-black/70 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-black/90 transition-colors opacity-0 group-hover:opacity-100"
+                      data-testid={`button-remove-image-${idx}`}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
-            ) : (
+            )}
+
+            {canAddMore && (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                className={`w-full h-40 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${
+                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                onDragLeave={() => setIsDragging(false)}
+                className={cn(
+                  "w-full rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer",
+                  images.length > 0 ? "h-16" : "h-40",
                   isDragging
                     ? "border-primary bg-primary/5"
                     : "border-border hover:border-primary/50 hover:bg-muted/30 bg-muted/10"
-                }`}
+                )}
                 data-testid="button-upload-zone"
               >
-                <Upload className="w-8 h-8 text-muted-foreground" />
-                <p className="text-sm font-medium text-foreground">{t('clickToUpload')}</p>
-                <p className="text-xs text-muted-foreground">{t('imageFormats')}</p>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <ImagePlus className="w-5 h-5" />
+                  <span className="text-sm font-medium">
+                    {images.length === 0 ? t("clickToUpload") : t("addMoreImages")}
+                    {images.length > 0 && (
+                      <span className="ml-1 text-xs opacity-60">
+                        ({images.length}/{MAX_IMAGES})
+                      </span>
+                    )}
+                  </span>
+                </div>
+                {images.length === 0 && (
+                  <p className="text-xs text-muted-foreground">{t("imageFormats")}</p>
+                )}
               </button>
+            )}
+
+            {!canAddMore && (
+              <p className="text-xs text-muted-foreground text-center">
+                {MAX_IMAGES} images selected (max)
+              </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="content">{t('descriptionLabel')}</Label>
+            <Label htmlFor="content">{t("descriptionLabel")}</Label>
             <Textarea
               id="content"
-              placeholder={t('tellUsAbout')}
+              placeholder={t("tellUsAbout")}
               className="rounded-xl min-h-[100px] bg-muted/50 border-transparent focus:bg-background resize-none"
               {...form.register("content")}
             />
@@ -190,21 +234,21 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
             data-testid="button-publish-post"
           >
             {createPost.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-            {createPost.isPending ? t('publishing') : t('publish')}
+            {createPost.isPending ? t("publishing") : t("publish")}
           </Button>
 
           <div className="pt-2 border-t border-border/50">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {t('communityGuidelines')}
+              {t("communityGuidelines")}
             </p>
             <ul className="space-y-1.5">
               <li className="text-xs text-muted-foreground flex items-start gap-2">
                 <span className="block w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
-                {t('noAiGenerated')}
+                {t("noAiGenerated")}
               </li>
               <li className="text-xs text-muted-foreground flex items-start gap-2">
                 <span className="block w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
-                {t('noNsfw')}
+                {t("noNsfw")}
               </li>
             </ul>
           </div>

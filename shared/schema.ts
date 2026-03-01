@@ -35,6 +35,7 @@ export const posts = pgTable("posts", {
   userId: varchar("user_id").notNull(),
   content: text("content").notNull(),
   imageUrl: text("image_url").notNull(),
+  imageUrls: text("image_urls").array(),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
   impressionsCount: integer("impressions_count").default(0),

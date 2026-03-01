@@ -287,14 +287,6 @@ const translations = {
     // Footer
     reachUs: "Reach Us",
     allRightsReserved: "All rights reserved.",
-    forYou: "For You",
-    trending: "Trending",
-    newCreators: "New Creators",
-    recommended: "Recommended",
-    noPostsFollowing: "No posts from people you follow",
-    followArtistsToSee: "Follow artists on their profiles to see their work here.",
-    loading: "Loading...",
-    loadMore: "Load more",
   },
   ar: {
     // Nav
