@@ -247,8 +247,15 @@ export function Profile() {
                       : user.email?.split("@")[0]}
                   </h1>
                   {user.isArtist && user.minCommissionPrice ? (
-                    <p className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start" dir="ltr">
-                      {t("startsAt")} <RiyalSymbol className="w-4 h-4" /> {user.minCommissionPrice}
+                    <p 
+                      className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start" 
+                      dir={lang === "ar" ? "rtl" : "ltr"}
+                    >
+                      <span>{t("startsAt")}</span>
+                      <span className="flex items-center gap-1">
+                        <RiyalSymbol className="w-4 h-4" />
+                        <span>{user.minCommissionPrice}</span>
+                      </span>
                     </p>
                   ) : null}
                 </div>
