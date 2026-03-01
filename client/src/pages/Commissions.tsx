@@ -745,13 +745,15 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                           <Button
                             size="sm"
                             variant="outline"
-                            className="w-full rounded-xl text-xs h-9"
+                            className="w-full rounded-xl text-xs h-9 px-2"
                             onClick={handleRevision}
                             disabled={requestRevision.isPending}
                             data-testid="button-request-revision"
                           >
                             {requestRevision.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <RotateCcw className="w-3.5 h-3.5 mr-1.5" />}
-                            {t('requestRevision')} ({revisionsLeft} {t('revisionsLeft')})
+                            <span className="truncate">
+                              {t('requestRevision')} ({revisionsLeft} {t('revisionsLeft')})
+                            </span>
                           </Button>
                         ) : (
                           <p className="text-[10px] text-destructive text-center">{t('noRevisionsLeft')}</p>
