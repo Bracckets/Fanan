@@ -85,7 +85,7 @@ const translations = {
 
     // Commissions list
     commissionsSubtitle: "Manage your requests and chat.",
-    readTerms: "Make sure to read our Privacy Policy and Terms of Service.",
+    readTerms: "Make sure to read our Terms of Service & Privacy policy",
     received: "Received",
     sent: "Sent",
     noCommissionsFound: "No commissions found",

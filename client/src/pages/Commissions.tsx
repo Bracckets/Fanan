@@ -99,7 +99,7 @@ export function Commissions() {
                 data-testid="button-view-terms"
               >
                 <FileText className="w-3 h-3" />
-                {t('termsAndPrivacy')}
+                {t('readTerms')}
                 <ChevronRight className="w-3 h-3 opacity-50" />
               </Button>
             </Link>
