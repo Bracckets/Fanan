@@ -5,7 +5,7 @@ import {
   Send, Paperclip, MessageSquare, CreditCard,
   Upload, ShieldCheck, RotateCcw, ImageIcon,
   CheckCircle2, Circle, ChevronRight, Lock, FileText,
-  Copy
+  Copy, Download
 } from "lucide-react";
 import {
   useCommissions,
@@ -335,6 +335,28 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
     payCommission.mutate(commission.id, {
       onError: (err) => toast({ title: err.message, variant: "destructive" }),
     });
+  };
+
+  const handleDownload = async () => {
+    const url = commission.deliveryUrl;
+    if (!url) return;
+    try {
+      let href = url;
+      if (!url.startsWith('data:')) {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        href = URL.createObjectURL(blob);
+      }
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `commission-${commission.id}-delivery.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (!url.startsWith('data:')) URL.revokeObjectURL(href);
+    } catch {
+      toast({ title: t('downloadFailed'), variant: "destructive" });
+    }
   };
 
   const handleStage = (stage: string) => {
@@ -735,8 +757,22 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                     )}
 
                     {isReleased && (
-                      <div className="text-center text-xs text-green-600 font-semibold py-1">
-                        ✓ {isArtist ? t('paymentReleasedArtist') : t('deliveryApproved')}
+                      <div className="space-y-2">
+                        <div className="text-center text-xs text-green-600 font-semibold py-1">
+                          ✓ {isArtist ? t('paymentReleasedArtist') : t('deliveryApproved')}
+                        </div>
+                        {!isArtist && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full rounded-xl text-xs h-9"
+                            onClick={handleDownload}
+                            data-testid="button-download-delivery"
+                          >
+                            <Download className="w-3.5 h-3.5 mr-1.5" />
+                            {t('downloadDelivery')}
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>
