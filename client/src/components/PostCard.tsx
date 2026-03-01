@@ -37,7 +37,7 @@ function ImageGrid({
           alt="Artwork"
           className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700 ease-out cursor-pointer"
           loading="lazy"
-          onClick={() => onImageClick(0)}
+          onClick={(e) => { e.stopPropagation(); onImageClick(0); }}
         />
       </div>
     );
@@ -53,7 +53,7 @@ function ImageGrid({
               alt={`Artwork ${i + 1}`}
               className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
               loading="lazy"
-              onClick={() => onImageClick(i)}
+              onClick={(e) => { e.stopPropagation(); onImageClick(i); }}
             />
           </div>
         ))}
@@ -70,7 +70,7 @@ function ImageGrid({
             alt="Artwork 1"
             className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
             loading="lazy"
-            onClick={() => onImageClick(0)}
+            onClick={(e) => { e.stopPropagation(); onImageClick(0); }}
           />
         </div>
         {images.slice(1).map((src, i) => (
@@ -80,7 +80,7 @@ function ImageGrid({
               alt={`Artwork ${i + 2}`}
               className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
               loading="lazy"
-              onClick={() => onImageClick(i + 1)}
+              onClick={(e) => { e.stopPropagation(); onImageClick(i + 1); }}
             />
           </div>
         ))}
@@ -98,7 +98,7 @@ function ImageGrid({
             alt={`Artwork ${i + 1}`}
             className="w-full h-full object-cover cursor-pointer hover:brightness-90 transition-all duration-300"
             loading="lazy"
-            onClick={() => onImageClick(i)}
+            onClick={(e) => { e.stopPropagation(); onImageClick(i); }}
           />
         </div>
       ))}
