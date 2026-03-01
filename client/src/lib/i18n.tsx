@@ -24,7 +24,7 @@ const translations = {
     authHeadlineHighlight: "Amazing Art",
     authSubtitle:
       "Join a vibrant community of artists and collectors. Showcase your portfolio, discover new talent, and request custom artworks.",
-    continueWithReplit: "Join Us",
+    continueWithReplit: "Get Started",
     authTerms:
       "By continuing, you agree to our Terms of Service and Privacy Policy.",
 
@@ -302,7 +302,7 @@ const translations = {
     authHeadlineHighlight: "فن رائع",
     authSubtitle:
       "انضم إلى مجتمع نابض بالحياة من الفنانين والهواة. اعرض معرضك، اكتشف مواهب جديدة، واطلب أعمالاً فنية مخصصة.",
-    continueWithReplit: "انضم إلينا",
+    continueWithReplit: "ابدأ الآن",
     authTerms: "بالمتابعة، أنت توافق على شروط الخدمة وسياسة الخصوصية.",
 
     // Explore

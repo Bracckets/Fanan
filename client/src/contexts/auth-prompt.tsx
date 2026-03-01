@@ -54,7 +54,7 @@ export function AuthPromptProvider({ children, isAuthenticated }: { children: Re
                 className="w-full h-12 rounded-2xl font-semibold text-base bg-foreground text-background hover:bg-foreground/90 transition-all"
                 data-testid="button-auth-prompt-login"
               >
-                {lang === 'ar' ? 'انضم إلينا' : 'Join Us'}
+                {lang === 'ar' ? 'ابدأ الآن' : 'Get Started'}
               </Button>
               <Button
                 variant="ghost"
