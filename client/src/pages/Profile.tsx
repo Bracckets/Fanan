@@ -506,7 +506,11 @@ export function Profile() {
                           followStatus?.isFollowing ? "outline" : "default"
                         }
                         className="rounded-xl"
-                        onClick={() => followMutation.mutate()}
+                        onClick={() => {
+                          if (requireAuth()) {
+                            followMutation.mutate();
+                          }
+                        }}
                         disabled={followMutation.isPending}
                         data-testid="button-follow"
                       >
