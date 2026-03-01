@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle, LogIn } from "lucide-react";
+import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle, LogIn, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
@@ -14,9 +14,13 @@ import logoPath from "@assets/Fanan Logo Extended.svg";
 function AppLayoutInner({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const { open, setOpen, openUploadModal } = useUploadModal();
   const { requireAuth } = useAuthPrompt();
+
+  const toggleLanguage = () => {
+    setLang(lang === 'en' ? 'ar' : 'en');
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -99,7 +103,16 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             </div>
           </div>
         ) : (
-          <div className="mt-auto pt-6 border-t border-border/50">
+          <div className="mt-auto pt-6 border-t border-border/50 space-y-4">
+            <Button
+              onClick={toggleLanguage}
+              variant="ghost"
+              className="w-full rounded-2xl h-10 font-medium text-xs uppercase tracking-widest"
+              data-testid="button-sidebar-lang-toggle"
+            >
+              <Globe className="w-4 h-4 mr-2" />
+              {lang === 'en' ? 'العربية' : 'English'}
+            </Button>
             <Button
               onClick={() => { window.location.href = '/api/login'; }}
               variant="outline"
@@ -121,15 +134,26 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
           {!user && (
-            <Button
-              size="sm"
-              onClick={() => { window.location.href = '/api/login'; }}
-              className="rounded-xl h-8 px-3 text-xs font-semibold"
-              data-testid="button-header-login"
-            >
-              <LogIn className="w-3.5 h-3.5 mr-1.5" />
-              {t('continueWithReplit')}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={toggleLanguage}
+                className="rounded-xl h-8 px-2 text-[10px] font-bold"
+                data-testid="button-header-lang-toggle"
+              >
+                {lang === 'en' ? 'AR' : 'EN'}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => { window.location.href = '/api/login'; }}
+                className="rounded-xl h-8 px-3 text-xs font-semibold"
+                data-testid="button-header-login"
+              >
+                <LogIn className="w-3.5 h-3.5 mr-1.5" />
+                {t('continueWithReplit')}
+              </Button>
+            </div>
           )}
         </header>
 
