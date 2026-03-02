@@ -424,14 +424,16 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
       {/* Header */}
       <div className="p-4 border-b border-border/50 bg-muted/5 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3">
-          <Avatar className="w-9 h-9">
-            <AvatarImage src={otherUser?.profileImageUrl || ""} />
-            <AvatarFallback>{otherUser?.firstName?.[0] || 'U'}</AvatarFallback>
-          </Avatar>
-          <div>
-            <h2 className="text-sm font-bold font-display line-clamp-1">{commission.title}</h2>
-            <p className="text-[10px] text-muted-foreground">{t('with')} {otherUser?.firstName || 'User'}</p>
-          </div>
+          <Link href={`/profile?userId=${otherUser?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+            <Avatar className="w-9 h-9">
+              <AvatarImage src={otherUser?.profileImageUrl || ""} />
+              <AvatarFallback>{otherUser?.firstName?.[0] || 'U'}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h2 className="text-sm font-bold font-display line-clamp-1">{commission.title}</h2>
+              <p className="text-[10px] text-muted-foreground">{t('with')} {otherUser?.firstName || 'User'}</p>
+            </div>
+          </Link>
         </div>
         <div className="text-right">
           <p className="text-lg font-bold text-primary flex items-center justify-end gap-1" dir="ltr">
