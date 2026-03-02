@@ -561,37 +561,6 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                               </p>
                             </div>
 
-                            {/* Language selector */}
-                            <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">
-                              <div className="flex items-center gap-2">
-                                <Globe className="w-4 h-4 text-muted-foreground" />
-                                <Label className="font-medium">
-                                  {t("language")}
-                                </Label>
-                              </div>
-                              <div
-                                className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl"
-                                data-testid="language-toggle"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => setLang("en")}
-                                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "en" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                                  data-testid="button-lang-en"
-                                >
-                                  EN
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setLang("ar")}
-                                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${lang === "ar" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                                  data-testid="button-lang-ar"
-                                >
-                                  ع
-                                </button>
-                              </div>
-                            </div>
-
                             <Button
                               type="submit"
                               className="w-full rounded-xl h-12 mt-4"

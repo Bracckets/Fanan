@@ -52,8 +52,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background pb-20 md:pb-0 md:pr-64">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col fixed inset-y-0 right-0 w-64 bg-card border-l border-border/50 px-6 py-8 z-50">
-        <Link href="/" className="mb-12 group block" onClick={scrollToTop}>
-          <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto group-hover:scale-105 transition-transform" />
+        <Link href="/" className={cn("mb-12 group block", lang === "ar" ? "text-right" : "text-left")} onClick={scrollToTop}>
+          <img src={logoPath} alt="Fanan Logo" className={cn("h-8 w-auto group-hover:scale-105 transition-transform", lang === "ar" ? "mr-0 ml-auto" : "ml-0 mr-auto")} />
         </Link>
 
         <nav className="flex-1 space-y-2">
@@ -66,11 +66,12 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                   "flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium",
                   isActive
                     ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  lang === "ar" ? "flex-row-reverse" : "flex-row"
                 )}
               >
                 <item.icon className={cn("w-5 h-5", isActive ? "stroke-primary/20" : "")} />
-                {item.label}
+                <span>{item.label}</span>
               </Link>
             );
           })}
@@ -81,16 +82,34 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             data-testid="button-sidebar-post"
             className={cn(
               "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2",
-              "text-primary hover:bg-primary/10 active:scale-95"
+              "text-primary hover:bg-primary/10 active:scale-95",
+              lang === "ar" ? "flex-row-reverse" : "flex-row"
             )}
           >
             <ImagePlus className="w-5 h-5" />
-            + {t('postArtwork')}
+            <span>+ {t('postArtwork')}</span>
           </button>
+
+          {/* Sidebar Language Toggle (Always Visible) */}
+          <Button
+            onClick={toggleLanguage}
+            variant="ghost"
+            className={cn(
+              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2 text-muted-foreground hover:bg-muted hover:text-foreground",
+              lang === "ar" ? "flex-row-reverse" : "flex-row"
+            )}
+            data-testid="button-sidebar-lang-toggle"
+          >
+            <Globe className="w-5 h-5" />
+            <span>{lang === 'en' ? 'العربية' : 'English'}</span>
+          </Button>
         </nav>
 
         {user ? (
-          <div className="mt-auto pt-6 border-t border-border/50 flex items-center gap-3">
+          <div className={cn(
+            "mt-auto pt-6 border-t border-border/50 flex items-center gap-3",
+            lang === "ar" ? "flex-row-reverse" : "flex-row"
+          )}>
             <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
               {user.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -98,24 +117,15 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <UserIcon className="w-5 h-5 text-muted-foreground" />
               )}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className={cn("flex-1 min-w-0", lang === "ar" ? "text-right" : "text-left")}>
               <p className="text-sm font-semibold truncate">{user.firstName || (user as any).username || user.email?.split('@')[0]}</p>
               {(user as any).username && (
-                <p className="text-xs text-muted-foreground truncate">@{(user as any).username}</p>
+                <p className="text-xs text-muted-foreground truncate" dir="ltr">@{(user as any).username}</p>
               )}
             </div>
           </div>
         ) : (
           <div className="mt-auto pt-6 border-t border-border/50 space-y-4">
-            <Button
-              onClick={toggleLanguage}
-              variant="ghost"
-              className="w-full rounded-2xl h-10 font-medium text-xs uppercase tracking-widest"
-              data-testid="button-sidebar-lang-toggle"
-            >
-              <Globe className="w-4 h-4 mr-2" />
-              {lang === 'en' ? 'العربية' : 'English'}
-            </Button>
             <Button
               onClick={() => { window.location.href = '/api/login'; }}
               variant="outline"
@@ -131,22 +141,21 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto w-full min-h-screen">
-        {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between p-4 bg-background/80 backdrop-blur-md sticky top-0 z-40 border-b border-border/50">
           <Link href="/" className="block" onClick={scrollToTop}>
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
-          {!user && (
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={toggleLanguage}
-                className="rounded-xl h-8 px-2 text-[10px] font-bold"
-                data-testid="button-header-lang-toggle"
-              >
-                {lang === 'en' ? 'AR' : 'EN'}
-              </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={toggleLanguage}
+              className="rounded-xl h-8 px-2 text-[10px] font-bold"
+              data-testid="button-header-lang-toggle"
+            >
+              {lang === 'en' ? 'AR' : 'EN'}
+            </Button>
+            {!user && (
               <Button
                 size="sm"
                 onClick={() => { window.location.href = '/api/login'; }}
@@ -156,8 +165,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <LogIn className="w-3.5 h-3.5 mr-1.5" />
                 {t('continueWithReplit')}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8">
@@ -261,6 +270,17 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          {/* Mobile Language Toggle */}
+          <button
+            onClick={toggleLanguage}
+            className="flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all text-muted-foreground hover:text-foreground"
+            data-testid="button-mobile-lang-toggle"
+          >
+            <div className="p-1.5 rounded-xl transition-all duration-300 transparent">
+              <Globe className="w-5 h-5" />
+            </div>
+            <span className="font-medium mt-1 text-[9px]">{lang === 'en' ? 'AR' : 'EN'}</span>
+          </button>
         </div>
       </nav>
 
