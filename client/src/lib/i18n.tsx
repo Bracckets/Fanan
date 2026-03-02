@@ -151,7 +151,7 @@ const translations = {
       "Fill in the details and the artist will review your request.",
     projectTitle: "Project Title",
     projectTitlePlaceholder: "e.g. Fantasy Character Portrait",
-    budget: "Budget ($)",
+    budget: "Budget",
     moodboardImages: "Moodboard Images",
     details: "Additional Notes",
     describeStyle: "Describe the style, colors, reference material...",
@@ -162,7 +162,7 @@ const translations = {
     failedToSend: "Failed to send",
     titleRequired: "Title is required",
     provideMoreDetails: "Please provide more details (min 10 chars)",
-    budgetMinimum: "Budget must be at least $5",
+    budgetMinimum: "Budget must be at least 5 SAR",
 
     // Commission form — new fields
     commissionType: "Art Type",
@@ -427,7 +427,7 @@ const translations = {
     describeWhatYouLike: "أدخل التفاصيل وسيراجع الفنان طلبك.",
     projectTitle: "عنوان المشروع",
     projectTitlePlaceholder: "مثال: بورتريه شخصية خيالية",
-    budget: "الميزانية ($)",
+    budget: "الميزانية",
     moodboardImages: "صور لوحة الإلهام",
     details: "ملاحظات إضافية",
     describeStyle: "صف الأسلوب والألوان والمواد المرجعية...",
@@ -438,7 +438,7 @@ const translations = {
     failedToSend: "فشل الإرسال",
     titleRequired: "العنوان مطلوب",
     provideMoreDetails: "يرجى تقديم مزيد من التفاصيل (10 أحرف على الأقل)",
-    budgetMinimum: "يجب أن تكون الميزانية على الأقل $5",
+    budgetMinimum: "يجب أن تكون الميزانية على الأقل ٥ ريال",
 
     // Commission form — new fields
     commissionType: "نوع العمل",

@@ -28,6 +28,7 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
 import { useAuthPrompt } from "@/contexts/auth-prompt";
+import riyalSymbol from "@assets/Saudi_Riyal_Symbol-2.svg";
 
 export function RequestCommissionDialog({ artist }: { artist: User }) {
   const [open, setOpen] = useState(false);
@@ -216,7 +217,10 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           {/* Budget + Deadline */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="budget">{t('budget')}</Label>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="budget">{t("budget")}</Label>
+                <img src={riyalSymbol} alt="SAR" className="w-3.5 h-3.5 opacity-70" />
+              </div>
               <Input
                 id="budget"
                 type="number"
@@ -224,7 +228,9 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
                 {...form.register("budget")}
               />
               {form.formState.errors.budget && (
-                <p className="text-xs text-destructive">{form.formState.errors.budget.message}</p>
+                <p className="text-xs text-destructive">
+                  {form.formState.errors.budget.message}
+                </p>
               )}
             </div>
 
