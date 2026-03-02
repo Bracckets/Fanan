@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSEO } from "@/hooks/use-seo";
 import {
   LogOut,
@@ -10,6 +10,7 @@ import {
   UserCheck,
   Globe,
   Camera,
+  AtSign,
 } from "lucide-react";
 import { FollowListModal } from "@/components/FollowListModal";
 import { PhoneVerificationDialog } from "@/components/PhoneVerificationDialog";
@@ -35,33 +36,34 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSearch } from "wouter/use-browser-location";
 import { useLanguage } from "@/lib/i18n";
 import { RiyalSymbol } from "@/components/RiyalSymbol";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthPrompt } from "@/contexts/auth-prompt";
 
-export function Profile() {
+export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
   const { user: currentUser, logout } = useAuth();
   const { requireAuth } = useAuthPrompt();
-  const search = useSearch();
-  const params = new URLSearchParams(search);
-  const userId = params.get("userId");
   const queryClient = useQueryClient();
   const { t, lang, setLang } = useLanguage();
 
   const { data: allPosts } = usePosts();
   const { data: artists } = useArtists();
+
   const { data: viewedUser, isLoading: isLoadingUser } = useQuery({
-    queryKey: ["/api/users", userId],
+    queryKey: ["/api/users/by-username", usernameParam],
     queryFn: async () => {
-      if (!userId) return null;
-      const res = await fetch(`/api/users/${userId}`);
+      if (!usernameParam) return null;
+      const res = await fetch(`/api/users/by-username/${usernameParam}`);
       if (!res.ok) throw new Error("User not found");
       return res.json();
     },
-    enabled: !!userId,
+    enabled: !!usernameParam,
   });
+
+  const user = usernameParam ? viewedUser : currentUser;
+  const userId = user?.id;
+  const isOwnProfile = !usernameParam || (!!currentUser && user?.id === currentUser.id);
 
   const { data: followStatus } = useQuery({
     queryKey: ["/api/users", userId, "follow-status"],
@@ -73,7 +75,7 @@ export function Profile() {
         return { isFollowing: false, followersCount: 0, followingCount: 0 };
       return res.json();
     },
-    enabled: !!userId && userId !== currentUser?.id,
+    enabled: !!userId && !isOwnProfile,
   });
 
   const myFollowStatus = useQuery({
@@ -86,7 +88,7 @@ export function Profile() {
         return { isFollowing: false, followersCount: 0, followingCount: 0 };
       return res.json();
     },
-    enabled: !userId && !!currentUser?.id,
+    enabled: isOwnProfile && !!currentUser?.id,
   });
 
   const followMutation = useMutation({
@@ -104,9 +106,6 @@ export function Profile() {
       });
     },
   });
-
-  const user = userId ? viewedUser : currentUser;
-  const isOwnProfile = !userId || userId === currentUser?.id;
 
   useSEO({
     title: user?.firstName ? `${user.firstName}'s Profile` : "Artist Profile",
@@ -126,6 +125,58 @@ export function Profile() {
   const [followListMode, setFollowListMode] = useState<
     "followers" | "following" | null
   >(null);
+
+  const [handleInput, setHandleInput] = useState(currentUser?.username || "");
+  const [handleStatus, setHandleStatus] = useState<
+    "idle" | "checking" | "available" | "taken" | "invalid" | "reserved" | "unchanged"
+  >("idle");
+  const handleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (editOpen) {
+      setHandleInput(currentUser?.username || "");
+      setHandleStatus("idle");
+    }
+  }, [editOpen, currentUser?.username]);
+
+  const checkHandle = (value: string) => {
+    const v = value.toLowerCase().trim();
+    if (v === currentUser?.username) { setHandleStatus("unchanged"); return; }
+    if (!v) { setHandleStatus("idle"); return; }
+    setHandleStatus("checking");
+    if (handleDebounceRef.current) clearTimeout(handleDebounceRef.current);
+    handleDebounceRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/users/check-username?handle=${encodeURIComponent(v)}`);
+        const data = await res.json();
+        if (data.available) {
+          setHandleStatus("available");
+        } else if (data.reason === "invalid_format") {
+          setHandleStatus("invalid");
+        } else if (data.reason === "reserved") {
+          setHandleStatus("reserved");
+        } else {
+          setHandleStatus("taken");
+        }
+      } catch {
+        setHandleStatus("idle");
+      }
+    }, 400);
+  };
+
+  const saveHandle = () => {
+    const v = handleInput.toLowerCase().trim();
+    updateProfile.mutate({ username: v } as any, {
+      onSuccess: () => {
+        setHandleStatus("unchanged");
+        toast({ title: t("profileUpdated") });
+        queryClient.invalidateQueries({ queryKey: ["/api/users/me"] });
+      },
+      onError: (err: any) => {
+        toast({ title: err?.message || "Failed to update handle", variant: "destructive" });
+      },
+    });
+  };
 
   const form = useForm({
     values: {
@@ -271,8 +322,8 @@ export function Profile() {
                 <div className="flex-1">
                   <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2 justify-center sm:justify-start">
                     {user.firstName
-                      ? `${user.firstName} ${user.lastName || ""}`
-                      : user.email?.split("@")[0]}
+                      ? `${user.firstName} ${user.lastName || ""}`.trim()
+                      : user.username ? `@${user.username}` : user.email?.split("@")[0]}
                     {user.isArtist && user.phoneVerified && (
                       <span className="flex items-center shrink-0">
                         <svg
@@ -292,6 +343,12 @@ export function Profile() {
                       </span>
                     )}
                   </h1>
+                  {user.username && user.firstName && (
+                    <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1 justify-center sm:justify-start">
+                      <AtSign className="w-3.5 h-3.5" />
+                      {user.username}
+                    </p>
+                  )}
                   {user.isArtist && user.minCommissionPrice ? (
                     <p 
                       className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start" 
@@ -451,6 +508,55 @@ export function Profile() {
                                 </div>
                               </>
                             )}
+
+                            {/* Handle field */}
+                            <div className="space-y-2">
+                              <Label className="flex items-center gap-1">
+                                <AtSign className="w-3.5 h-3.5 text-muted-foreground" />
+                                Handle
+                              </Label>
+                              <div className="flex gap-2">
+                                <div className="relative flex-1">
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm select-none">@</span>
+                                  <Input
+                                    value={handleInput}
+                                    onChange={(e) => {
+                                      const v = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+                                      setHandleInput(v);
+                                      checkHandle(v);
+                                    }}
+                                    className="rounded-xl pl-7"
+                                    maxLength={20}
+                                    placeholder="yourhandle"
+                                    data-testid="input-handle"
+                                  />
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="rounded-xl shrink-0"
+                                  disabled={handleStatus !== "available" || updateProfile.isPending}
+                                  onClick={saveHandle}
+                                  data-testid="button-save-handle"
+                                >
+                                  {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
+                                </Button>
+                              </div>
+                              <p className={`text-xs ${
+                                handleStatus === "available" ? "text-green-600 dark:text-green-400" :
+                                handleStatus === "taken" || handleStatus === "reserved" ? "text-red-500" :
+                                handleStatus === "invalid" ? "text-orange-500" :
+                                "text-muted-foreground"
+                              }`}>
+                                {handleStatus === "checking" && "Checking…"}
+                                {handleStatus === "available" && "✓ Available"}
+                                {handleStatus === "taken" && "✗ Already taken"}
+                                {handleStatus === "reserved" && "✗ That handle is reserved"}
+                                {handleStatus === "invalid" && "✗ 3–20 characters, letters, numbers and _ only"}
+                                {handleStatus === "unchanged" && `Current handle: @${currentUser?.username}`}
+                                {handleStatus === "idle" && currentUser?.username && `Current: @${currentUser.username}`}
+                              </p>
+                            </div>
 
                             {/* Language selector */}
                             <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl">

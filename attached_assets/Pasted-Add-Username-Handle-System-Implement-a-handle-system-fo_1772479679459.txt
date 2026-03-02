@@ -1,0 +1,40 @@
+Add Username (Handle) System
+Implement a @handle system for all user accounts. Follow these exact specs:
+Schema
+
+Add username field to user model: unique, lowercase, alphanumeric + underscores only, 3–20 chars, indexed
+Migration must backfill existing users with auto-generated handles (see fallback logic below)
+
+Handle Generation / Fallback Logic
+
+User explicitly sets one → use it
+No handle set → derive from email local part (before @), strip invalid chars, lowercase
+If derived handle is taken → append random 2-digit suffix (e.g. ali23) and retry up to 5x → if still taken, prompt user to choose manually
+Ensure no two users share a handle at DB constraint level
+
+Display Name Bug Fix
+
+Replace all instances of the 'User' fallback with the user's @handle
+Display priority: firstName → @handle → never "User"
+
+UI
+
+Wherever a user avatar + name appears, show @handle beneath it in smaller muted/grey text (match X/Twitter style)
+Handle should be prefixed with @ in all UI display contexts
+On the user's own profile settings page, add an editable handle field with: real-time availability check (debounced 400ms), inline validation errors, and a save button that only activates on a valid, changed value
+
+Profile URL
+
+Change profile route from current pattern → fanan.replit.app/:username
+Ensure middleware distinguishes /:username from other routes (e.g. /settings, /api/*) to avoid conflicts
+Redirect old profile URLs (if any) to new format
+Return proper 404 if username doesn't exist
+
+Edge Cases to Handle
+
+Reserved usernames: block admin, settings, api, login, signup, null, undefined, profile, help, support, fanan and any other app route slugs
+Handle changes: if allowed, create a grace-period redirect from old handle URL (30 days) and log the change
+Case-insensitive uniqueness: store lowercase, display as entered or lowercase consistently
+Email local parts with special chars (e.g. user.name+tag@) → strip to valid chars before using as fallback
+Very short derived handles (<3 chars) → pad with suffix immediately
+Concurrent registration race condition → handle at DB unique constraint level with proper error catch

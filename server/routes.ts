@@ -5,6 +5,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { sendOtp, checkOtp } from "./twilio";
+import { isValidUsernameFormat, isReserved } from "./username";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -21,8 +22,25 @@ export async function registerRoutes(
 
   app.patch(api.users.updateProfile.path, isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const input = api.users.updateProfile.input.parse(req.body);
-      const user = await storage.updateUser(req.user.claims.sub, input);
+
+      if (input.username !== undefined) {
+        const handle = input.username.toLowerCase();
+        if (!isValidUsernameFormat(handle)) {
+          return res.status(400).json({ message: "Handle must be 3–20 chars, letters, numbers and underscores only." });
+        }
+        if (isReserved(handle)) {
+          return res.status(400).json({ message: "That handle is reserved." });
+        }
+        const available = await storage.isUsernameAvailable(handle, userId);
+        if (!available) {
+          return res.status(400).json({ message: "Handle is already taken." });
+        }
+        input.username = handle;
+      }
+
+      const user = await storage.updateUser(userId, input);
       res.json(user);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -35,6 +53,22 @@ export async function registerRoutes(
   app.get(api.users.listArtists.path, async (req, res) => {
     const artists = await storage.getArtists();
     res.json(artists);
+  });
+
+  app.get('/api/users/check-username', async (req: any, res) => {
+    const handle = (req.query.handle as string || "").toLowerCase();
+    if (!handle) return res.status(400).json({ available: false, reason: "No handle provided" });
+    if (!isValidUsernameFormat(handle)) return res.json({ available: false, reason: "invalid_format" });
+    if (isReserved(handle)) return res.json({ available: false, reason: "reserved" });
+    const userId = req.user?.claims?.sub;
+    const available = await storage.isUsernameAvailable(handle, userId);
+    res.json({ available });
+  });
+
+  app.get('/api/users/by-username/:username', async (req, res) => {
+    const user = await storage.getUserByUsername(req.params.username);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
   });
 
   // Follow routes — before /:id

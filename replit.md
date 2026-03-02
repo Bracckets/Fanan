@@ -8,6 +8,7 @@ Fanan is a social platform for artists and art enthusiasts. It lets users:
 - Search for artists
 - Request and manage art commissions (with messaging per commission)
 - Manage their own profile (toggle artist mode, set commission pricing, update bio)
+- Every user has a unique `@handle` (username); profiles accessible at `/{username}` URL
 
 Unauthenticated users see a landing/auth page and are redirected to login via Replit Auth.
 

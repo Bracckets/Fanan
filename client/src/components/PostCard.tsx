@@ -306,8 +306,11 @@ export function PostCard({ post }: { post: PostWithUser }) {
           </Avatar>
           <div>
             <p className="font-medium text-xs leading-none">
-              {post.user?.firstName || post.user?.email?.split("@")[0]}
+              {post.user?.firstName || (post.user?.username ? `@${post.user.username}` : post.user?.email?.split("@")[0])}
             </p>
+            {post.user?.username && post.user?.firstName && (
+              <p className="text-[9px] text-muted-foreground mt-0.5">@{post.user.username}</p>
+            )}
           </div>
         </div>
 
@@ -416,7 +419,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
               <div className="shrink-0 px-5 pt-5 pb-4 border-b border-border/50">
                 <div className="flex items-center justify-between mb-3">
                   <Link
-                    href={`/profile?userId=${post.user?.id}`}
+                    href={post.user?.username ? `/${post.user.username}` : `/profile`}
                     className="flex items-center gap-3 hover:opacity-80 transition-opacity"
                     onClick={() => setIsExpanded(false)}
                   >
@@ -426,11 +429,13 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     </Avatar>
                     <div>
                       <h3 className="font-bold text-sm leading-none">
-                        {post.user?.firstName || t("artist")}
+                        {post.user?.firstName || (post.user?.username ? `@${post.user.username}` : t("artist"))}
                       </h3>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">
-                        {t("professionalArtist")}
-                      </p>
+                      {post.user?.username && (
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          @{post.user.username}
+                        </p>
+                      )}
                     </div>
                   </Link>
                   <Button

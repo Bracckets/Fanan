@@ -62,7 +62,7 @@ export function Search() {
         ) : (
           filteredArtists.map(artist => (
             <div key={artist.id} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4 hover:shadow-md transition-shadow">
-              <Link href={`/profile?userId=${artist.id}`} className="flex flex-col sm:flex-row items-center gap-4 flex-1 cursor-pointer group">
+              <Link href={artist.username ? `/${artist.username}` : `/profile`} className="flex flex-col sm:flex-row items-center gap-4 flex-1 cursor-pointer group">
                 <Avatar className="w-16 h-16 transition-transform group-hover:scale-105">
                   <AvatarImage src={artist.profileImageUrl || ""} />
                   <AvatarFallback className="bg-primary/10 text-primary text-xl">
@@ -71,7 +71,12 @@ export function Search() {
                 </Avatar>
                 
                 <div className="text-center sm:text-left">
-                  <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">{artist.firstName || artist.email?.split('@')[0]}</h3>
+                  <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">
+                    {artist.firstName || (artist.username ? `@${artist.username}` : artist.email?.split('@')[0])}
+                  </h3>
+                  {artist.username && artist.firstName && (
+                    <p className="text-xs text-muted-foreground mb-0.5">@{artist.username}</p>
+                  )}
                   <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || t('digitalArtist')}</p>
                 </div>
               </Link>

@@ -14,6 +14,8 @@ import { eq, desc, and, sql, inArray } from "drizzle-orm";
 export interface IStorage {
   // users
   getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  isUsernameAvailable(username: string, excludeUserId?: string): Promise<boolean>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
   updateUserPhone(id: string, phoneNumber: string, verified: boolean): Promise<User>;
   getArtists(): Promise<User[]>;
@@ -56,8 +58,23 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username.toLowerCase()));
+    return user;
+  }
+
+  async isUsernameAvailable(username: string, excludeUserId?: string): Promise<boolean> {
+    const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.username, username.toLowerCase()));
+    if (!existing) return true;
+    if (excludeUserId && existing.id === excludeUserId) return true;
+    return false;
+  }
+
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
     const userUpdates: any = { ...updates, updatedAt: new Date() };
+    if (userUpdates.username) {
+      userUpdates.username = userUpdates.username.toLowerCase();
+    }
     const [updated] = await db.update(users).set(userUpdates).where(eq(users.id, id)).returning();
     return updated;
   }

@@ -34,7 +34,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
     { href: "/", icon: Home, label: t('explore'), public: true },
     { href: "/search", icon: Search, label: t('search'), public: true },
     { href: "/commissions", icon: Briefcase, label: t('commissions'), public: false },
-    { href: "/profile", icon: UserIcon, label: t('profile'), public: false },
+    { href: user?.username ? `/${user.username}` : "/profile", icon: UserIcon, label: t('profile'), public: false },
   ];
 
   const WHATSAPP_NUMBER = import.meta.env.VITE_PLATFORM_PAYMENT_INFO || "";
@@ -91,7 +91,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
 
         {user ? (
           <div className="mt-auto pt-6 border-t border-border/50 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
               {user.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
@@ -99,7 +99,10 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate">{user.firstName || user.email?.split('@')[0]}</p>
+              <p className="text-sm font-semibold truncate">{user.firstName || (user as any).username || user.email?.split('@')[0]}</p>
+              {(user as any).username && (
+                <p className="text-xs text-muted-foreground truncate">@{(user as any).username}</p>
+              )}
             </div>
           </div>
         ) : (

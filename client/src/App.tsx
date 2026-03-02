@@ -16,7 +16,7 @@ import NotFound from "@/pages/not-found";
 import { LanguageProvider } from "@/lib/i18n";
 import { AuthPromptProvider } from "@/contexts/auth-prompt";
 import { OnboardingModal } from "@/components/OnboardingModal";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 function isNewUser(user: any): boolean {
   if (!user) return false;
@@ -63,6 +63,27 @@ function GuestRoute({ component: Component }: { component: React.ComponentType }
   );
 }
 
+function ProfileRedirect() {
+  const { user, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+  if (user?.username) return <Redirect to={`/${user.username}`} />;
+  return <AppLayout><Profile /></AppLayout>;
+}
+
+function UsernameRoute({ params }: { params: { username: string } }) {
+  return (
+    <AppLayout>
+      <Profile usernameParam={params.username} />
+    </AppLayout>
+  );
+}
+
 function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
   const [onboardingDone, setOnboardingDone] = useState(false);
@@ -105,7 +126,7 @@ function Router() {
       </Route>
 
       <Route path="/profile">
-        <GuestRoute component={Profile} />
+        <ProfileRedirect />
       </Route>
 
       <Route path="/search">
@@ -116,12 +137,10 @@ function Router() {
         <GuestRoute component={Terms} />
       </Route>
 
+      <Route path="/:username" component={UsernameRoute} />
+
       <Route>
-        {isAuthenticated ? (
-          <AppLayout><NotFound /></AppLayout>
-        ) : (
-          <AppLayout><NotFound /></AppLayout>
-        )}
+        <AppLayout><NotFound /></AppLayout>
       </Route>
     </Switch>
   );

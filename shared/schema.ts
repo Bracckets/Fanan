@@ -13,22 +13,27 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)]
 );
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: text("profile_image_url"),
-  headerImageUrl: text("header_image_url"),
-  bio: text("bio"),
-  isArtist: boolean("is_artist").default(false),
-  minCommissionPrice: integer("min_commission_price").default(0),
-  paymentInfo: text("payment_info"),
-  phoneNumber: text("phone_number"),
-  phoneVerified: boolean("phone_verified").default(false).notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+export const users = pgTable(
+  "users",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    email: varchar("email").unique(),
+    username: varchar("username", { length: 20 }).unique(),
+    firstName: varchar("first_name"),
+    lastName: varchar("last_name"),
+    profileImageUrl: text("profile_image_url"),
+    headerImageUrl: text("header_image_url"),
+    bio: text("bio"),
+    isArtist: boolean("is_artist").default(false),
+    minCommissionPrice: integer("min_commission_price").default(0),
+    paymentInfo: text("payment_info"),
+    phoneNumber: text("phone_number"),
+    phoneVerified: boolean("phone_verified").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [index("IDX_users_username").on(table.username)]
+);
 
 export const posts = pgTable("posts", {
   id: serial("id").primaryKey(),

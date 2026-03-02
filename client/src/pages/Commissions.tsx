@@ -424,14 +424,19 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
       {/* Header */}
       <div className="p-4 border-b border-border/50 bg-muted/5 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-3">
-          <Link href={`/profile?userId=${otherUser?.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <Link href={otherUser?.username ? `/${otherUser.username}` : `/profile`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <Avatar className="w-9 h-9">
               <AvatarImage src={otherUser?.profileImageUrl || ""} />
-              <AvatarFallback>{otherUser?.firstName?.[0] || 'U'}</AvatarFallback>
+              <AvatarFallback>{otherUser?.firstName?.[0] || (otherUser?.username?.[0]?.toUpperCase()) || 'U'}</AvatarFallback>
             </Avatar>
             <div>
               <h2 className="text-sm font-bold font-display line-clamp-1">{commission.title}</h2>
-              <p className="text-[10px] text-muted-foreground">{t('with')} {otherUser?.firstName || 'User'}</p>
+              <p className="text-[10px] text-muted-foreground">
+                {t('with')} {otherUser?.firstName || (otherUser?.username ? `@${otherUser.username}` : 'User')}
+                {otherUser?.username && otherUser?.firstName && (
+                  <span className="ml-1 opacity-60">@{otherUser.username}</span>
+                )}
+              </p>
             </div>
           </Link>
         </div>
