@@ -108,10 +108,13 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
         </div>
 
         {user ? (
-          <div className={cn(
-            "pt-6 border-t border-border/50 flex items-center gap-3",
-            lang === "ar" ? "flex-row-reverse" : "flex-row"
-          )}>
+          <Link 
+            href={user.username ? `/${user.username}` : "/profile"}
+            className={cn(
+              "pt-6 border-t border-border/50 flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer",
+              lang === "ar" ? "flex-row-reverse" : "flex-row"
+            )}
+          >
             <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
               {user.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -125,7 +128,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <p className="text-xs text-muted-foreground truncate" dir="ltr">@{(user as any).username}</p>
               )}
             </div>
-          </div>
+          </Link>
         ) : (
           <div className="mt-auto pt-6 border-t border-border/50 space-y-4">
             <Button
