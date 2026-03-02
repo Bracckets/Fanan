@@ -521,7 +521,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                   <Input
                                     value={handleInput}
                                     onChange={(e) => {
-                                      const v = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+                                      const v = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
                                       setHandleInput(v);
                                       checkHandle(v);
                                     }}

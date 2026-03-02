@@ -9,7 +9,7 @@ export const RESERVED_USERNAMES = new Set([
   "home", "feed", "discover", "trending", "popular", "new",
 ]);
 
-const USERNAME_REGEX = /^[a-z0-9_]{3,20}$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
 
 export function isValidUsernameFormat(handle: string): boolean {
   return USERNAME_REGEX.test(handle);
