@@ -89,25 +89,27 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             <ImagePlus className="w-5 h-5" />
             <span>+ {t('postArtwork')}</span>
           </button>
+        </nav>
 
-          {/* Sidebar Language Toggle (Always Visible) */}
+        {/* Sidebar Language Toggle (Always Visible) */}
+        <div className="mt-auto px-4 mb-4">
           <Button
             onClick={toggleLanguage}
             variant="ghost"
             className={cn(
-              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium mt-2 text-muted-foreground hover:bg-muted hover:text-foreground",
-              lang === "ar" ? "flex-row-reverse" : "flex-row"
+              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+              lang === "ar" ? "flex-row-reverse text-right" : "flex-row text-left"
             )}
             data-testid="button-sidebar-lang-toggle"
           >
             <Globe className="w-5 h-5" />
             <span>{lang === 'en' ? 'العربية' : 'English'}</span>
           </Button>
-        </nav>
+        </div>
 
         {user ? (
           <div className={cn(
-            "mt-auto pt-6 border-t border-border/50 flex items-center gap-3",
+            "pt-6 border-t border-border/50 flex items-center gap-3",
             lang === "ar" ? "flex-row-reverse" : "flex-row"
           )}>
             <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
