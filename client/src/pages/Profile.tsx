@@ -344,7 +344,10 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                     )}
                   </h1>
                   {user.username && user.firstName && (
-                    <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1 justify-center sm:justify-start">
+                    <p 
+                      className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1 justify-center sm:justify-start"
+                      dir="ltr"
+                    >
                       <AtSign className="w-3.5 h-3.5" />
                       {user.username}
                     </p>
