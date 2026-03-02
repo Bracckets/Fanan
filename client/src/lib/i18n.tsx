@@ -234,6 +234,7 @@ const translations = {
       "e.g. STC Pay: 05XXXXXXXX / Bank transfer: IBAN SA…",
     paymentInfoHint:
       "This is shown to clients when they need to pay you for a commission.",
+    handleLabel: "Handle",
     editPaymentInfo: "Edit payment info →",
     iSentPayment: "I've Sent the Payment",
     paymentConfirmDisclaimer:
@@ -507,6 +508,7 @@ const translations = {
     paymentInfoLabel: "طريقة استلام المدفوعات",
     paymentInfoPlaceholder: "مثال: STC Pay: 05XXXXXXXX / آيبان: SA…",
     paymentInfoHint: "يُعرض هذا للعملاء عند الحاجة إلى الدفع لك.",
+    handleLabel: "معرف الحساب",
     editPaymentInfo: "تعديل تفاصيل الدفع ←",
     iSentPayment: "أرسلت المبلغ",
     paymentConfirmDisclaimer:

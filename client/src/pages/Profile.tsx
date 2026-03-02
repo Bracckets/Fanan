@@ -516,7 +516,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                             <div className="space-y-2">
                               <Label className="flex items-center gap-1">
                                 <AtSign className="w-3.5 h-3.5 text-muted-foreground" />
-                                Handle
+                                {t("handleLabel")}
                               </Label>
                               <div className="flex gap-2">
                                 <div className="relative flex-1">
