@@ -49,9 +49,9 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0 md:pl-64">
+    <div className="min-h-screen bg-background pb-20 md:pb-0 md:pr-64">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 bg-card border-r border-border/50 px-6 py-8 z-50">
+      <aside className="hidden md:flex flex-col fixed inset-y-0 right-0 w-64 bg-card border-l border-border/50 px-6 py-8 z-50">
         <Link href="/" className="mb-12 group block" onClick={scrollToTop}>
           <img src={logoPath} alt="Fanan Logo" className="h-8 w-auto group-hover:scale-105 transition-transform" />
         </Link>
