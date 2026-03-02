@@ -345,7 +345,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                   </h1>
                   {user.username && user.firstName && (
                     <p 
-                      className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1 justify-center sm:justify-start"
+                      className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1 justify-center sm:justify-start text-right"
                       dir="ltr"
                     >
                       <AtSign className="w-3.5 h-3.5" />
@@ -701,7 +701,6 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
           </div>
         </div>
       </div>
-
       <div className="space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
           <ImageIcon className="w-6 h-6 text-primary" />
@@ -723,7 +722,6 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
           </div>
         )}
       </div>
-
       {!user.isArtist && artists && artists.length > 0 && (
         <div className="mt-16 space-y-6">
           <h2 className="text-2xl font-display font-bold">
