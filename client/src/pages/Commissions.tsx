@@ -181,7 +181,7 @@ export function Commissions() {
                           <AvatarFallback>{otherParty?.firstName?.[0] || 'U'}</AvatarFallback>
                         </Avatar>
                         <span className="text-[10px] text-muted-foreground truncate">
-                          {otherParty?.firstName || (activeTab === 'received' ? t('client') : t('artist'))}
+                          {otherParty?.firstName || (otherParty?.username ? `@${otherParty.username}` : (activeTab === 'received' ? t('client') : t('artist')))}
                         </span>
                         {comm.commissionType && (
                           <span className="text-[9px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground capitalize ml-auto">
