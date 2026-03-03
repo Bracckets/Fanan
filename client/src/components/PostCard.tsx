@@ -506,7 +506,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                           <div className="flex-1 min-w-0">
                             <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
                               <p className="text-[11px] font-bold mb-0.5">
-                                {c.user?.firstName || "User"}
+                                {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
                               </p>
                               <p className="text-xs leading-normal break-words">{c.content}</p>
                             </div>
