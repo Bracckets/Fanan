@@ -17,6 +17,7 @@ interface FollowListModalProps {
 
 interface UserWithFollowStatus {
   id: string;
+  username?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -74,7 +75,7 @@ export function FollowListModal({ open, onClose, userId, mode }: FollowListModal
                 return (
                   <div key={u.id} className="flex items-center gap-3 px-6 py-4 hover:bg-muted/30 transition-colors">
                     <Link
-                      href={`/profile?userId=${u.id}`}
+                      href={u.username ? `/${u.username}` : `/profile?userId=${u.id}`}
                       onClick={onClose}
                       className="flex items-center gap-3 flex-1 min-w-0 group"
                     >
