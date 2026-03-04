@@ -112,7 +112,11 @@ export function Search() {
                 <div className="text-center sm:text-left">
                   <div className="flex items-center gap-2 justify-center sm:justify-start">
                     <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">
-                      {user.firstName || (user.username ? `@${user.username}` : user.email?.split('@')[0])}
+                      {user.firstName || (
+                        user.username
+                          ? <span dir="ltr">@{user.username}</span>
+                          : user.email?.split('@')[0]
+                      )}
                     </h3>
                     {user.isArtist && (
                       <Shield className="w-3.5 h-3.5 text-primary fill-primary/10" />

@@ -346,7 +346,9 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                   <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2 justify-center sm:justify-start">
                     {user.firstName
                       ? `${user.firstName} ${user.lastName || ""}`.trim()
-                      : user.username ? `@${user.username}` : user.email?.split("@")[0]}
+                      : user.username
+                        ? <span dir="ltr">@{user.username}</span>
+                        : user.email?.split("@")[0]}
                     {user.isArtist && user.phoneVerified && (
                       <span className="flex items-center shrink-0">
                         <svg
