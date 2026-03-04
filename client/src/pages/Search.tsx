@@ -9,8 +9,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSEO } from "@/hooks/use-seo";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export function Search() {
@@ -56,16 +54,31 @@ export function Search() {
       </div>
 
       <div className={`flex mb-12 ${lang === 'ar' ? 'justify-start' : 'justify-end'}`}>
-        <div className={`flex items-center gap-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50 w-fit ${lang === 'ar' ? 'flex-row-reverse' : ''}`}>
-          <Switch 
-            id="artists-only" 
-            checked={artistsOnly} 
-            onCheckedChange={setArtistsOnly}
-            data-testid="toggle-artists-only"
-          />
-          <Label htmlFor="artists-only" className="text-xs font-semibold cursor-pointer">
-            {artistsOnly ? t('artistsOnly') : t('allUsers')}
-          </Label>
+        <div
+          className="flex items-center p-1 rounded-2xl border border-border/50 bg-muted/30 backdrop-blur-sm gap-1"
+          data-testid="toggle-artists-only"
+          dir="ltr"
+        >
+          <button
+            onClick={() => setArtistsOnly(true)}
+            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+              artistsOnly
+                ? "bg-background text-foreground shadow-sm border border-border/40"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t('artistsOnly')}
+          </button>
+          <button
+            onClick={() => setArtistsOnly(false)}
+            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+              !artistsOnly
+                ? "bg-background text-foreground shadow-sm border border-border/40"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t('allUsers')}
+          </button>
         </div>
       </div>
 
