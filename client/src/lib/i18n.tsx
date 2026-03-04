@@ -94,6 +94,7 @@ const translations = {
     featuredArtists: "Featured Artists",
     digitalCreator: "Digital creator available for work.",
     language: "Language",
+    settings: "Settings",
 
     // Commissions list
     commissionsSubtitle: "Manage your requests and chat.",
@@ -378,6 +379,7 @@ const translations = {
     featuredArtists: "فنانون مميزون",
     digitalCreator: "منشئ محتوى رقمي متاح للعمل.",
     language: "اللغة",
+    settings: "الإعدادات",
 
     // Commissions list
     commissionsSubtitle: "إدارة طلباتك والمحادثات.",
