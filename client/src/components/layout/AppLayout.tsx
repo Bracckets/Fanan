@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle, LogIn, Globe } from "lucide-react";
+import { Home, Briefcase, User as UserIcon, Search, ImagePlus, Shield, MessageCircle, LogIn, Globe, Settings, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
@@ -8,6 +8,15 @@ import { UploadModalProvider, useUploadModal } from "@/contexts/upload-modal";
 import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { useAuthPrompt } from "@/contexts/auth-prompt";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { useEffect, useState } from "react";
 
 import logoPath from "@assets/Fanan Logo Extended.svg";
 
@@ -17,6 +26,20 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useLanguage();
   const { open, setOpen, openUploadModal } = useUploadModal();
   const { requireAuth } = useAuthPrompt();
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    return (localStorage.getItem("theme") as "light" | "dark") || "light";
+  });
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === "light" ? "dark" : "light");
+  };
 
   const toggleLanguage = () => {
     setLang(lang === 'en' ? 'ar' : 'en');
@@ -98,8 +121,21 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           </button>
         </nav>
 
-        {/* Sidebar Language Toggle (Always Visible) */}
-        <div className="mt-auto px-4 mb-4">
+        {/* Sidebar Settings (Always Visible) */}
+        <div className="mt-auto px-4 mb-4 space-y-2">
+          <Button
+            onClick={toggleTheme}
+            variant="ghost"
+            className={cn(
+              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+              lang === "ar" ? "flex-row-reverse text-right" : "flex-row text-left"
+            )}
+            data-testid="button-sidebar-theme-toggle"
+          >
+            {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            <span>{theme === "light" ? "Dark Mode" : "Light Mode"}</span>
+          </Button>
+
           <Button
             onClick={toggleLanguage}
             variant="ghost"
@@ -158,15 +194,32 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
           <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={toggleLanguage}
-              className="rounded-xl h-8 px-2 text-[10px] font-bold"
-              data-testid="button-header-lang-toggle"
-            >
-              {lang === 'en' ? 'AR' : 'EN'}
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-xl h-8 w-8 p-0"
+                  data-testid="button-header-settings"
+                >
+                  <Settings className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 rounded-2xl">
+                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-2">
+                  {t('settings')}
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={toggleLanguage} className="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-xl">
+                  <Globe className="w-4 h-4" />
+                  <span className="flex-1">{lang === 'en' ? 'العربية' : 'English'}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={toggleTheme} className="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-xl">
+                  {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                  <span className="flex-1">{theme === "light" ? "Dark Mode" : "Light Mode"}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {!user && (
               <Button
                 size="sm"
