@@ -26,18 +26,17 @@ export async function registerRoutes(
       const input = api.users.updateProfile.input.parse(req.body);
 
       if (input.username !== undefined) {
-        const handle = input.username.toLowerCase();
+        const handle = input.username;
         if (!isValidUsernameFormat(handle)) {
           return res.status(400).json({ message: "Handle must be 3–20 chars, letters, numbers and underscores only." });
         }
-        if (isReserved(handle)) {
+        if (isReserved(handle.toLowerCase())) {
           return res.status(400).json({ message: "That handle is reserved." });
         }
         const available = await storage.isUsernameAvailable(handle, userId);
         if (!available) {
           return res.status(400).json({ message: "Handle is already taken." });
         }
-        input.username = handle;
       }
 
       const user = await storage.updateUser(userId, input);
@@ -61,10 +60,10 @@ export async function registerRoutes(
   });
 
   app.get('/api/users/check-username', async (req: any, res) => {
-    const handle = (req.query.handle as string || "").toLowerCase();
+    const handle = (req.query.handle as string || "");
     if (!handle) return res.status(400).json({ available: false, reason: "No handle provided" });
     if (!isValidUsernameFormat(handle)) return res.json({ available: false, reason: "invalid_format" });
-    if (isReserved(handle)) return res.json({ available: false, reason: "reserved" });
+    if (isReserved(handle.toLowerCase())) return res.json({ available: false, reason: "reserved" });
     const userId = req.user?.claims?.sub;
     const available = await storage.isUsernameAvailable(handle, userId);
     res.json({ available });
