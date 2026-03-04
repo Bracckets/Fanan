@@ -348,7 +348,7 @@ const translations = {
     artCollector: "هاوٍ للفن",
     startsAt: "يبدأ من",
     followers: "المتابعون",
-    following: "مُتابَع",
+    following: "دائرتك",
     works: "الأعمال",
     editProfile: "تعديل الملف",
     logout: "تسجيل خروج",
