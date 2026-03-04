@@ -16,14 +16,31 @@ function setMeta(name: string, content: string, property = false) {
   el.setAttribute("content", content);
 }
 
+function setJsonLd(id: string, data: object) {
+  let el = document.querySelector(`script[data-jsonld="${id}"]`) as HTMLScriptElement | null;
+  if (!el) {
+    el = document.createElement("script");
+    el.setAttribute("type", "application/ld+json");
+    el.setAttribute("data-jsonld", id);
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(data);
+}
+
+function removeJsonLd(id: string) {
+  document.querySelector(`script[data-jsonld="${id}"]`)?.remove();
+}
+
 interface SEOOptions {
   title: string;
   description?: string;
   ogImage?: string;
   ogType?: string;
+  jsonLd?: object;
+  jsonLdId?: string;
 }
 
-export function useSEO({ title, description, ogImage, ogType = "website" }: SEOOptions) {
+export function useSEO({ title, description, ogImage, ogType = "website", jsonLd, jsonLdId = "page" }: SEOOptions) {
   useEffect(() => {
     const fullTitle = `${title} — ${SITE_NAME}`;
     const desc = description || DEFAULT_DESCRIPTION;
@@ -47,8 +64,13 @@ export function useSEO({ title, description, ogImage, ogType = "website" }: SEOO
     setMeta("twitter:description", desc);
     setMeta("twitter:image", image.startsWith("http") ? image : `${SITE_URL}${image}`);
 
+    if (jsonLd) {
+      setJsonLd(jsonLdId, jsonLd);
+    }
+
     return () => {
       document.title = SITE_NAME;
+      if (jsonLd) removeJsonLd(jsonLdId);
     };
-  }, [title, description, ogImage, ogType]);
+  }, [title, description, ogImage, ogType, jsonLd, jsonLdId]);
 }

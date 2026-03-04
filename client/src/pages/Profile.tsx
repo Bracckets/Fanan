@@ -110,14 +110,33 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
     },
   });
 
+  const profileName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Artist";
+  const profileDesc = user?.bio
+    ? user.bio
+    : user?.isArtist
+      ? `Commission custom artwork from ${user?.firstName || "this artist"} on Fanan.`
+      : `View ${user?.firstName || "this user"}'s art collection on Fanan.`;
+  const profileJsonLd = user ? {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "name": profileName,
+    "description": profileDesc,
+    "url": `https://fanan.replit.app/${user.username || ""}`,
+    ...(user.profileImageUrl ? { "image": user.profileImageUrl } : {}),
+    "mainEntity": {
+      "@type": user.isArtist ? "Person" : "Person",
+      "name": profileName,
+      "description": profileDesc,
+      ...(user.profileImageUrl ? { "image": user.profileImageUrl } : {}),
+    },
+  } : undefined;
+
   useSEO({
-    title: user?.firstName ? `${user.firstName}'s Profile` : "Artist Profile",
-    description: user?.bio
-      ? user.bio
-      : user?.isArtist
-        ? `Commission custom artwork from ${user?.firstName || "this artist"} on Fanan.`
-        : `View ${user?.firstName || "this user"}'s art collection on Fanan.`,
+    title: user?.firstName ? `${profileName}'s Profile` : "Artist Profile",
+    description: profileDesc,
     ogImage: user?.profileImageUrl || undefined,
+    ogType: "profile",
+    ...(profileJsonLd ? { jsonLd: profileJsonLd, jsonLdId: "profile" } : {}),
   });
 
   const updateProfile = useUpdateProfile();

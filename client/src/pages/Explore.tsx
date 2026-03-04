@@ -47,11 +47,29 @@ function groupBySectionInOrder(posts: any[]): { section: string; posts: any[] }[
   return order.map(section => ({ section, posts: map[section] }));
 }
 
+const WEBSITE_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Fanan | فنان",
+  "url": "https://fanan.replit.app",
+  "description": "Art commission platform connecting artists and collectors in the Arab world.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://fanan.replit.app/search?q={search_term_string}",
+    },
+    "query-input": "required name=search_term_string",
+  },
+};
+
 export function Explore() {
   const { t } = useLanguage();
   useSEO({
     title: "Discover Art & Commissions",
     description: "Browse the latest artworks from talented artists. Discover trending pieces, follow creators, and commission custom artwork on Fanan.",
+    jsonLd: WEBSITE_JSONLD,
+    jsonLdId: "website",
   });
   const [activeTab, setActiveTab] = useState<FeedTab>("for_you");
   const [page, setPage] = useState(1);

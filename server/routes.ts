@@ -7,12 +7,44 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { sendOtp, checkOtp } from "./twilio";
 import { isValidUsernameFormat, isReserved } from "./username";
 
+const SITE_URL = "https://fanan.replit.app";
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   await setupAuth(app);
   registerAuthRoutes(app);
+
+  // Dynamic sitemap
+  app.get('/sitemap.xml', async (_req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      const usersWithHandles = allUsers.filter(u => u.username);
+
+      const staticPages = [
+        { loc: `${SITE_URL}/`, changefreq: "daily", priority: "1.0" },
+        { loc: `${SITE_URL}/search`, changefreq: "hourly", priority: "0.9" },
+        { loc: `${SITE_URL}/terms`, changefreq: "monthly", priority: "0.5" },
+      ];
+
+      const profilePages = usersWithHandles.map(u => ({
+        loc: `${SITE_URL}/${u.username}`,
+        changefreq: "weekly",
+        priority: "0.7",
+      }));
+
+      const allPages = [...staticPages, ...profilePages];
+      const urlEntries = allPages.map(p =>
+        `  <url>\n    <loc>${p.loc}</loc>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n  </url>`
+      ).join("\n");
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>`;
+      res.set("Content-Type", "application/xml").send(xml);
+    } catch {
+      res.status(500).send("Error generating sitemap");
+    }
+  });
 
   // Users — specific routes MUST come before /:id
   app.get(api.users.me.path, isAuthenticated, async (req: any, res) => {
