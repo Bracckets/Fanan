@@ -183,6 +183,15 @@ const translations = {
     usagePersonal: "Personal",
     usageCommercial: "Commercial",
     revisionsLabel: "Number of Revisions",
+    typeLabel: "Type",
+    revisionsRow: "Revisions",
+    revisionsUsedLabel: "Used",
+    revisionUnit: "revision(s)",
+    payment: "Payment",
+    amountDue: "Amount due",
+    delivery: "Delivery",
+    awaitingApprovalBadge: "Awaiting approval",
+    acceptRequired: "Pending acceptance",
 
     // File upload
     uploadImage: "Upload Image",
@@ -472,6 +481,15 @@ const translations = {
     usagePersonal: "شخصي",
     usageCommercial: "تجاري",
     revisionsLabel: "عدد التعديلات",
+    typeLabel: "النوع",
+    revisionsRow: "التعديلات",
+    revisionsUsedLabel: "المُستخدمة",
+    revisionUnit: "تعديل",
+    payment: "الدفع",
+    amountDue: "المبلغ المستحق",
+    delivery: "التسليم",
+    awaitingApprovalBadge: "في انتظار الموافقة",
+    acceptRequired: "في انتظار القبول",
 
     // File upload
     uploadImage: "رفع صورة",

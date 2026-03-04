@@ -36,12 +36,12 @@ import { useSEO } from "@/hooks/use-seo";
 const STAGES = ["sketch", "lineart", "color", "final"] as const;
 type Stage = typeof STAGES[number];
 
-const TYPE_LABELS: Record<string, string> = {
-  illustration: "Illustration",
-  portrait: "Portrait",
-  logo: "Logo / Branding",
-  pattern: "Pattern / Textile",
-  other: "Other",
+const TYPE_KEY_MAP: Record<string, string> = {
+  illustration: "typeIllustration",
+  portrait: "typePortrait",
+  logo: "typeLogo",
+  pattern: "typePattern",
+  other: "typeOther",
 };
 
 export function Commissions() {
@@ -185,7 +185,7 @@ export function Commissions() {
                         </span>
                         {comm.commissionType && (
                           <span className="text-[9px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground capitalize ml-auto">
-                            {TYPE_LABELS[comm.commissionType] || comm.commissionType}
+                            {t(TYPE_KEY_MAP[comm.commissionType]) || comm.commissionType}
                           </span>
                         )}
                       </div>
@@ -507,17 +507,17 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
               <h4 className="section-label">{t('contract')}</h4>
               <dl className="space-y-1.5 text-xs">
                 {commission.commissionType && (
-                  <Row label="Type" value={TYPE_LABELS[commission.commissionType] || commission.commissionType} />
+                  <Row label={t('typeLabel')} value={t(TYPE_KEY_MAP[commission.commissionType]) || commission.commissionType} />
                 )}
                 {commission.usageRights && (
-                  <Row label={t('usageLabel')} value={commission.usageRights === 'commercial' ? '💼 Commercial' : '🏠 Personal'} />
+                  <Row label={t('usageLabel')} value={commission.usageRights === 'commercial' ? `💼 ${t('usageCommercial')}` : `🏠 ${t('usagePersonal')}`} />
                 )}
                 {commission.deadline && (
                   <Row label={t('deadlineLabel')} value={format(new Date(commission.deadline), 'MMM d, yyyy')} />
                 )}
-                <Row label="Revisions" value={`${revisionsLeft} / ${commission.revisions ?? 3} ${t('revisionsLeft')}`} />
+                <Row label={t('revisionsRow')} value={`${revisionsLeft} / ${commission.revisions ?? 3} ${t('revisionsLeft')}`} />
                 {commission.revisionsUsed > 0 && (
-                  <Row label="Used" value={`${commission.revisionsUsed} revision(s)`} />
+                  <Row label={t('revisionsUsedLabel')} value={`${commission.revisionsUsed} ${t('revisionUnit')}`} />
                 )}
                 {commission.description && (
                   <div className="pt-1">
@@ -591,7 +591,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
 
             {/* Payment Panel */}
             <section>
-              <h4 className="section-label">Payment</h4>
+              <h4 className="section-label">{t('payment')}</h4>
 
               {/* CLIENT — unpaid: show artist payment details + confirm button */}
               {commission.paymentStatus === 'unpaid' && !isArtist && commission.status === 'accepted' && (
@@ -600,7 +600,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
 
                   {/* Price prominently */}
                   <div className="bg-muted/40 rounded-xl px-3 py-2 flex items-center justify-between" dir="ltr">
-                    <span className="text-[10px] text-muted-foreground font-medium">Amount due</span>
+                    <span className="text-[10px] text-muted-foreground font-medium">{t('amountDue')}</span>
                     <span className="text-sm font-bold text-foreground flex items-center gap-1">
                       <RiyalSymbol className="w-3.5 h-3.5" />
                       {price}
@@ -657,7 +657,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
 
               {/* Not yet accepted — client waiting */}
               {commission.paymentStatus === 'unpaid' && !isArtist && commission.status !== 'accepted' && (
-                <p className="text-[10px] text-muted-foreground">Accept required first.</p>
+                <p className="text-[10px] text-muted-foreground">{t('acceptRequired')}</p>
               )}
 
               {/* CLIENT — payment confirmed */}
@@ -709,7 +709,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
             {/* Delivery Panel */}
             {(isInEscrow || isReleased) && (
               <section>
-                <h4 className="section-label">Delivery</h4>
+                <h4 className="section-label">{t('delivery')}</h4>
 
                 {/* Artist: upload delivery */}
                 {isArtist && isInEscrow && !hasDelivery && (
@@ -749,7 +749,7 @@ function CommissionDetail({ commission, currentUser, onUpdateStatus, isUpdating 
                       {!isReleased && (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="bg-black/60 text-white text-[10px] px-2 py-1 rounded-lg flex items-center gap-1">
-                            <Lock className="w-3 h-3" /> Awaiting approval
+                            <Lock className="w-3 h-3" /> {t('awaitingApprovalBadge')}
                           </div>
                         </div>
                       )}
