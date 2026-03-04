@@ -225,9 +225,9 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
           {/* Budget + Deadline */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <Label htmlFor="budget">{t("budget")}</Label>
-                <img src={riyalSymbol} alt="SAR" className="w-3.5 h-3.5 opacity-70" />
+              <div className="flex items-center gap-1.5 overflow-hidden">
+                <Label htmlFor="budget" className="text-[13px] sm:text-sm truncate block">{t("budget")}</Label>
+                <img src={riyalSymbol} alt="SAR" className="w-3.5 h-3.5 opacity-70 flex-shrink-0" />
               </div>
               <Input
                 id="budget"
@@ -243,7 +243,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="deadline">{t('deadline')}</Label>
+              <Label htmlFor="deadline" className="text-[13px] sm:text-sm truncate block">{t('deadline')}</Label>
               <Input
                 id="deadline"
                 type="date"
