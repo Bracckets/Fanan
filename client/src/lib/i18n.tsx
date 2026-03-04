@@ -37,7 +37,8 @@ const translations = {
     newCreators: "New Creators",
     recommended: "Recommended",
     noPostsFollowing: "No posts from people you follow",
-    followArtistsToSee: "Follow artists on their profiles to see their work here.",
+    followArtistsToSee:
+      "Follow artists on their profiles to see their work here.",
     loading: "Loading...",
     loadMore: "Load more",
 
@@ -76,7 +77,8 @@ const translations = {
     failedToUpdate: "Failed to update profile",
     loginRequired: "You must be logged in to perform this action.",
     verifyPhone: "Verify Your Phone",
-    verifyPhoneDesc: "To enable commissions, we need to verify your phone number.",
+    verifyPhoneDesc:
+      "To enable commissions, we need to verify your phone number.",
     phoneNumberLabel: "Phone Number",
     phonePlaceholder: "+966XXXXXXXXX",
     sendOtpWhatsapp: "Send Code via SMS",
@@ -191,7 +193,8 @@ const translations = {
     addMoreImages: "Add more images",
     imageRequired: "Please select an image",
     moodboardOptional: "Moodboard (optional)",
-    moodboardTooltip: "A collection of images, colors, or references that capture the style and mood you're going for.",
+    moodboardTooltip:
+      "A collection of images, colors, or references that capture the style and mood you're going for.",
     adjustImage: "Adjust Image",
     dragToReposition: "Drag to reposition · Scroll or use slider to zoom",
     apply: "Apply",
@@ -345,7 +348,7 @@ const translations = {
     artCollector: "هاوٍ للفن",
     startsAt: "يبدأ من",
     followers: "المتابعون",
-    following: "يتابع",
+    following: "مُتابَع",
     works: "الأعمال",
     editProfile: "تعديل الملف",
     logout: "تسجيل خروج",
@@ -479,7 +482,8 @@ const translations = {
     addMoreImages: "إضافة المزيد من الصور",
     imageRequired: "يرجى اختيار صورة",
     moodboardOptional: "لوحة الإلهام (اختياري)",
-    moodboardTooltip: "مجموعة من الصور والألوان والمراجع التي تعبّر عن الأسلوب والمزاج الذي تريده.",
+    moodboardTooltip:
+      "مجموعة من الصور والألوان والمراجع التي تعبّر عن الأسلوب والمزاج الذي تريده.",
     adjustImage: "ضبط الصورة",
     dragToReposition: "اسحب لإعادة التموضع · مرر أو استخدم الشريط للتكبير",
     apply: "تطبيق",
