@@ -260,7 +260,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 glass border-t-0 border-white/20 pb-safe z-50">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 glass border-t-0 border-white/20 pb-safe z-50" dir="ltr">
         <div className="flex items-center justify-around p-2">
           {navItems.map((item) => {
             const isActive = location === item.href;
