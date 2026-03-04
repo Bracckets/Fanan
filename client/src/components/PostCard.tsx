@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { Heart, MessageCircle, X, Send, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Heart, MessageCircle, X, Send, Loader2, ChevronLeft, ChevronRight, CornerDownRight } from "lucide-react";
 import { useLikePost, type PostWithUser } from "@/hooks/use-posts";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -231,6 +231,8 @@ export function PostCard({ post }: { post: PostWithUser }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [dialogLightboxIndex, setDialogLightboxIndex] = useState<number | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [replyingTo, setReplyingTo] = useState<{ username: string; name: string } | null>(null);
+  const commentInputRef = useRef<HTMLInputElement>(null);
   const likeMutation = useLikePost();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
@@ -280,7 +282,27 @@ export function PostCard({ post }: { post: PostWithUser }) {
     if (!requireAuth()) return;
     if (commentText.trim() && !addCommentMutation.isPending) {
       addCommentMutation.mutate(commentText);
+      setReplyingTo(null);
     }
+  };
+
+  const handleReply = (c: any) => {
+    if (!requireAuth()) return;
+    const username = c.user?.username;
+    const name = c.user?.firstName || (username ? `@${username}` : "User");
+    setReplyingTo({ username: username || "", name });
+    const mention = username ? `@${username} ` : "";
+    setCommentText(mention);
+    setTimeout(() => {
+      commentInputRef.current?.focus();
+      const len = mention.length;
+      commentInputRef.current?.setSelectionRange(len, len);
+    }, 50);
+  };
+
+  const cancelReply = () => {
+    setReplyingTo(null);
+    setCommentText("");
   };
 
   const CardContent = (
@@ -520,11 +542,26 @@ export function PostCard({ post }: { post: PostWithUser }) {
                                   {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
                                 </p>
                               </Link>
-                              <p className="text-xs leading-normal break-words">{c.content}</p>
+                              <p className="text-xs leading-normal break-words">
+                                {c.content.split(/(\@\w+)/g).map((part: string, i: number) =>
+                                  part.startsWith('@') ? (
+                                    <span key={i} className="text-primary font-semibold">{part}</span>
+                                  ) : part
+                                )}
+                              </p>
                             </div>
-                            <p className="text-[9px] text-muted-foreground mt-1 ml-1">
-                              {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
-                            </p>
+                            <div className="flex items-center gap-3 mt-1 ml-1">
+                              <p className="text-[9px] text-muted-foreground">
+                                {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
+                              </p>
+                              <button
+                                onClick={() => handleReply(c)}
+                                className="text-[9px] font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5"
+                              >
+                                <CornerDownRight className="w-2.5 h-2.5" />
+                                Reply
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -534,8 +571,20 @@ export function PostCard({ post }: { post: PostWithUser }) {
               </ScrollArea>
 
               <div className="shrink-0 px-5 py-4 border-t border-border/50 bg-muted/5">
+                {replyingTo && (
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                      <CornerDownRight className="w-3 h-3" />
+                      Replying to <span className="font-semibold text-primary">{replyingTo.name}</span>
+                    </p>
+                    <button onClick={cancelReply} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
                 <form className="flex gap-2" onSubmit={handlePostComment}>
                   <Input
+                    ref={commentInputRef}
                     placeholder={
                       isAuthenticated ? t("shareYourThoughts") : t("continueWithReplit")
                     }
