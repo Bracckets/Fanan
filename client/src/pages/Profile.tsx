@@ -11,6 +11,9 @@ import {
   Globe,
   Camera,
   AtSign,
+  Pin,
+  PinOff,
+  Star,
 } from "lucide-react";
 import { FollowListModal } from "@/components/FollowListModal";
 import { PhoneVerificationDialog } from "@/components/PhoneVerificationDialog";
@@ -177,6 +180,26 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
       },
     });
   };
+
+  const magnumOpusMutation = useMutation({
+    mutationFn: async (postId: number | null) => {
+      const res = await fetch("/api/users/magnum-opus", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ postId }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users/me"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users/by-username", usernameParam] });
+    },
+    onError: () => {
+      toast({ title: "Failed to update", variant: "destructive" });
+    },
+  });
 
   const form = useForm({
     values: {
@@ -676,6 +699,49 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
           {user.isArtist ? t("portfolio") : t("collection")}
         </h2>
 
+        {/* Magnum Opus hero section */}
+        {(() => {
+          const magnumPost = user.magnumOpusPostId
+            ? myPosts.find((p) => p.id === user.magnumOpusPostId)
+            : null;
+          if (!magnumPost) return null;
+          return (
+            <div
+              className="relative rounded-3xl border border-primary/30 overflow-hidden bg-card shadow-lg"
+              data-testid="magnum-opus-section"
+            >
+              <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+                <Star className="w-3.5 h-3.5 fill-current" />
+                {t("magnumOpus")}
+              </div>
+              {isOwnProfile && (
+                <button
+                  className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-background/80 backdrop-blur-sm text-foreground text-xs font-medium px-3 py-1.5 rounded-full shadow border border-border hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                  onClick={() => magnumOpusMutation.mutate(null)}
+                  disabled={magnumOpusMutation.isPending}
+                  data-testid="button-unpin-magnum-opus"
+                >
+                  <PinOff className="w-3.5 h-3.5" />
+                  {t("unpinMagnumOpus")}
+                </button>
+              )}
+              <img
+                src={magnumPost.imageUrl}
+                alt={magnumPost.content}
+                className="w-full max-h-[70vh] object-cover"
+              />
+              <div className="p-5">
+                <p className="text-sm text-muted-foreground mb-1 font-medium uppercase tracking-widest">
+                  {t("magnumOpusSubtitle")}
+                </p>
+                <p className="text-foreground text-base leading-relaxed line-clamp-3">
+                  {magnumPost.content}
+                </p>
+              </div>
+            </div>
+          );
+        })()}
+
         {myPosts.length === 0 ? (
           <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
             <h3 className="text-xl font-semibold mb-2">
@@ -686,7 +752,37 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
         ) : (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
             {myPosts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <div key={post.id} className="relative break-inside-avoid group">
+                <PostCard post={post} />
+                {isOwnProfile && (
+                  <button
+                    className={`absolute top-3 right-3 z-10 flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full shadow border transition-all duration-150
+                      ${user.magnumOpusPostId === post.id
+                        ? "bg-primary text-primary-foreground border-primary opacity-100"
+                        : "bg-background/80 backdrop-blur-sm text-foreground border-border opacity-0 group-hover:opacity-100"
+                      }`}
+                    onClick={() =>
+                      user.magnumOpusPostId === post.id
+                        ? magnumOpusMutation.mutate(null)
+                        : magnumOpusMutation.mutate(post.id)
+                    }
+                    disabled={magnumOpusMutation.isPending}
+                    data-testid={`button-pin-post-${post.id}`}
+                  >
+                    {user.magnumOpusPostId === post.id ? (
+                      <>
+                        <Star className="w-3 h-3 fill-current" />
+                        {t("magnumOpus")}
+                      </>
+                    ) : (
+                      <>
+                        <Pin className="w-3 h-3" />
+                        {t("pinAsMagnumOpus")}
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}

@@ -29,6 +29,7 @@ export const users = pgTable(
     paymentInfo: text("payment_info"),
     phoneNumber: text("phone_number"),
     phoneVerified: boolean("phone_verified").default(false).notNull(),
+    magnumOpusPostId: integer("magnum_opus_post_id"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },

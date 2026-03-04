@@ -69,6 +69,21 @@ export async function registerRoutes(
     res.json({ available });
   });
 
+  app.patch('/api/users/magnum-opus', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { postId } = req.body;
+      const post = postId != null ? await storage.getPost(Number(postId)) : null;
+      if (postId != null && (!post || post.userId !== userId)) {
+        return res.status(403).json({ message: "You can only pin your own posts" });
+      }
+      const updated = await storage.setMagnumOpus(userId, postId ?? null);
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to set magnum opus" });
+    }
+  });
+
   app.get('/api/users/by-username/:username', async (req, res) => {
     const user = await storage.getUserByUsername(req.params.username);
     if (!user) return res.status(404).json({ message: "User not found" });

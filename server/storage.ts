@@ -48,6 +48,9 @@ export interface IStorage {
   updateCommissionStatus(id: number, status: string): Promise<Commission | undefined>;
   updateCommissionFields(id: number, fields: Partial<Commission>): Promise<Commission | undefined>;
 
+  // magnum opus
+  setMagnumOpus(userId: string, postId: number | null): Promise<User>;
+
   // messages
   getMessages(commissionId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
@@ -79,6 +82,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateUserPhone(id: string, phoneNumber: string, verified: boolean): Promise<User> {
     const [updated] = await db.update(users).set({ phoneNumber, phoneVerified: verified, updatedAt: new Date() }).where(eq(users.id, id)).returning();
+    return updated;
+  }
+
+  async setMagnumOpus(userId: string, postId: number | null): Promise<User> {
+    const [updated] = await db.update(users).set({ magnumOpusPostId: postId, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return updated;
   }
 

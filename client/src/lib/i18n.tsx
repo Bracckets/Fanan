@@ -197,6 +197,10 @@ const translations = {
     apply: "Apply",
     cancel: "Cancel",
     noUsersYet: "No users yet",
+    magnumOpus: "Magnum Opus",
+    magnumOpusSubtitle: "Pinned masterpiece",
+    pinAsMagnumOpus: "Pin as Magnum Opus",
+    unpinMagnumOpus: "Unpin",
 
     // Commission workflow
     contract: "Contract",
@@ -481,6 +485,10 @@ const translations = {
     apply: "تطبيق",
     cancel: "إلغاء",
     noUsersYet: "لا يوجد مستخدمون بعد",
+    magnumOpus: "التحفة الفنية",
+    magnumOpusSubtitle: "العمل المُثبَّت",
+    pinAsMagnumOpus: "تثبيت كتحفة فنية",
+    unpinMagnumOpus: "إلغاء التثبيت",
 
     // Commission workflow
     contract: "العقد",
