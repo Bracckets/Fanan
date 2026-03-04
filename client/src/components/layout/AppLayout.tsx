@@ -121,33 +121,38 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           </button>
         </nav>
 
-        {/* Sidebar Settings (Always Visible) */}
-        <div className="mt-auto px-4 mb-4 space-y-2">
-          <Button
-            onClick={toggleTheme}
-            variant="ghost"
-            className={cn(
-              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-              lang === "ar" ? "flex-row-reverse text-right" : "flex-row text-left"
-            )}
-            data-testid="button-sidebar-theme-toggle"
-          >
-            {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-            <span>{theme === "light" ? "Dark Mode" : "Light Mode"}</span>
-          </Button>
-
-          <Button
-            onClick={toggleLanguage}
-            variant="ghost"
-            className={cn(
-              "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-200 font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-              lang === "ar" ? "flex-row-reverse text-right" : "flex-row text-left"
-            )}
-            data-testid="button-sidebar-lang-toggle"
-          >
-            <Globe className="w-5 h-5" />
-            <span>{lang === 'en' ? 'العربية' : 'English'}</span>
-          </Button>
+        {/* Sidebar Settings Box */}
+        <div className="mt-auto mb-4">
+          <div className="rounded-2xl border border-border/60 bg-muted/30 overflow-hidden">
+            <p className={cn(
+              "text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-2.5 border-b border-border/40",
+              lang === "ar" ? "text-right" : "text-left"
+            )}>
+              {t('settings')}
+            </p>
+            <button
+              onClick={toggleTheme}
+              data-testid="button-sidebar-theme-toggle"
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors border-b border-border/40",
+                lang === "ar" ? "flex-row-reverse" : "flex-row"
+              )}
+            >
+              {theme === "light" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
+              <span className={cn("flex-1", lang === "ar" ? "text-right" : "text-left")}>{theme === "light" ? (lang === "ar" ? "الوضع الداكن" : "Dark Mode") : (lang === "ar" ? "الوضع الفاتح" : "Light Mode")}</span>
+            </button>
+            <button
+              onClick={toggleLanguage}
+              data-testid="button-sidebar-lang-toggle"
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors",
+                lang === "ar" ? "flex-row-reverse" : "flex-row"
+              )}
+            >
+              <Globe className="w-4 h-4 shrink-0" />
+              <span className={cn("flex-1", lang === "ar" ? "text-right" : "text-left")}>{lang === 'en' ? 'العربية' : 'English'}</span>
+            </button>
+          </div>
         </div>
 
         {user ? (
