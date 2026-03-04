@@ -79,7 +79,7 @@ export function Terms() {
             <CardTitle className="text-2xl font-display">{t('aiPolicyTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="pt-6 text-lg leading-relaxed space-y-4">
-            <ul className="list-disc list-outside ml-6 space-y-3 text-muted-foreground">
+            <ul className="list-disc list-outside ps-6 space-y-3 text-muted-foreground">
               {(t('aiPolicyRules') as unknown as string[]).map((rule, i) => (
                 <li key={i}>{rule}</li>
               ))}
