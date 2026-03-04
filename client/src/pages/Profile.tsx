@@ -903,9 +903,6 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                       {artist.bio || t("digitalCreator")}
                     </p>
                   </div>
-                  <div className="w-full mt-auto pt-4">
-                    <RequestCommissionDialog artist={artist} />
-                  </div>
                 </div>
               ))}
           </div>
