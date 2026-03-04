@@ -90,7 +90,10 @@
   </head>
   <body>
     <div id="splash">
-      <img id="splash-img" src="/splash.png" alt="Fanan" />
+      <picture>
+        <source media="(min-width: 768px)" srcset="/splash-desktop.png" />
+        <img id="splash-img" src="/splash.png" alt="Fanan" />
+      </picture>
       <div id="splash-loader">
         <span></span>
         <span></span>
