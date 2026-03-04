@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Brush, Loader2, Upload, X, ImagePlus } from "lucide-react";
+import { Brush, Loader2, Upload, X, ImagePlus, Info } from "lucide-react";
 import { useCreateCommission } from "@/hooks/use-commissions";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -259,7 +259,15 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
 
           {/* Moodboard Upload */}
           <div className="space-y-1.5">
-            <Label>{t('moodboardOptional')}</Label>
+            <div className="flex items-center gap-1.5">
+              <Label>{t('moodboardOptional')}</Label>
+              <span className="relative group cursor-default">
+                <Info className="w-3.5 h-3.5 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
+                <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-52 rounded-xl bg-popover border border-border/50 shadow-lg px-3 py-2 text-[11px] leading-relaxed text-popover-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 text-center">
+                  {t('moodboardTooltip')}
+                </span>
+              </span>
+            </div>
             <input
               ref={fileInputRef}
               type="file"
