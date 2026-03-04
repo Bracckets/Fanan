@@ -308,6 +308,18 @@ const translations = {
     dataUsage:
       "Your payment information is only displayed to clients you are actively working with. We never sell your data to third parties.",
 
+    // AI Policy
+    aiPolicyTitle: "AI & Generated Content Policy",
+    aiPolicyRules: [
+      "AI-generated images are strictly prohibited as commission deliverables. Any artwork submitted as a final or draft deliverable must be primarily created by human hands. This includes work produced by tools like Midjourney, DALL-E, Stable Diffusion, Adobe Firefly, or equivalent generative AI image tools.",
+      "Artists may use AI as a supporting tool in their workflow (e.g. for color palette suggestions, reference gathering, upscaling resolution, removing backgrounds, or noise reduction) provided the original creative work, composition, and artistic execution are human-made.",
+      "Artists must not use AI to generate a base image and then paint or draw over it minimally to claim it as original. The primary creative output must be demonstrably human in origin.",
+      "If a client specifically requests an AI-assisted artwork and both parties agree in writing through the platform's commission brief, this is permitted as a clearly labeled exception. The listing and deliverable must both be tagged as 'AI-Assisted' so the client is fully informed.",
+      "Fanan reserves the right to review any submitted work for AI generation using detection tools. Artists found in violation may have their account suspended and active commissions refunded to the client.",
+      "Profile photos, portfolio images, and any media used to represent the artist on the platform must be authentic. AI-generated profile pictures or portfolio samples that misrepresent the artist's actual style or skill are prohibited.",
+      "Clients may not request AI-generated content through the platform as a workaround to the above. Commission requests that explicitly ask for AI-only output will be rejected.",
+    ],
+
     // Footer
     reachUs: "Reach Us",
     allRightsReserved: "All rights reserved.",
@@ -601,6 +613,18 @@ const translations = {
       "نحن نقدر خصوصيتك. يجمع فنان فقط المعلومات الضرورية (البريد الإلكتروني، تفاصيل الملف الشخصي) لتسهيل عملية التعاقد والتفاعل المجتمعي.",
     dataUsage:
       "تظهر معلومات الدفع الخاصة بك فقط للعملاء الذين تعمل معهم حالياً. نحن لا نبيع بياناتك أبداً لأطراف ثالثة.",
+
+    // AI Policy
+    aiPolicyTitle: "سياسة الذكاء الاصطناعي والمحتوى المولد",
+    aiPolicyRules: [
+      "يُحظر تماماً استخدام الصور المولدة بالذكاء الاصطناعي كمنتج نهائي للطلبات. يجب أن يكون أي عمل فني يتم تسليمه كنسخة نهائية أو مسودة نتاج عمل بشري في المقام الأول. يشمل ذلك الأعمال المنتجة بواسطة أدوات مثل Midjourney أو DALL-E أو Stable Diffusion أو Adobe Firefly أو أي أدوات توليدية مماثلة.",
+      "يمكن للفنانين استخدام الذكاء الاصطناعي كأداة مساعدة في سير عملهم (مثل اقتراحات لوحة الألوان، أو جمع المراجع، أو تحسين الدقة، أو إزالة الخلفيات، أو تقليل الضجيج) بشرط أن يكون العمل الإبداعي الأصلي والتكوين والتنفيذ الفني من صنع البشر.",
+      "لا يجوز للفنانين استخدام الذكاء الاصطناعي لتوليد صورة أساسية ثم الرسم فوقها بشكل طفيف للادعاء بأنها عمل أصلي. يجب أن يكون الناتج الإبداعي الأساسي بشري المصدر بشكل واضح.",
+      "إذا طلب العميل تحديداً عملاً فنياً بمساعدة الذكاء الاصطناعي ووافق الطرفان كتابياً من خلال تفاصيل الطلب على المنصة، فسيُسمح بذلك كاستثناء محدد بوضوح. يجب تمييز العمل والمنتج النهائي بملصق 'بمساعدة الذكاء الاصطناعي' لضمان علم العميل التام.",
+      "يحتفظ فنان بالحق في مراجعة أي عمل مقدم للكشف عن استخدام الذكاء الاصطناعي باستخدام أدوات الكشف. الفنانون الذين يتبين مخالفتهم قد يتعرضون لتعليق حساباتهم واسترداد العميل لمبالغ الطلبات النشطة.",
+      "يجب أن تكون صور الملف الشخصي وصور معرض الأعمال وأي وسائط تستخدم لتمثيل الفنان على المنصة أصلية. يُحظر استخدام صور ملف شخصي أو نماذج أعمال مولدة بالذكاء الاصطناعي تضلل المتابعين بشأن أسلوب الفنان الفعلي أو مهارته.",
+      "لا يجوز للعملاء طلب محتوى مولد بالذكاء الاصطناعي عبر المنصة كطريقة للالتفاف على القواعد المذكورة أعلاه. سيتم رفض طلبات التعاقد التي تطلب صراحةً نتاجاً يعتمد كلياً على الذكاء الاصطناعي.",
+    ],
 
     // Footer
     reachUs: "تواصل معنا",

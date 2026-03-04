@@ -1,7 +1,7 @@
-import { useLanguage } from "@/lib/i18n";
+import { useLanguage, TranslationKey } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Shield, Lock, Info, Landmark } from "lucide-react";
+import { Shield, Lock, Info, Landmark, Sparkles } from "lucide-react";
 import { useSEO } from "@/hooks/use-seo";
 
 export function Terms() {
@@ -68,6 +68,22 @@ export function Terms() {
           <CardContent className="pt-6 text-lg leading-relaxed space-y-4 text-muted-foreground">
             <p>{t('privacyDesc')}</p>
             <p>{t('dataUsage')}</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm bg-muted/30 rounded-3xl overflow-hidden">
+          <CardHeader className="bg-purple-500/5 pb-8">
+            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-4">
+              <Sparkles className="w-6 h-6 text-purple-600" />
+            </div>
+            <CardTitle className="text-2xl font-display">{t('aiPolicyTitle')}</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 text-lg leading-relaxed space-y-4">
+            <ul className="list-disc list-outside ml-6 space-y-3 text-muted-foreground">
+              {(t('aiPolicyRules') as unknown as string[]).map((rule, i) => (
+                <li key={i}>{rule}</li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
       </div>
