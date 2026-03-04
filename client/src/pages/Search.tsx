@@ -119,7 +119,7 @@ export function Search() {
                     )}
                   </div>
                   {user.username && user.firstName && (
-                    <p className="text-xs text-muted-foreground mb-0.5">@{user.username}</p>
+                    <p className="text-xs text-muted-foreground mb-0.5" dir="ltr">@{user.username}</p>
                   )}
                   <p className="text-sm text-muted-foreground line-clamp-1">{user.bio || (user.isArtist ? t('digitalArtist') : 'Fanan User')}</p>
                 </div>

@@ -331,7 +331,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
               {post.user?.firstName || (post.user?.username ? `@${post.user.username}` : post.user?.email?.split("@")[0])}
             </p>
             {post.user?.username && post.user?.firstName && (
-              <p className="text-[9px] text-muted-foreground mt-0.5">@{post.user.username}</p>
+              <p className="text-[9px] text-muted-foreground mt-0.5" dir="ltr">@{post.user.username}</p>
             )}
           </div>
         </div>
@@ -454,7 +454,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                         {post.user?.firstName || (post.user?.username ? `@${post.user.username}` : t("artist"))}
                       </h3>
                       {post.user?.username && (
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="text-[10px] text-muted-foreground mt-0.5" dir="ltr">
                           @{post.user.username}
                         </p>
                       )}
