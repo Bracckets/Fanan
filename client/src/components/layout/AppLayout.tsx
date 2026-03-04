@@ -150,8 +150,17 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           <Link href="/" className="block" onClick={scrollToTop}>
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
-          {!user && (
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={toggleLanguage}
+              className="rounded-xl h-8 px-2 text-[10px] font-bold"
+              data-testid="button-header-lang-toggle"
+            >
+              {lang === 'en' ? 'AR' : 'EN'}
+            </Button>
+            {!user && (
               <Button
                 size="sm"
                 onClick={() => { window.location.href = '/api/login'; }}
@@ -161,8 +170,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <LogIn className="w-3.5 h-3.5 mr-1.5" />
                 {t('continueWithReplit')}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8">
