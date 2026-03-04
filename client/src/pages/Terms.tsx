@@ -59,19 +59,6 @@ export function Terms() {
         </Card>
 
         <Card className="border-none shadow-sm bg-muted/30 rounded-3xl overflow-hidden">
-          <CardHeader className="bg-blue-500/5 pb-8">
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-4">
-              <Lock className="w-6 h-6 text-blue-600" />
-            </div>
-            <CardTitle className="text-2xl font-display">{t('privacyNoticeTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6 text-lg leading-relaxed space-y-4 text-muted-foreground">
-            <p>{t('privacyDesc')}</p>
-            <p>{t('dataUsage')}</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-sm bg-muted/30 rounded-3xl overflow-hidden">
           <CardHeader className="bg-purple-500/5 pb-8">
             <div className="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-4">
               <Sparkles className="w-6 h-6 text-purple-600" />
@@ -84,6 +71,19 @@ export function Terms() {
                 <li key={i}>{rule}</li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm bg-muted/30 rounded-3xl overflow-hidden">
+          <CardHeader className="bg-blue-500/5 pb-8">
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-4">
+              <Lock className="w-6 h-6 text-blue-600" />
+            </div>
+            <CardTitle className="text-2xl font-display">{t('privacyNoticeTitle')}</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 text-lg leading-relaxed space-y-4 text-muted-foreground">
+            <p>{t('privacyDesc')}</p>
+            <p>{t('dataUsage')}</p>
           </CardContent>
         </Card>
       </div>
