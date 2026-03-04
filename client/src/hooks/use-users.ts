@@ -3,10 +3,10 @@ import type { User } from "@shared/schema";
 
 export function useArtists() {
   return useQuery<User[]>({
-    queryKey: ["/api/users/artists"],
+    queryKey: ["/api/users"],
     queryFn: async () => {
-      const res = await fetch("/api/users/artists", { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch artists");
+      const res = await fetch("/api/users", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch users");
       return res.json();
     },
   });

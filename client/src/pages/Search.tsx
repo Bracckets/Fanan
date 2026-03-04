@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search as SearchIcon, Users } from "lucide-react";
+import { Search as SearchIcon, Users, UserCheck, Shield } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useArtists } from "@/hooks/use-users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,28 +9,48 @@ import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSEO } from "@/hooks/use-seo";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 export function Search() {
   const [query, setQuery] = useState("");
-  const { data: artists, isLoading } = useArtists();
+  const [artistsOnly, setArtistsOnly] = useState(true);
+  const { data: users, isLoading } = useArtists();
   const { t } = useLanguage();
   const { user: currentUser } = useAuth();
   useSEO({
-    title: "Find Artists",
+    title: artistsOnly ? "Find Artists" : "Search Users",
     description: "Search for talented artists and commission custom artwork. Browse artist profiles, portfolios, and pricing on Fanan.",
   });
 
-  const filteredArtists = artists?.filter(a => 
+  const filteredUsers = users?.filter(a => 
     a.id !== currentUser?.id &&
     (a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
      a.lastName?.toLowerCase().includes(query.toLowerCase()) ||
+     a.username?.toLowerCase().includes(query.toLowerCase()) ||
      a.email?.toLowerCase().includes(query.toLowerCase())) &&
-     a.isArtist
+     (artistsOnly ? a.isArtist : true)
   ) || [];
 
   return (
     <div className="animate-in fade-in duration-500 max-w-3xl mx-auto">
-      <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-8">{t('findArtists')}</h1>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">
+          {artistsOnly ? t('findArtists') : t('search')}
+        </h1>
+        
+        <div className="flex items-center space-x-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50">
+          <Switch 
+            id="artists-only" 
+            checked={artistsOnly} 
+            onCheckedChange={setArtistsOnly}
+          />
+          <Label htmlFor="artists-only" className="text-xs font-semibold cursor-pointer">
+            {artistsOnly ? "Artists Only" : "All Users"}
+          </Label>
+        </div>
+      </div>
       
       <div className="relative mb-12">
         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -57,32 +77,45 @@ export function Search() {
               <Skeleton className="h-10 w-full sm:w-32 rounded-xl" />
             </div>
           ))
-        ) : filteredArtists.length === 0 && query ? (
-          <p className="text-center text-muted-foreground py-10">{t('noArtistsFound')} "{query}"</p>
+        ) : filteredUsers.length === 0 && query ? (
+          <p className="text-center text-muted-foreground py-10">
+            {artistsOnly ? t('noArtistsFound') : "No users found"} "{query}"
+          </p>
         ) : (
-          filteredArtists.map(artist => (
-            <div key={artist.id} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4 hover:shadow-md transition-shadow">
-              <Link href={artist.username ? `/${artist.username}` : `/profile`} className="flex flex-col sm:flex-row items-center gap-4 flex-1 cursor-pointer group">
+          filteredUsers.map(user => (
+            <div key={user.id} className="bg-card p-4 sm:p-6 rounded-3xl border border-border/50 flex flex-col sm:flex-row items-center gap-4 hover:shadow-md transition-shadow">
+              <Link href={user.username ? `/${user.username}` : `/profile`} className="flex flex-col sm:flex-row items-center gap-4 flex-1 cursor-pointer group">
                 <Avatar className="w-16 h-16 transition-transform group-hover:scale-105">
-                  <AvatarImage src={artist.profileImageUrl || ""} />
+                  <AvatarImage src={user.profileImageUrl || ""} />
                   <AvatarFallback className="bg-primary/10 text-primary text-xl">
-                    {artist.firstName?.[0] || artist.email?.[0].toUpperCase() || 'A'}
+                    {user.firstName?.[0] || user.email?.[0].toUpperCase() || 'U'}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div className="text-center sm:text-left">
-                  <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">
-                    {artist.firstName || (artist.username ? `@${artist.username}` : artist.email?.split('@')[0])}
-                  </h3>
-                  {artist.username && artist.firstName && (
-                    <p className="text-xs text-muted-foreground mb-0.5">@{artist.username}</p>
+                  <div className="flex items-center gap-2 justify-center sm:justify-start">
+                    <h3 className="font-bold text-lg font-display group-hover:text-primary transition-colors">
+                      {user.firstName || (user.username ? `@${user.username}` : user.email?.split('@')[0])}
+                    </h3>
+                    {user.isArtist && (
+                      <Shield className="w-3.5 h-3.5 text-primary fill-primary/10" />
+                    )}
+                  </div>
+                  {user.username && user.firstName && (
+                    <p className="text-xs text-muted-foreground mb-0.5">@{user.username}</p>
                   )}
-                  <p className="text-sm text-muted-foreground line-clamp-1">{artist.bio || t('digitalArtist')}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-1">{user.bio || (user.isArtist ? t('digitalArtist') : 'Fanan User')}</p>
                 </div>
               </Link>
               
               <div className="w-full sm:w-auto mt-2 sm:mt-0 min-w-[200px]">
-                <RequestCommissionDialog artist={artist} />
+                {user.isArtist ? (
+                  <RequestCommissionDialog artist={user} />
+                ) : (
+                  <Link href={`/${user.username}`}>
+                    <Button variant="outline" className="w-full rounded-xl">View Profile</Button>
+                  </Link>
+                )}
               </div>
             </div>
           ))
