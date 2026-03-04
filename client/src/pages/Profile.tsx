@@ -140,7 +140,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
   }, [editOpen, currentUser?.username]);
 
   const checkHandle = (value: string) => {
-    const v = value.toLowerCase().trim();
+    const v = value.trim();
     if (v === currentUser?.username) { setHandleStatus("unchanged"); return; }
     if (!v) { setHandleStatus("idle"); return; }
     setHandleStatus("checking");
@@ -165,7 +165,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
   };
 
   const saveHandle = () => {
-    const v = handleInput.toLowerCase().trim();
+    const v = handleInput.trim();
     updateProfile.mutate({ username: v } as any, {
       onSuccess: () => {
         setHandleStatus("unchanged");
