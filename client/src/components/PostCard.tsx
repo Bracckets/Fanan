@@ -519,17 +519,20 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     </div>
                   ) : (() => {
                     // Build threaded structure: detect replies by @mention prefix
+                    const sorted = [...comments].sort((a: any, b: any) =>
+                      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+                    );
                     const topLevel: any[] = [];
                     const repliesMap = new Map<number, any[]>();
-                    for (const c of comments) {
+                    for (const c of sorted) {
                       const replyMatch = c.content.match(/^@(\w+)\s/);
                       if (replyMatch) {
                         const mentioned = replyMatch[1].toLowerCase();
-                        const idx = comments.indexOf(c);
+                        const idx = sorted.indexOf(c);
                         let parentId: number | null = null;
                         for (let i = idx - 1; i >= 0; i--) {
-                          if (comments[i].user?.username?.toLowerCase() === mentioned) {
-                            parentId = comments[i].id;
+                          if (sorted[i].user?.username?.toLowerCase() === mentioned) {
+                            parentId = sorted[i].id;
                             break;
                           }
                         }
