@@ -51,12 +51,12 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   return (
     <div className={cn(
       "min-h-screen bg-background pb-20 md:pb-0",
-      lang === "ar" ? "md:pl-64" : "md:pr-64"
+      lang === "ar" ? "md:pr-64" : "md:pl-64"
     )}>
       {/* Desktop Sidebar */}
       <aside className={cn(
         "hidden md:flex flex-col fixed inset-y-0 w-64 bg-card z-50",
-        lang === "ar" ? "left-0 border-r border-border/50" : "right-0 border-l border-border/50",
+        lang === "ar" ? "right-0 border-l border-border/50" : "left-0 border-r border-border/50",
         "px-6 py-8"
       )}>
         <Link href="/" className={cn("mb-12 group block", lang === "ar" ? "text-right" : "text-left")} onClick={scrollToTop}>
@@ -310,7 +310,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             "hidden md:flex fixed z-40 shadow-lg shadow-primary/30 bg-primary text-primary-foreground",
             "items-center justify-center gap-2 transition-all duration-200",
             "hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:scale-95",
-            lang === "ar" ? "bottom-8 left-8" : "bottom-8 right-8",
+            lang === "ar" ? "bottom-8 right-8" : "bottom-8 left-8",
             "h-12 px-5 rounded-full text-sm font-semibold"
           )}
         >
