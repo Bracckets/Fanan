@@ -148,7 +148,7 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <Button
         onClick={handleTriggerClick}
-        className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+        className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 border-0 shadow-none"
         data-testid="button-request-commission-trigger"
       >
         <Brush className="w-4 h-4 mr-2" />

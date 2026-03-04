@@ -61,9 +61,9 @@ export function Search() {
         >
           <button
             onClick={() => setArtistsOnly(true)}
-            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border-0 shadow-none ${
               artistsOnly
-                ? "bg-background text-foreground shadow-sm border border-border/40"
+                ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -71,9 +71,9 @@ export function Search() {
           </button>
           <button
             onClick={() => setArtistsOnly(false)}
-            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+            className={`relative px-4 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border-0 shadow-none ${
               !artistsOnly
-                ? "bg-background text-foreground shadow-sm border border-border/40"
+                ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
