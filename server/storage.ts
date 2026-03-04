@@ -19,6 +19,7 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
   updateUserPhone(id: string, phoneNumber: string, verified: boolean): Promise<User>;
   getArtists(): Promise<User[]>;
+  getAllUsers(): Promise<User[]>;
 
   // follows
   toggleFollow(followerId: string, followeeId: string): Promise<{ isFollowing: boolean; followersCount: number }>;
@@ -86,6 +87,10 @@ export class DatabaseStorage implements IStorage {
 
   async getArtists(): Promise<User[]> {
     return await db.select().from(users).where(eq(users.isArtist, true));
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
   }
 
   async toggleFollow(followerId: string, followeeId: string): Promise<{ isFollowing: boolean; followersCount: number }> {

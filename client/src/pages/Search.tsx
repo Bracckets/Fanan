@@ -17,7 +17,7 @@ export function Search() {
   const [query, setQuery] = useState("");
   const [artistsOnly, setArtistsOnly] = useState(true);
   const { data: users, isLoading } = useArtists();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user: currentUser } = useAuth();
   useSEO({
     title: artistsOnly ? "Find Artists" : "Search Users",
@@ -55,15 +55,16 @@ export function Search() {
         />
       </div>
 
-      <div className="flex justify-end mb-12">
-        <div className="flex items-center space-x-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50 w-fit">
+      <div className={`flex mb-12 ${lang === 'ar' ? 'justify-start' : 'justify-end'}`}>
+        <div className={`flex items-center gap-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50 w-fit ${lang === 'ar' ? 'flex-row-reverse' : ''}`}>
           <Switch 
             id="artists-only" 
             checked={artistsOnly} 
             onCheckedChange={setArtistsOnly}
+            data-testid="toggle-artists-only"
           />
           <Label htmlFor="artists-only" className="text-xs font-semibold cursor-pointer">
-            {artistsOnly ? "Artists Only" : "All Users"}
+            {artistsOnly ? t('artistsOnly') : t('allUsers')}
           </Label>
         </div>
       </div>
@@ -80,9 +81,9 @@ export function Search() {
               <Skeleton className="h-10 w-full sm:w-32 rounded-xl" />
             </div>
           ))
-        ) : filteredUsers.length === 0 && query ? (
+        ) : filteredUsers.length === 0 && (query || !isLoading) ? (
           <p className="text-center text-muted-foreground py-10">
-            {artistsOnly ? t('noArtistsFound') : "No users found"} "{query}"
+            {query ? <>{artistsOnly ? t('noArtistsFound') : t('noUsersFound')} "{query}"</> : null}
           </p>
         ) : (
           filteredUsers.map(user => (
@@ -116,7 +117,7 @@ export function Search() {
                   <RequestCommissionDialog artist={user} />
                 ) : (
                   <Link href={`/${user.username}`}>
-                    <Button variant="outline" className="w-full rounded-xl">View Profile</Button>
+                    <Button variant="outline" className="w-full rounded-xl">{t('viewProfile')}</Button>
                   </Link>
                 )}
               </div>

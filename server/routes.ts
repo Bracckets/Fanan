@@ -50,6 +50,11 @@ export async function registerRoutes(
     }
   });
 
+  app.get('/api/users', async (req, res) => {
+    const allUsers = await storage.getAllUsers();
+    res.json(allUsers);
+  });
+
   app.get(api.users.listArtists.path, async (req, res) => {
     const artists = await storage.getArtists();
     res.json(artists);

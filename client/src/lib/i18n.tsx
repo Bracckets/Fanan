@@ -45,6 +45,10 @@ const translations = {
     findArtists: "Find Artists",
     searchByName: "Search by name...",
     noArtistsFound: "No artists found matching",
+    noUsersFound: "No users found matching",
+    artistsOnly: "Artists Only",
+    allUsers: "All Users",
+    viewProfile: "View Profile",
     digitalArtist: "Digital Artist",
 
     // Profile
@@ -324,6 +328,10 @@ const translations = {
     findArtists: "البحث عن فنانين",
     searchByName: "ابحث بالاسم...",
     noArtistsFound: "لم يتم العثور على فنانين مطابقين لـ",
+    noUsersFound: "لم يتم العثور على مستخدمين مطابقين لـ",
+    artistsOnly: "الفنانون فقط",
+    allUsers: "جميع المستخدمين",
+    viewProfile: "عرض الملف الشخصي",
     digitalArtist: "فنان رقمي",
 
     // Profile
