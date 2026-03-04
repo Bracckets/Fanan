@@ -150,17 +150,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           <Link href="/" className="block" onClick={scrollToTop}>
             <img src={logoPath} alt="Fanan Logo" className="h-6 w-auto" />
           </Link>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={toggleLanguage}
-              className="rounded-xl h-8 px-2 text-[10px] font-bold"
-              data-testid="button-header-lang-toggle"
-            >
-              {lang === 'en' ? 'AR' : 'EN'}
-            </Button>
-            {!user && (
+          {!user && (
+            <div className="flex items-center gap-2">
               <Button
                 size="sm"
                 onClick={() => { window.location.href = '/api/login'; }}
@@ -170,8 +161,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
                 <LogIn className="w-3.5 h-3.5 mr-1.5" />
                 {t('continueWithReplit')}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8">
@@ -275,17 +266,6 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          {/* Mobile Language Toggle */}
-          <button
-            onClick={toggleLanguage}
-            className="flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all text-muted-foreground hover:text-foreground"
-            data-testid="button-mobile-lang-toggle"
-          >
-            <div className="p-1.5 rounded-xl transition-all duration-300 transparent">
-              <Globe className="w-5 h-5" />
-            </div>
-            <span className="font-medium mt-1 text-[9px]">{lang === 'en' ? 'AR' : 'EN'}</span>
-          </button>
         </div>
       </nav>
 
