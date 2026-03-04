@@ -90,29 +90,29 @@ export function Commissions() {
   };
 
   return (
-    <div className="animate-in fade-in duration-500 max-w-6xl mx-auto flex flex-col h-[calc(100vh-12rem)] md:h-[calc(100vh-10rem)]">
-      <div className="flex justify-between items-center mb-6 shrink-0">
+    <div className="animate-in fade-in duration-500 max-w-6xl mx-auto flex flex-col h-[calc(100vh-8rem)] md:h-[calc(100vh-6rem)]">
+      <div className="flex justify-between items-center mb-4 shrink-0 px-4 md:px-0">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-display font-bold">{t('commissions')}</h1>
+          <h1 className="text-2xl md:text-3xl font-display font-bold">{t('commissions')}</h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="text-sm text-muted-foreground">{t('commissionsSubtitle')}</p>
+            <p className="text-xs text-muted-foreground">{t('commissionsSubtitle')}</p>
             <Link href="/terms">
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-7 rounded-xl px-2.5 text-[10px] font-semibold gap-1.5 border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
+                className="h-6 rounded-xl px-2 text-[9px] font-semibold gap-1 border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
                 data-testid="button-view-terms"
               >
-                <FileText className="w-3 h-3" />
+                <FileText className="w-2.5 h-2.5" />
                 {t('readTerms')}
-                <ChevronRight className="w-3 h-3 opacity-50" />
+                <ChevronRight className="w-2.5 h-2.5 opacity-50" />
               </Button>
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-[500px] overflow-hidden">
         {/* List Column */}
         <div className={cn(
           "lg:col-span-4 flex flex-col gap-4 min-h-0",
