@@ -631,6 +631,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                       isAuthenticated ? t("shareYourThoughts") : t("continueWithReplit")
                     }
                     className="rounded-full bg-background border-transparent focus-visible:ring-primary/20 h-9 text-xs"
+                    dir="auto"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
                     onFocus={() => {
