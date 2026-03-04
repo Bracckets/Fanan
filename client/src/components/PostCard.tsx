@@ -499,15 +499,27 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     <div className="space-y-4">
                       {comments.map((c: any) => (
                         <div key={c.id} className="flex gap-2.5 animate-in slide-in-from-bottom-2">
-                          <Avatar className="w-7 h-7 shrink-0">
-                            <AvatarImage src={c.user?.profileImageUrl || ""} />
-                            <AvatarFallback>U</AvatarFallback>
-                          </Avatar>
+                          <Link 
+                            href={c.user?.username ? `/${c.user.username}` : `/profile`}
+                            onClick={() => setIsExpanded(false)}
+                            className="shrink-0 hover:opacity-80 transition-opacity"
+                          >
+                            <Avatar className="w-7 h-7">
+                              <AvatarImage src={c.user?.profileImageUrl || ""} />
+                              <AvatarFallback>U</AvatarFallback>
+                            </Avatar>
+                          </Link>
                           <div className="flex-1 min-w-0">
                             <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
-                              <p className="text-[11px] font-bold mb-0.5">
-                                {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
-                              </p>
+                              <Link 
+                                href={c.user?.username ? `/${c.user.username}` : `/profile`}
+                                onClick={() => setIsExpanded(false)}
+                                className="hover:underline"
+                              >
+                                <p className="text-[11px] font-bold mb-0.5">
+                                  {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
+                                </p>
+                              </Link>
                               <p className="text-xs leading-normal break-words">{c.content}</p>
                             </div>
                             <p className="text-[9px] text-muted-foreground mt-1 ml-1">
