@@ -92,6 +92,7 @@ export const postComments = pgTable("post_comments_v2", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").notNull(),
   userId: varchar("user_id").notNull(),
+  parentId: integer("parent_id"),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });

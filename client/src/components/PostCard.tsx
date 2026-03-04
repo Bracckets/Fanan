@@ -365,6 +365,58 @@ export function PostCard({ post }: { post: PostWithUser }) {
     </div>
   );
 
+  const renderComment = (c: any, isReply = false) => (
+    <div key={c.id} className={cn("flex gap-2.5 animate-in slide-in-from-bottom-2", isReply && "ml-9 mt-2")}>
+      <Link 
+        href={c.user?.username ? `/${c.user.username}` : `/profile`}
+        onClick={() => setIsExpanded(false)}
+        className="shrink-0 hover:opacity-80 transition-opacity"
+      >
+        <Avatar className={cn("w-7 h-7", isReply && "w-6 h-6")}>
+          <AvatarImage src={c.user?.profileImageUrl || ""} />
+          <AvatarFallback>U</AvatarFallback>
+        </Avatar>
+      </Link>
+      <div className="flex-1 min-w-0">
+        <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
+          <Link 
+            href={c.user?.username ? `/${c.user.username}` : `/profile`}
+            onClick={() => setIsExpanded(false)}
+            className="hover:underline"
+          >
+            <p className="text-[11px] font-bold mb-0.5">
+              {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
+            </p>
+          </Link>
+          <p className="text-xs leading-normal break-words">
+            {c.content.split(/(\@\w+)/g).map((part: string, i: number) =>
+              part.startsWith('@') ? (
+                <span key={i} className="text-primary font-semibold">{part}</span>
+              ) : part
+            )}
+          </p>
+        </div>
+        <div className="flex items-center gap-3 mt-1 ml-1">
+          <p className="text-[9px] text-muted-foreground">
+            {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
+          </p>
+          <button
+            onClick={() => handleReply(c)}
+            className="text-[9px] font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5"
+          >
+            <CornerDownRight className="w-2.5 h-2.5" />
+            Reply
+          </button>
+        </div>
+        {c.replies && c.replies.length > 0 && (
+          <div className="space-y-3 mt-3">
+            {c.replies.map((reply: any) => renderComment(reply, true))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
@@ -519,52 +571,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {comments.map((c: any) => (
-                        <div key={c.id} className="flex gap-2.5 animate-in slide-in-from-bottom-2">
-                          <Link 
-                            href={c.user?.username ? `/${c.user.username}` : `/profile`}
-                            onClick={() => setIsExpanded(false)}
-                            className="shrink-0 hover:opacity-80 transition-opacity"
-                          >
-                            <Avatar className="w-7 h-7">
-                              <AvatarImage src={c.user?.profileImageUrl || ""} />
-                              <AvatarFallback>U</AvatarFallback>
-                            </Avatar>
-                          </Link>
-                          <div className="flex-1 min-w-0">
-                            <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
-                              <Link 
-                                href={c.user?.username ? `/${c.user.username}` : `/profile`}
-                                onClick={() => setIsExpanded(false)}
-                                className="hover:underline"
-                              >
-                                <p className="text-[11px] font-bold mb-0.5">
-                                  {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
-                                </p>
-                              </Link>
-                              <p className="text-xs leading-normal break-words">
-                                {c.content.split(/(\@\w+)/g).map((part: string, i: number) =>
-                                  part.startsWith('@') ? (
-                                    <span key={i} className="text-primary font-semibold">{part}</span>
-                                  ) : part
-                                )}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-3 mt-1 ml-1">
-                              <p className="text-[9px] text-muted-foreground">
-                                {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
-                              </p>
-                              <button
-                                onClick={() => handleReply(c)}
-                                className="text-[9px] font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5"
-                              >
-                                <CornerDownRight className="w-2.5 h-2.5" />
-                                Reply
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                      {comments.map((c: any) => renderComment(c))}
                     </div>
                   )}
                 </div>

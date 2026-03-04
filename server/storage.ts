@@ -359,15 +359,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getComments(postId: number): Promise<PostCommentWithUser[]> {
-    const allComments = await db.select().from(postComments).where(eq(postComments.postId, postId)).orderBy(desc(postComments.createdAt));
-    return await Promise.all(allComments.map(async (c) => {
+    const allComments = await db.select().from(postComments)
+      .where(eq(postComments.postId, postId))
+      .orderBy(desc(postComments.createdAt));
+    
+    const withUser = await Promise.all(allComments.map(async (c) => {
       const user = await this.getUser(c.userId);
       return { ...c, user: user! };
     }));
+
+    // Nest replies
+    const commentMap = new Map();
+    withUser.forEach(c => commentMap.set(c.id, { ...c, replies: [] }));
+    const rootComments: any[] = [];
+    
+    withUser.forEach(c => {
+      if (c.parentId && commentMap.has(c.parentId)) {
+        commentMap.get(c.parentId).replies.push(commentMap.get(c.id));
+      } else {
+        rootComments.push(commentMap.get(c.id));
+      }
+    });
+
+    return rootComments;
   }
 
-  async createComment(postId: number, userId: string, content: string): Promise<PostComment> {
-    const [created] = await db.insert(postComments).values({ postId, userId, content }).returning();
+  async createComment(postId: number, userId: string, content: string, parentId?: number): Promise<PostComment> {
+    const [created] = await db.insert(postComments).values({ 
+      postId, 
+      userId, 
+      content,
+      parentId: parentId || null 
+    }).returning();
     const post = await this.getPost(postId);
     const newCount = (post?.commentsCount || 0) + 1;
     await db.update(posts).set({ commentsCount: newCount }).where(eq(posts.id, postId));
