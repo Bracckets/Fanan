@@ -66,8 +66,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
 
   const user = usernameParam ? viewedUser : currentUser;
   const userId = user?.id;
-  const isOwnProfile =
-    !usernameParam || (!!currentUser && user?.id === currentUser.id);
+  const isOwnProfile = !usernameParam || (!!currentUser && user?.id === currentUser.id);
 
   const { data: followStatus } = useQuery({
     queryKey: ["/api/users", userId, "follow-status"],
@@ -111,31 +110,26 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
     },
   });
 
-  const profileName =
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    user?.username ||
-    "Artist";
+  const profileName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Artist";
   const profileDesc = user?.bio
     ? user.bio
     : user?.isArtist
       ? `Commission custom artwork from ${user?.firstName || "this artist"} on Fanan.`
       : `View ${user?.firstName || "this user"}'s art collection on Fanan.`;
-  const profileJsonLd = user
-    ? {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        name: profileName,
-        description: profileDesc,
-        url: `https://fanan.replit.app/${user.username || ""}`,
-        ...(user.profileImageUrl ? { image: user.profileImageUrl } : {}),
-        mainEntity: {
-          "@type": user.isArtist ? "Person" : "Person",
-          name: profileName,
-          description: profileDesc,
-          ...(user.profileImageUrl ? { image: user.profileImageUrl } : {}),
-        },
-      }
-    : undefined;
+  const profileJsonLd = user ? {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "name": profileName,
+    "description": profileDesc,
+    "url": `https://fanan.replit.app/${user.username || ""}`,
+    ...(user.profileImageUrl ? { "image": user.profileImageUrl } : {}),
+    "mainEntity": {
+      "@type": user.isArtist ? "Person" : "Person",
+      "name": profileName,
+      "description": profileDesc,
+      ...(user.profileImageUrl ? { "image": user.profileImageUrl } : {}),
+    },
+  } : undefined;
 
   useSEO({
     title: user?.firstName ? `${profileName}'s Profile` : "Artist Profile",
@@ -156,13 +150,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
 
   const [handleInput, setHandleInput] = useState(currentUser?.username || "");
   const [handleStatus, setHandleStatus] = useState<
-    | "idle"
-    | "checking"
-    | "available"
-    | "taken"
-    | "invalid"
-    | "reserved"
-    | "unchanged"
+    "idle" | "checking" | "available" | "taken" | "invalid" | "reserved" | "unchanged"
   >("idle");
   const handleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -175,21 +163,13 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
 
   const checkHandle = (value: string) => {
     const v = value.trim();
-    if (v === currentUser?.username) {
-      setHandleStatus("unchanged");
-      return;
-    }
-    if (!v) {
-      setHandleStatus("idle");
-      return;
-    }
+    if (v === currentUser?.username) { setHandleStatus("unchanged"); return; }
+    if (!v) { setHandleStatus("idle"); return; }
     setHandleStatus("checking");
     if (handleDebounceRef.current) clearTimeout(handleDebounceRef.current);
     handleDebounceRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(
-          `/api/users/check-username?handle=${encodeURIComponent(v)}`,
-        );
+        const res = await fetch(`/api/users/check-username?handle=${encodeURIComponent(v)}`);
         const data = await res.json();
         if (data.available) {
           setHandleStatus("available");
@@ -215,10 +195,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
         queryClient.invalidateQueries({ queryKey: ["/api/users/me"] });
       },
       onError: (err: any) => {
-        toast({
-          title: err?.message || "Failed to update handle",
-          variant: "destructive",
-        });
+        toast({ title: err?.message || "Failed to update handle", variant: "destructive" });
       },
     });
   };
@@ -236,9 +213,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users/me"] });
-      queryClient.invalidateQueries({
-        queryKey: ["/api/users/by-username", usernameParam],
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/users/by-username", usernameParam] });
     },
     onError: () => {
       toast({ title: "Failed to update", variant: "destructive" });
@@ -295,10 +270,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
         </div>
         <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
           {[...Array(3)].map((_, i) => (
-            <div
-              key={i}
-              className="break-inside-avoid bg-card rounded-3xl overflow-hidden border border-border/50 p-0"
-            >
+            <div key={i} className="break-inside-avoid bg-card rounded-3xl overflow-hidden border border-border/50 p-0">
               <Skeleton className="w-full aspect-[4/5] rounded-none" />
               <div className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -362,10 +334,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
     <div className="animate-in fade-in duration-500">
       <PhoneVerificationDialog
         open={verifyOpen}
-        onClose={() => {
-          setVerifyOpen(false);
-          setPendingFormData(null);
-        }}
+        onClose={() => { setVerifyOpen(false); setPendingFormData(null); }}
         onVerified={handleVerified}
       />
       <div className="bg-card rounded-3xl border border-border/50 shadow-sm relative overflow-hidden mb-10">
@@ -394,13 +363,11 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex-1">
                   <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2 justify-center sm:justify-start">
-                    {user.firstName ? (
-                      `${user.firstName} ${user.lastName || ""}`.trim()
-                    ) : user.username ? (
-                      <span dir="ltr">@{user.username}</span>
-                    ) : (
-                      user.email?.split("@")[0]
-                    )}
+                    {user.firstName
+                      ? `${user.firstName} ${user.lastName || ""}`.trim()
+                      : user.username
+                        ? <span dir="ltr">@{user.username}</span>
+                        : user.email?.split("@")[0]}
                     {user.isArtist && user.phoneVerified && (
                       <span className="flex items-center shrink-0">
                         <svg
@@ -421,7 +388,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                     )}
                   </h1>
                   {user.username && user.firstName && (
-                    <p
+                    <p 
                       className={`text-sm text-muted-foreground mt-0.5 flex items-center gap-0.5 justify-center ${lang === "ar" ? "sm:justify-end" : "sm:justify-start"}`}
                       dir="ltr"
                     >
@@ -430,8 +397,8 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                     </p>
                   )}
                   {user.isArtist && user.minCommissionPrice ? (
-                    <p
-                      className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start"
+                    <p 
+                      className="text-primary font-semibold mt-1 text-lg flex items-center gap-1 justify-center sm:justify-start" 
                       dir={lang === "ar" ? "rtl" : "ltr"}
                     >
                       <span>{t("startsAt")}</span>
@@ -516,9 +483,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                   aspect={1}
                                   testId="input-profile-image"
                                 />
-                                <p className="text-[11px] text-muted-foreground">
-                                  {t("profileImageHint")}
-                                </p>
+                                <p className="text-[11px] text-muted-foreground">{t("profileImageHint")}</p>
                               </div>
                               <div className="space-y-1">
                                 <ImageUploadField
@@ -530,9 +495,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                   aspect={3 / 1}
                                   testId="input-header-image"
                                 />
-                                <p className="text-[11px] text-muted-foreground">
-                                  {t("headerImageHint")}
-                                </p>
+                                <p className="text-[11px] text-muted-foreground">{t("headerImageHint")}</p>
                               </div>
                             </div>
 
@@ -561,12 +524,8 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                   {t("iAmAnArtist")}
                                 </Label>
                                 {currentUser?.phoneVerified && (
-                                  <span
-                                    className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium"
-                                    data-testid="badge-phone-verified"
-                                  >
-                                    <Check className="w-3 h-3" />{" "}
-                                    {t("phoneVerifiedBadge")}
+                                  <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium" data-testid="badge-phone-verified">
+                                    <Check className="w-3 h-3" /> {t("phoneVerifiedBadge")}
                                   </span>
                                 )}
                               </div>
@@ -592,9 +551,7 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                     className="rounded-xl min-h-[80px]"
                                     data-testid="input-payment-info"
                                   />
-                                  <p className="text-[11px] text-muted-foreground">
-                                    {t("paymentInfoHint")}
-                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">{t("paymentInfoHint")}</p>
                                 </div>
                               </>
                             )}
@@ -607,16 +564,11 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                               </Label>
                               <div className="flex gap-2">
                                 <div className="relative flex-1">
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm select-none">
-                                    @
-                                  </span>
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm select-none">@</span>
                                   <Input
                                     value={handleInput}
                                     onChange={(e) => {
-                                      const v = e.target.value.replace(
-                                        /[^a-zA-Z0-9_]/g,
-                                        "",
-                                      );
+                                      const v = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
                                       setHandleInput(v);
                                       checkHandle(v);
                                     }}
@@ -630,44 +582,26 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                                   type="button"
                                   variant="outline"
                                   className="rounded-xl shrink-0"
-                                  disabled={
-                                    handleStatus !== "available" ||
-                                    updateProfile.isPending
-                                  }
+                                  disabled={handleStatus !== "available" || updateProfile.isPending}
                                   onClick={saveHandle}
                                   data-testid="button-save-handle"
                                 >
-                                  {updateProfile.isPending ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    "Save"
-                                  )}
+                                  {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
                                 </Button>
                               </div>
-                              <p
-                                className={`text-xs ${
-                                  handleStatus === "available"
-                                    ? "text-green-600 dark:text-green-400"
-                                    : handleStatus === "taken" ||
-                                        handleStatus === "reserved"
-                                      ? "text-red-500"
-                                      : handleStatus === "invalid"
-                                        ? "text-orange-500"
-                                        : "text-muted-foreground"
-                                }`}
-                              >
+                              <p className={`text-xs ${
+                                handleStatus === "available" ? "text-green-600 dark:text-green-400" :
+                                handleStatus === "taken" || handleStatus === "reserved" ? "text-red-500" :
+                                handleStatus === "invalid" ? "text-orange-500" :
+                                "text-muted-foreground"
+                              }`}>
                                 {handleStatus === "checking" && "Checking…"}
                                 {handleStatus === "available" && "✓ Available"}
                                 {handleStatus === "taken" && "✗ Already taken"}
-                                {handleStatus === "reserved" &&
-                                  "✗ That handle is reserved"}
-                                {handleStatus === "invalid" &&
-                                  "✗ 3–20 characters, letters, numbers and _ only"}
-                                {handleStatus === "unchanged" &&
-                                  `Current handle: @${currentUser?.username}`}
-                                {handleStatus === "idle" &&
-                                  currentUser?.username &&
-                                  `Current: @${currentUser.username}`}
+                                {handleStatus === "reserved" && "✗ That handle is reserved"}
+                                {handleStatus === "invalid" && "✗ 3–20 characters, letters, numbers and _ only"}
+                                {handleStatus === "unchanged" && `Current handle: @${currentUser?.username}`}
+                                {handleStatus === "idle" && currentUser?.username && `Current: @${currentUser.username}`}
                               </p>
                             </div>
 
@@ -844,10 +778,9 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                 {isOwnProfile && (
                   <button
                     className={`absolute top-3 right-3 z-10 flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full shadow border transition-all duration-150
-                      ${
-                        user.magnumOpusPostId === post.id
-                          ? "bg-primary text-primary-foreground border-primary opacity-100"
-                          : "bg-background/80 backdrop-blur-sm text-foreground border-border opacity-0 group-hover:opacity-100"
+                      ${user.magnumOpusPostId === post.id
+                        ? "bg-primary text-primary-foreground border-primary opacity-100"
+                        : "bg-background/80 backdrop-blur-sm text-foreground border-border opacity-0 group-hover:opacity-100"
                       }`}
                     onClick={() =>
                       user.magnumOpusPostId === post.id
@@ -902,6 +835,9 @@ export function Profile({ usernameParam }: { usernameParam?: string } = {}) {
                     <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                       {artist.bio || t("digitalCreator")}
                     </p>
+                  </div>
+                  <div className="w-full mt-auto pt-4">
+                    <RequestCommissionDialog artist={artist} />
                   </div>
                 </div>
               ))}
