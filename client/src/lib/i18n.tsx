@@ -220,6 +220,7 @@ const translations = {
     quotedPrice: "Quoted Price",
     usageLabel: "Usage",
     deadlineLabel: "Due",
+    deadlineInPast: "Deadline cannot be in the past",
     waitingForPayment:
       "Share your payment info in your profile so clients can pay you directly.",
     paymentSecured:
@@ -496,6 +497,7 @@ const translations = {
     quotedPrice: "السعر المُعروض",
     usageLabel: "الاستخدام",
     deadlineLabel: "الموعد",
+    deadlineInPast: "الموعد النهائي لا يمكن أن يكون في الماضي",
     waitingForPayment:
       "أضف تفاصيل الدفع في ملفك الشخصي حتى يتمكن العملاء من الدفع لك مباشرة.",
     paymentSecured:

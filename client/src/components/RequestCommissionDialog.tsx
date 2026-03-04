@@ -47,7 +47,15 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
     description: z.string().min(10, t('provideMoreDetails')),
     budget: z.coerce.number().min(5, t('budgetMinimum')),
     usageRights: z.string().default("personal"),
-    deadline: z.string().optional(),
+    deadline: z.string().optional().refine((val) => {
+      if (!val) return true;
+      const selectedDate = new Date(val);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return selectedDate >= today;
+    }, {
+      message: t('deadlineInPast') || "Deadline cannot be in the past",
+    }),
   });
 
   type FormValues = z.infer<typeof formSchema>;
@@ -239,9 +247,13 @@ export function RequestCommissionDialog({ artist }: { artist: User }) {
               <Input
                 id="deadline"
                 type="date"
+                min={new Date().toISOString().split('T')[0]}
                 className="rounded-xl bg-muted/50 border-transparent focus:bg-background"
                 {...form.register("deadline")}
               />
+              {form.formState.errors.deadline && (
+                <p className="text-xs text-destructive">{form.formState.errors.deadline.message}</p>
+              )}
             </div>
           </div>
 
