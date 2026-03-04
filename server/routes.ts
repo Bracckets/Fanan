@@ -203,16 +203,8 @@ export async function registerRoutes(
 
   app.post(api.posts.addComment.path, isAuthenticated, async (req: any, res) => {
     try {
-      const input = z.object({ 
-        content: z.string().min(1),
-        parentId: z.number().optional()
-      }).parse(req.body);
-      const comment = await storage.createComment(
-        Number(req.params.id), 
-        req.user.claims.sub, 
-        input.content,
-        input.parentId
-      );
+      const input = api.posts.addComment.input.parse(req.body);
+      const comment = await storage.createComment(Number(req.params.id), req.user.claims.sub, input.content);
       res.status(201).json(comment);
     } catch (err) {
       if (err instanceof z.ZodError) {
