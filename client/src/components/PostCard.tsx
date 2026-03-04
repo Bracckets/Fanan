@@ -517,43 +517,67 @@ export function PostCard({ post }: { post: PostWithUser }) {
                       <MessageCircle className="w-7 h-7 mx-auto mb-2" />
                       <p className="text-xs italic">{t("noCommentsYet")}</p>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {comments.map((c: any) => (
-                        <div key={c.id} className="flex gap-2.5 animate-in slide-in-from-bottom-2">
-                          <Link 
-                            href={c.user?.username ? `/${c.user.username}` : `/profile`}
-                            onClick={() => setIsExpanded(false)}
-                            className="shrink-0 hover:opacity-80 transition-opacity"
-                          >
-                            <Avatar className="w-7 h-7">
-                              <AvatarImage src={c.user?.profileImageUrl || ""} />
-                              <AvatarFallback>U</AvatarFallback>
-                            </Avatar>
-                          </Link>
-                          <div className="flex-1 min-w-0">
-                            <div className="bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none">
-                              <Link 
-                                href={c.user?.username ? `/${c.user.username}` : `/profile`}
-                                onClick={() => setIsExpanded(false)}
-                                className="hover:underline"
-                              >
-                                <p className="text-[11px] font-bold mb-0.5">
-                                  {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
-                                </p>
-                              </Link>
-                              <p className="text-xs leading-normal break-words">
-                                {c.content.split(/(\@\w+)/g).map((part: string, i: number) =>
-                                  part.startsWith('@') ? (
-                                    <span key={i} className="text-primary font-semibold">{part}</span>
-                                  ) : part
-                                )}
+                  ) : (() => {
+                    // Build threaded structure: detect replies by @mention prefix
+                    const topLevel: any[] = [];
+                    const repliesMap = new Map<number, any[]>();
+                    for (const c of comments) {
+                      const replyMatch = c.content.match(/^@(\w+)\s/);
+                      if (replyMatch) {
+                        const mentioned = replyMatch[1].toLowerCase();
+                        const idx = comments.indexOf(c);
+                        let parentId: number | null = null;
+                        for (let i = idx - 1; i >= 0; i--) {
+                          if (comments[i].user?.username?.toLowerCase() === mentioned) {
+                            parentId = comments[i].id;
+                            break;
+                          }
+                        }
+                        if (parentId !== null) {
+                          if (!repliesMap.has(parentId)) repliesMap.set(parentId, []);
+                          repliesMap.get(parentId)!.push(c);
+                          continue;
+                        }
+                      }
+                      topLevel.push(c);
+                    }
+
+                    const renderComment = (c: any, isReply = false) => (
+                      <div key={c.id} className={cn("flex gap-2.5 animate-in slide-in-from-bottom-2", isReply && "mt-2")}>
+                        <Link 
+                          href={c.user?.username ? `/${c.user.username}` : `/profile`}
+                          onClick={() => setIsExpanded(false)}
+                          className="shrink-0 hover:opacity-80 transition-opacity"
+                        >
+                          <Avatar className={isReply ? "w-6 h-6" : "w-7 h-7"}>
+                            <AvatarImage src={c.user?.profileImageUrl || ""} />
+                            <AvatarFallback>U</AvatarFallback>
+                          </Avatar>
+                        </Link>
+                        <div className="flex-1 min-w-0">
+                          <div className={cn("bg-muted/50 px-3 py-2.5 rounded-2xl rounded-tl-none", isReply && "bg-muted/30")}>
+                            <Link 
+                              href={c.user?.username ? `/${c.user.username}` : `/profile`}
+                              onClick={() => setIsExpanded(false)}
+                              className="hover:underline"
+                            >
+                              <p className="text-[11px] font-bold mb-0.5">
+                                {c.user?.firstName || (c.user?.username ? `@${c.user.username}` : "User")}
                               </p>
-                            </div>
-                            <div className="flex items-center gap-3 mt-1 ml-1">
-                              <p className="text-[9px] text-muted-foreground">
-                                {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
-                              </p>
+                            </Link>
+                            <p className="text-xs leading-normal break-words">
+                              {c.content.split(/(\@\w+)/g).map((part: string, i: number) =>
+                                part.startsWith('@') ? (
+                                  <span key={i} className="text-primary font-semibold">{part}</span>
+                                ) : part
+                              )}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3 mt-1 ml-1">
+                            <p className="text-[9px] text-muted-foreground">
+                              {c.createdAt ? format(new Date(c.createdAt), "MMM d") : ""}
+                            </p>
+                            {!isReply && (
                               <button
                                 onClick={() => handleReply(c)}
                                 className="text-[9px] font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5"
@@ -561,12 +585,27 @@ export function PostCard({ post }: { post: PostWithUser }) {
                                 <CornerDownRight className="w-2.5 h-2.5" />
                                 Reply
                               </button>
-                            </div>
+                            )}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    );
+
+                    return (
+                      <div className="space-y-4">
+                        {topLevel.map((c: any) => (
+                          <div key={c.id}>
+                            {renderComment(c)}
+                            {repliesMap.has(c.id) && (
+                              <div className="ml-9 mt-1 pl-3 border-l-2 border-border/40 space-y-1">
+                                {repliesMap.get(c.id)!.map((r: any) => renderComment(r, true))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </ScrollArea>
 
