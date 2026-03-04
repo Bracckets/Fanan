@@ -29,30 +29,20 @@ export function Search() {
     (a.firstName?.toLowerCase().includes(query.toLowerCase()) || 
      a.lastName?.toLowerCase().includes(query.toLowerCase()) ||
      a.username?.toLowerCase().includes(query.toLowerCase()) ||
-     a.email?.toLowerCase().includes(query.toLowerCase())) &&
+     a.email?.toLowerCase().includes(query.toLowerCase()) ||
+     !query) &&
      (artistsOnly ? a.isArtist : true)
   ) || [];
 
   return (
     <div className="animate-in fade-in duration-500 max-w-3xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">
           {artistsOnly ? t('findArtists') : t('search')}
         </h1>
-        
-        <div className="flex items-center space-x-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50">
-          <Switch 
-            id="artists-only" 
-            checked={artistsOnly} 
-            onCheckedChange={setArtistsOnly}
-          />
-          <Label htmlFor="artists-only" className="text-xs font-semibold cursor-pointer">
-            {artistsOnly ? "Artists Only" : "All Users"}
-          </Label>
-        </div>
       </div>
       
-      <div className="relative mb-12">
+      <div className="relative mb-6">
         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
           <SearchIcon className="h-5 w-5 text-muted-foreground" />
         </div>
@@ -63,6 +53,19 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
+      </div>
+
+      <div className="flex justify-end mb-12">
+        <div className="flex items-center space-x-2 bg-muted/30 px-4 py-2 rounded-2xl border border-border/50 w-fit">
+          <Switch 
+            id="artists-only" 
+            checked={artistsOnly} 
+            onCheckedChange={setArtistsOnly}
+          />
+          <Label htmlFor="artists-only" className="text-xs font-semibold cursor-pointer">
+            {artistsOnly ? "Artists Only" : "All Users"}
+          </Label>
+        </div>
       </div>
 
       <div className="space-y-4">
