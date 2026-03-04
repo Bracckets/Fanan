@@ -121,38 +121,36 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
           </button>
         </nav>
 
-        {/* Sidebar Settings Box */}
+        {/* Sidebar Settings Card */}
         <div className="mt-auto mb-4">
-          <div className="rounded-2xl border border-border/60 bg-muted/30 overflow-hidden">
-            <p className={cn(
-              "text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-2.5 border-b border-border/40",
-              lang === "ar" ? "text-right" : "text-left"
-            )}>
-              {t('settings')}
-            </p>
-            <button
-              onClick={toggleTheme}
-              data-testid="button-sidebar-theme-toggle"
-              className={cn(
-                "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors border-b border-border/40",
-                lang === "ar" ? "flex-row-reverse" : "flex-row"
-              )}
-            >
-              {theme === "light" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
-              <span className={cn("flex-1", lang === "ar" ? "text-right" : "text-left")}>{theme === "light" ? (lang === "ar" ? "الوضع الداكن" : "Dark Mode") : (lang === "ar" ? "الوضع الفاتح" : "Light Mode")}</span>
-            </button>
-            <button
-              onClick={toggleLanguage}
-              data-testid="button-sidebar-lang-toggle"
-              className={cn(
-                "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors",
-                lang === "ar" ? "flex-row-reverse" : "flex-row"
-              )}
-            >
-              <Globe className="w-4 h-4 shrink-0" />
-              <span className={cn("flex-1", lang === "ar" ? "text-right" : "text-left")}>{lang === 'en' ? 'العربية' : 'English'}</span>
-            </button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                data-testid="button-sidebar-settings"
+                className={cn(
+                  "w-full flex items-center gap-3 px-4 py-3 rounded-2xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors text-sm font-medium text-muted-foreground hover:text-foreground",
+                  lang === "ar" ? "flex-row-reverse" : "flex-row"
+                )}
+              >
+                <Settings className="w-4 h-4 shrink-0" />
+                <span className={cn("flex-1", lang === "ar" ? "text-right" : "text-left")}>{t('settings')}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align={lang === "ar" ? "end" : "start"} className="w-52 rounded-2xl mb-1">
+              <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-2">
+                {t('settings')}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={toggleLanguage} className="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-xl" data-testid="button-sidebar-lang-toggle">
+                <Globe className="w-4 h-4" />
+                <span className="flex-1">{lang === 'en' ? 'العربية' : 'English'}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={toggleTheme} className="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-xl" data-testid="button-sidebar-theme-toggle">
+                {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                <span className="flex-1">{theme === "light" ? (lang === "ar" ? "الوضع الداكن" : "Dark Mode") : (lang === "ar" ? "الوضع الفاتح" : "Light Mode")}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {user ? (
