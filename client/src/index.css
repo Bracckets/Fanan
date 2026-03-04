@@ -143,4 +143,14 @@
   .section-label {
     @apply text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 block;
   }
+
+  @keyframes heart-pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .animate-heart {
+    animation: heart-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
 }

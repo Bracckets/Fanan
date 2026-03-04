@@ -345,7 +345,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
             <Heart
               className={cn(
                 "w-4 h-4 transition-all group-active:scale-125",
-                post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground"
+                post.hasLiked ? "fill-red-500 text-red-500 animate-heart" : "text-muted-foreground"
               )}
             />
             <span className={cn("text-[10px] font-bold", post.hasLiked ? "text-red-500" : "")}>
@@ -482,7 +482,7 @@ export function PostCard({ post }: { post: PostWithUser }) {
                     <Heart
                       className={cn(
                         "w-4 h-4 transition-all group-active:scale-125",
-                        post.hasLiked ? "fill-red-500 text-red-500" : "text-muted-foreground"
+                        post.hasLiked ? "fill-red-500 text-red-500 animate-heart" : "text-muted-foreground"
                       )}
                     />
                     <span
