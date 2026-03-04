@@ -49,9 +49,16 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0 md:pr-64">
+    <div className={cn(
+      "min-h-screen bg-background pb-20 md:pb-0",
+      lang === "ar" ? "md:pl-64" : "md:pr-64"
+    )}>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col fixed inset-y-0 right-0 w-64 bg-card border-l border-border/50 px-6 py-8 z-50">
+      <aside className={cn(
+        "hidden md:flex flex-col fixed inset-y-0 w-64 bg-card z-50",
+        lang === "ar" ? "left-0 border-r border-border/50" : "right-0 border-l border-border/50",
+        "px-6 py-8"
+      )}>
         <Link href="/" className={cn("mb-12 group block", lang === "ar" ? "text-right" : "text-left")} onClick={scrollToTop}>
           <img src={logoPath} alt="Fanan Logo" className={cn("h-8 w-auto group-hover:scale-105 transition-transform", lang === "ar" ? "mr-0 ml-auto" : "ml-0 mr-auto")} />
         </Link>
@@ -303,7 +310,8 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
             "hidden md:flex fixed z-40 shadow-lg shadow-primary/30 bg-primary text-primary-foreground",
             "items-center justify-center gap-2 transition-all duration-200",
             "hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:scale-95",
-            "bottom-8 right-8 h-12 px-5 rounded-full text-sm font-semibold"
+            lang === "ar" ? "bottom-8 left-8" : "bottom-8 right-8",
+            "h-12 px-5 rounded-full text-sm font-semibold"
           )}
         >
           <ImagePlus className="w-5 h-5" />
